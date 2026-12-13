@@ -1,9 +1,9 @@
 /**
  * Identité et sécurité : utilisateurs, connexion Google SSO et jetons JWT de Scope.
  *
- * <p>Phase 1 : seule la configuration Spring Security est en place. Toute route de
- * l'API est protégée, à l'exception de la santé et de la documentation OpenAPI.
- * La connexion Google et l'émission des jetons arrivent en phase 2 (ADR 0004).</p>
+ * <p>Contrat public : {@link com.scope.identity.CurrentUser}, l'utilisateur de la requête
+ * en cours, seule source de l'{@code owner_id} des données métier. Tout le reste est
+ * interne : connexion Google, jetons d'accès JWT (15 min) et refresh tokens (ADR 0004).</p>
  */
 @ApplicationModule(displayName = "Identity")
 package com.scope.identity;

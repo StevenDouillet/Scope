@@ -1,6 +1,6 @@
 package com.scope.system.internal;
 
-import com.scope.identity.internal.SecurityTestConfiguration;
+import com.scope.identity.internal.security.SecurityTestConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

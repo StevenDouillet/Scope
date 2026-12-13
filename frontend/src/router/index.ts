@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
+import { installAuthGuard } from './guards';
 import { routes } from './routes';
 
 /**
@@ -12,6 +13,8 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes,
 });
+
+installAuthGuard(router);
 
 // Chaque changement de page repart en haut, comme dans l'application existante.
 router.afterEach((to, from) => {

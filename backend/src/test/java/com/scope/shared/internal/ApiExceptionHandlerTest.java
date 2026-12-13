@@ -1,6 +1,6 @@
 package com.scope.shared.internal;
 
-import com.scope.identity.internal.SecurityTestConfiguration;
+import com.scope.identity.internal.security.SecurityTestConfiguration;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.DisplayName;

@@ -3,11 +3,21 @@ import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import NavMenu from '@/components/layout/NavMenu.vue';
 import { useLayoutStore } from '@/stores/layout';
+import { useSessionStore } from '@/stores/session';
+import { useRouter } from 'vue-router';
 
 const PRODUCT_NAME = 'Scope';
 
 const layout = useLayoutStore();
 const { sidebarCollapsed: collapsed } = storeToRefs(layout);
+const session = useSessionStore();
+const router = useRouter();
+
+async function signOut(): Promise<void> {
+  await session.signOut();
+  await router.push({ name: 'login' });
+}
+
 const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} la barre latérale`);
 </script>
 
@@ -17,6 +27,15 @@ const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} 
       <b>◈</b><span class="sidebar__name">{{ PRODUCT_NAME }}</span>
     </div>
     <NavMenu :collapsed="collapsed" />
+    <button
+      type="button"
+      class="sidebar__toggle sidebar__sign-out"
+      title="Se déconnecter"
+      aria-label="Se déconnecter"
+      @click="signOut()"
+    >
+      <i>⏻</i><span class="sidebar__name">Se déconnecter</span>
+    </button>
     <button
       type="button"
       class="sidebar__toggle"
@@ -110,6 +129,14 @@ const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} 
       display: inline;
     }
   }
+}
+
+.sidebar__sign-out {
+  margin-top: auto;
+}
+
+.sidebar__sign-out + .sidebar__toggle {
+  margin-top: 0;
 }
 
 .sidebar__toggle {

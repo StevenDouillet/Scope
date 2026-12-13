@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './apiError';
-import { http, setAccessTokenProvider } from './httpClient';
+import { http, setAccessTokenProvider, setUnauthorizedHandler } from './httpClient';
 
 const jsonResponse = (body: unknown, init: ResponseInit = {}) =>
   new Response(JSON.stringify(body), {
@@ -90,5 +90,50 @@ describe('client HTTP', () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new DOMException('Annulé', 'AbortError'));
 
     await expect(http.get('/tasks')).rejects.toHaveProperty('name', 'AbortError');
+  });
+});
+
+describe('renouvellement sur 401', () => {
+  afterEach(() => {
+    setUnauthorizedHandler(null);
+  });
+
+  it('renouvelle le jeton puis rejoue la requête une seule fois', async () => {
+    let token = 'expire';
+    setAccessTokenProvider(() => token);
+    setUnauthorizedHandler(() => {
+      token = 'neuf';
+      return Promise.resolve(true);
+    });
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true }));
+
+    await expect(http.get('/tasks')).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(new Headers(fetchMock.mock.calls[1]?.[1]?.headers).get('Authorization')).toBe(
+      'Bearer neuf',
+    );
+  });
+
+  it("ne rejoue pas les routes d'authentification", async () => {
+    const handler = vi.fn(() => Promise.resolve(true));
+    setUnauthorizedHandler(handler);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ title: 'Session expirée', status: 401 }, { status: 401 }),
+    );
+
+    await expect(http.post('/auth/refresh', {})).rejects.toMatchObject({ status: 401 });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('renvoie le 401 si le renouvellement échoue', async () => {
+    setUnauthorizedHandler(() => Promise.resolve(false));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ title: 'Authentification requise', status: 401 }, { status: 401 }),
+    );
+
+    await expect(http.get('/tasks')).rejects.toMatchObject({ status: 401 });
   });
 });

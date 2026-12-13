@@ -27,6 +27,22 @@ export function setAccessTokenProvider(provider: AccessTokenProvider): void {
 }
 
 /**
+ * Tente d'obtenir un nouveau jeton d'accès après un 401.
+ * Renvoie `true` si la requête peut être rejouée.
+ */
+export type UnauthorizedHandler = () => Promise<boolean>;
+
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+/** Enregistre la fonction de renouvellement appelée sur un 401 (branchée par la session). */
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler;
+}
+
+/** Routes publiques d'authentification : un 401 y est une réponse métier, jamais rejouée. */
+const isAuthPath = (path: string) => path.startsWith('/auth/');
+
+/**
  * URL de base de l'API. Vide en développement : le serveur Vite redirige `/api`
  * vers le backend. Renseignée par `VITE_API_BASE_URL` pour l'extension et la prod.
  */
@@ -50,6 +66,8 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
  * - préfixe `/api/v1` et URL de base configurable ;
  * - sérialisation JSON du corps ;
  * - ajout du jeton `Authorization: Bearer` quand il existe ;
+ * - sur un 401 hors `/auth/*` : un seul renouvellement du jeton puis une seule
+ *   nouvelle tentative ;
  * - normalisation de tout échec en {@link ApiError}.
  *
  * Aucune réponse n'est mise en cache : chaque appel interroge le backend.
@@ -66,14 +84,24 @@ export async function request<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
+  let response = await send(method, path, options);
+  if (response.status === 401 && unauthorizedHandler && !isAuthPath(path)) {
+    if (await unauthorizedHandler()) response = await send(method, path, options);
+  }
+
+  if (!response.ok) throw await toApiError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+async function send(method: HttpMethod, path: string, options: RequestOptions): Promise<Response> {
   const headers = new Headers({ Accept: 'application/json' });
   const token = accessTokenProvider();
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
 
-  let response: Response;
   try {
-    response = await fetch(buildUrl(path, options.query), {
+    return await fetch(buildUrl(path, options.query), {
       method,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -83,10 +111,6 @@ export async function request<T>(
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw networkError();
   }
-
-  if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
 }
 
 /** Raccourcis typés pour chaque méthode HTTP. */

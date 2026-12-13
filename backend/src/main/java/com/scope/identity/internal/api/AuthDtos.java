@@ -1,0 +1,50 @@
+package com.scope.identity.internal.api;
+
+import com.scope.identity.internal.application.TokenPair;
+import com.scope.identity.internal.application.UserProfile;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.time.Instant;
+import java.util.UUID;
+
+/** Contrats JSON de l'authentification. */
+final class AuthDtos {
+
+    private AuthDtos() {
+    }
+
+    @Schema(description = "Connexion avec un ID token Google")
+    record GoogleLoginRequest(
+            @Schema(description = "ID token OpenID Connect obtenu auprès de Google")
+            @NotBlank @Size(max = 8192) String idToken,
+            @Schema(description = "Nonce généré par le client avant la redirection vers Google")
+            @NotBlank @Size(max = 256) String nonce) {
+    }
+
+    @Schema(description = "Refresh token à échanger ou à révoquer")
+    record RefreshTokenRequest(@NotBlank @Size(max = 256) String refreshToken) {
+    }
+
+    @Schema(description = "Jetons délivrés par Scope")
+    record TokenResponse(
+            @Schema(description = "JWT à envoyer dans l'en-tête Authorization: Bearer") String accessToken,
+            @Schema(description = "Toujours « Bearer »") String tokenType,
+            @Schema(description = "Expiration du jeton d'accès (UTC)") Instant accessTokenExpiresAt,
+            @Schema(description = "Jeton opaque à usage unique pour obtenir une nouvelle paire") String refreshToken,
+            @Schema(description = "Expiration du refresh token (UTC)") Instant refreshTokenExpiresAt) {
+
+        static TokenResponse from(TokenPair pair) {
+            return new TokenResponse(pair.accessToken(), "Bearer", pair.accessTokenExpiresAt(),
+                    pair.refreshToken(), pair.refreshTokenExpiresAt());
+        }
+    }
+
+    @Schema(description = "Profil de l'utilisateur connecté")
+    record MeResponse(UUID id, String email, @Schema(description = "Prénom, peut être absent") String firstName) {
+
+        static MeResponse from(UserProfile profile) {
+            return new MeResponse(profile.id(), profile.email(), profile.firstName());
+        }
+    }
+}

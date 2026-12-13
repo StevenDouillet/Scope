@@ -41,10 +41,10 @@ describe('barre latérale', () => {
   it('se replie au clic et garde les libellés en infobulle', async () => {
     const wrapper = await mountSidebar();
 
-    await wrapper.find('.sidebar__toggle').trigger('click');
+    await wrapper.find('button[aria-expanded]').trigger('click');
 
     expect(wrapper.classes()).toContain('sidebar--collapsed');
-    expect(wrapper.find('.sidebar__toggle').attributes('aria-expanded')).toBe('false');
+    expect(wrapper.find('button[aria-expanded]').attributes('aria-expanded')).toBe('false');
     expect(wrapper.find('.nav__item').attributes('title')).toBe("Vue d'ensemble");
   });
 });

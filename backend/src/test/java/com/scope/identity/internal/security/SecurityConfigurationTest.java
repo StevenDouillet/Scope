@@ -1,4 +1,4 @@
-package com.scope.identity.internal;
+package com.scope.identity.internal.security;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -14,9 +14,10 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 @WebMvcTest
-@Import(SecurityConfiguration.class)
+@Import(SecurityTestConfiguration.class)
 @TestPropertySource(properties = "scope.cors.allowed-origins=http://localhost:5173")
 @DisplayName("Configuration de sécurité")
 class SecurityConfigurationTest {
@@ -27,6 +28,13 @@ class SecurityConfigurationTest {
     /** Requis par le contrôleur de santé, chargé par {@code @WebMvcTest}. */
     @MockitoBean
     private JdbcTemplate jdbcTemplate;
+
+    /** Requis par les contrôleurs d'authentification, chargés par {@code @WebMvcTest}. */
+    @MockitoBean
+    private com.scope.identity.internal.application.AuthenticationService authenticationService;
+
+    @MockitoBean
+    private com.scope.identity.CurrentUser currentUser;
 
     @Nested
     @DisplayName("Routes protégées")
@@ -42,6 +50,29 @@ class SecurityConfigurationTest {
             assertThat(result).hasStatus(401);
             assertThat(result).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
             assertThat(result).bodyJson().extractingPath("$.title").isEqualTo("Authentification requise");
+        }
+
+        @Test
+        @DisplayName("Laisse passer une requête portant un jeton valide")
+        void shouldAuthenticateValidBearer() {
+            // When : route inexistante, mais l'authentification doit passer avant le 404.
+            var result = mvc.get().uri("/api/v1/tasks").with(jwt()).exchange();
+
+            // Then
+            assertThat(result).hasStatus(404);
+        }
+
+        @Test
+        @DisplayName("Laisse les routes d'authentification publiques")
+        void shouldExposeAuthRoutesPublicly() {
+            // When
+            var result = mvc.post().uri("/api/v1/auth/logout")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"refreshToken\":\"x\"}")
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatus(204);
         }
 
         @Test

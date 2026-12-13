@@ -19,7 +19,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-07 | Titre « {Bonjour/Bon après-midi/Bonsoir} Steven » | `OverviewPage`, `domain/…greeting` | `GET /api/v1/me` (prénom issu du compte Google) | `features/dashboard` | ⬜ |
+| F-07 | Titre « {Bonjour/Bon après-midi/Bonsoir} Steven » | `OverviewPage`, `domain/…greeting` | `GET /api/v1/me` (prénom issu du compte Google) | `features/dashboard` | ✅ |
 | F-08 | Bandeau de raccourcis colorés (teinte stable par hôte, favicon ou initiale, « ＋ ») | `shortcuts/ShortcutStrip` | `GET /shortcuts` | `ShortcutStrip.vue` | ⬜ |
 | F-09 | Recherche Google (focus `/`) | `search/SearchBar` | — | `SearchBar.vue` | ⬜ |
 | F-10 | Indicateurs (tâches ouvertes, projets en cours, candidatures actives…) | `overview/MetricsRow` | `GET /dashboard` (agrégat) | `MetricsRow.vue` | ⬜ |
@@ -86,7 +86,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 
 | ID | Élément | Backend | Front | Statut |
 |---|---|---|---|---|
-| T-01 | Connexion Google SSO, jetons JWT (ADR 0004) | module `identity` : `POST /auth/google`, `/auth/refresh`, `/auth/logout` | écran de connexion minimal au thème Forge, `PlatformAdapter` web / extension | ⬜ |
+| T-01 | Connexion Google SSO, jetons JWT (ADR 0004) | module `identity` : `POST /auth/google`, `/auth/refresh`, `/auth/logout` | écran de connexion minimal au thème Forge, `PlatformAdapter` web / extension | ✅ (reste à tester avec un vrai client Google) |
 | T-02 | Deux builds : site et extension (ADR 0005) | — | `build:web`, `build:extension` | ✅ |
 | T-03 | Environnements local / prod (ADR 0006) | profils `dev` / `prod` | `.env` Vite | ✅ |
 

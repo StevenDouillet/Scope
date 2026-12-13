@@ -1,0 +1,174 @@
+import { createPinia, setActivePinia } from 'pinia';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setPlatformForTesting, type PlatformAdapter } from '@/platform/platformAdapter';
+import { ApiError } from '@/services/api/apiError';
+import { authApi, type TokenResponse } from '@/services/api/authApi';
+import { PENDING_SIGN_IN_KEY, useSessionStore } from './session';
+
+const tokens = (suffix: string): TokenResponse => ({
+  accessToken: `access-${suffix}`,
+  tokenType: 'Bearer',
+  accessTokenExpiresAt: '2026-12-14T10:15:00Z',
+  refreshToken: `refresh-${suffix}`,
+  refreshTokenExpiresAt: '2027-01-13T10:00:00Z',
+});
+
+function fakePlatform(initialRefreshToken: string | null = null) {
+  let stored = initialRefreshToken;
+  const adapter: PlatformAdapter = {
+    target: 'web',
+    googleRedirectUri: 'http://localhost:5173/',
+    openGoogleSignIn: vi.fn(() => Promise.resolve(null)),
+    refreshTokenStore: {
+      get: () => Promise.resolve(stored),
+      set: (token) => {
+        stored = token;
+        return Promise.resolve();
+      },
+      clear: () => {
+        stored = null;
+        return Promise.resolve();
+      },
+    },
+  };
+  return { adapter, stored: () => stored };
+}
+
+describe('session', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    sessionStorage.clear();
+    vi.spyOn(authApi, 'me').mockResolvedValue({
+      id: 'u1',
+      email: 'steven@example.com',
+      firstName: 'Steven',
+    });
+  });
+
+  afterEach(() => {
+    setPlatformForTesting(null);
+  });
+
+  describe('au démarrage', () => {
+    it('reste déconnectée sans refresh token, sans appeler le serveur', async () => {
+      setPlatformForTesting(fakePlatform().adapter);
+      const refresh = vi.spyOn(authApi, 'refresh');
+      const session = useSessionStore();
+
+      await session.initialize(null);
+
+      expect(session.status).toBe('anonymous');
+      expect(refresh).not.toHaveBeenCalled();
+    });
+
+    it('restaure la session avec le refresh token stocké et le fait tourner', async () => {
+      const platform = fakePlatform('refresh-ancien');
+      setPlatformForTesting(platform.adapter);
+      vi.spyOn(authApi, 'refresh').mockResolvedValue(tokens('nouveau'));
+      const session = useSessionStore();
+
+      await session.initialize(null);
+
+      expect(session.status).toBe('authenticated');
+      expect(session.firstName).toBe('Steven');
+      expect(platform.stored()).toBe('refresh-nouveau');
+    });
+
+    it('oublie un refresh token refusé par le serveur', async () => {
+      const platform = fakePlatform('refresh-expire');
+      setPlatformForTesting(platform.adapter);
+      vi.spyOn(authApi, 'refresh').mockRejectedValue(
+        new ApiError({ status: 401, title: 'Session expirée' }),
+      );
+      const session = useSessionStore();
+
+      await session.initialize(null);
+
+      expect(session.status).toBe('anonymous');
+      expect(platform.stored()).toBeNull();
+    });
+
+    it('garde le refresh token si le serveur est injoignable', async () => {
+      const platform = fakePlatform('refresh-ok');
+      setPlatformForTesting(platform.adapter);
+      vi.spyOn(authApi, 'refresh').mockRejectedValue(
+        new ApiError({ status: 0, title: 'Serveur injoignable' }),
+      );
+      const session = useSessionStore();
+
+      await session.initialize(null);
+
+      expect(session.status).toBe('anonymous');
+      expect(platform.stored()).toBe('refresh-ok');
+    });
+  });
+
+  describe('retour de Google', () => {
+    it('échange l’ID token avec le nonce mémorisé quand le state correspond', async () => {
+      setPlatformForTesting(fakePlatform().adapter);
+      sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify({ nonce: 'n', state: 's' }));
+      const login = vi.spyOn(authApi, 'loginWithGoogle').mockResolvedValue(tokens('a'));
+      const session = useSessionStore();
+
+      await session.initialize('#id_token=jeton&state=s');
+
+      expect(login).toHaveBeenCalledWith('jeton', 'n');
+      expect(session.status).toBe('authenticated');
+      expect(sessionStorage.getItem(PENDING_SIGN_IN_KEY)).toBeNull();
+    });
+
+    it('refuse un state inattendu sans appeler le serveur', async () => {
+      setPlatformForTesting(fakePlatform().adapter);
+      sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify({ nonce: 'n', state: 's' }));
+      const login = vi.spyOn(authApi, 'loginWithGoogle');
+      const session = useSessionStore();
+
+      await session.initialize('#id_token=jeton&state=pirate');
+
+      expect(login).not.toHaveBeenCalled();
+      expect(session.status).toBe('anonymous');
+      expect(session.error).toBe('La connexion a expiré, recommence.');
+    });
+
+    it('affiche le message du serveur pour un compte non autorisé', async () => {
+      setPlatformForTesting(fakePlatform().adapter);
+      sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify({ nonce: 'n', state: 's' }));
+      vi.spyOn(authApi, 'loginWithGoogle').mockRejectedValue(
+        new ApiError({
+          status: 403,
+          title: 'Compte non autorisé',
+          detail: "Ce compte Google n'a pas accès à Scope.",
+        }),
+      );
+      const session = useSessionStore();
+
+      await session.initialize('#id_token=jeton&state=s');
+
+      expect(session.error).toBe("Ce compte Google n'a pas accès à Scope.");
+    });
+  });
+
+  it('regroupe les renouvellements simultanés en un seul appel', async () => {
+    setPlatformForTesting(fakePlatform('refresh-1').adapter);
+    const refresh = vi.spyOn(authApi, 'refresh').mockResolvedValue(tokens('2'));
+    const session = useSessionStore();
+
+    const results = await Promise.all([session.refreshAccessToken(), session.refreshAccessToken()]);
+
+    expect(results).toEqual([true, true]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('révoque le refresh token à la déconnexion', async () => {
+    const platform = fakePlatform('refresh-1');
+    setPlatformForTesting(platform.adapter);
+    const logout = vi.spyOn(authApi, 'logout').mockResolvedValue(undefined);
+    const session = useSessionStore();
+
+    await session.signOut();
+
+    expect(logout).toHaveBeenCalledWith('refresh-1');
+    expect(platform.stored()).toBeNull();
+    expect(session.status).toBe('anonymous');
+  });
+});

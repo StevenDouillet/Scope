@@ -1,0 +1,197 @@
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import {
+  buildGoogleSignInUrl,
+  createRandomToken,
+  parseGoogleSignInFragment,
+} from '@/features/auth/googleSignIn';
+import { platform } from '@/platform/platformAdapter';
+import { ApiError } from '@/services/api/apiError';
+import { authApi, type MeResponse, type TokenResponse } from '@/services/api/authApi';
+import { setAccessTokenProvider, setUnauthorizedHandler } from '@/services/api/httpClient';
+
+/** Clé de session navigateur gardant nonce et state pendant la redirection vers Google. */
+export const PENDING_SIGN_IN_KEY = 'scope.pending-sign-in';
+
+/** État de la session : inconnu tant que la restauration n'est pas terminée. */
+export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous';
+
+interface PendingSignIn {
+  nonce: string;
+  state: string;
+}
+
+/** Client OAuth Google, public par nature (intégré au bundle). */
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+
+/**
+ * Session de l'utilisateur (état global de l'application, ADR 0004).
+ *
+ * - Le **jeton d'accès** reste en mémoire : il n'est jamais écrit sur disque.
+ * - Le **refresh token** est confié au stockage de la plateforme (site ou extension).
+ * - Le client HTTP est branché sur cette session : il y lit le jeton d'accès et lui
+ *   demande un renouvellement sur un 401. Les renouvellements simultanés sont
+ *   regroupés en un seul appel, car un refresh token ne sert qu'une fois.
+ *
+ * Le profil (`user`) ne contient que ce qu'il faut pour l'interface (prénom).
+ */
+export const useSessionStore = defineStore('session', () => {
+  const status = ref<SessionStatus>('unknown');
+  const user = ref<MeResponse | null>(null);
+  const error = ref<string | null>(null);
+  const isGoogleConfigured = googleClientId !== '';
+
+  let accessToken: string | null = null;
+  let refreshInFlight: Promise<boolean> | null = null;
+  let resolveReady: () => void = () => undefined;
+  /** Résolue quand la session initiale est connue (connectée ou non). */
+  const ready = new Promise<void>((resolve) => {
+    resolveReady = resolve;
+  });
+
+  const firstName = computed(() => user.value?.firstName ?? null);
+
+  setAccessTokenProvider(() => accessToken);
+  setUnauthorizedHandler(() => refreshAccessToken());
+
+  async function applyTokens(tokens: TokenResponse): Promise<void> {
+    accessToken = tokens.accessToken;
+    await platform().refreshTokenStore.set(tokens.refreshToken);
+  }
+
+  async function loadProfile(): Promise<void> {
+    user.value = await authApi.me();
+    status.value = 'authenticated';
+    error.value = null;
+  }
+
+  async function clearSession(): Promise<void> {
+    accessToken = null;
+    user.value = null;
+    status.value = 'anonymous';
+    await platform().refreshTokenStore.clear();
+  }
+
+  /**
+   * Renouvelle le jeton d'accès avec le refresh token stocké.
+   * Un seul renouvellement à la fois ; les appels concurrents partagent son résultat.
+   *
+   * @returns `true` si un nouveau jeton est disponible, `false` si la session est perdue.
+   */
+  function refreshAccessToken(): Promise<boolean> {
+    refreshInFlight ??= (async () => {
+      try {
+        const refreshToken = await platform().refreshTokenStore.get();
+        if (!refreshToken) {
+          await clearSession();
+          return false;
+        }
+        await applyTokens(await authApi.refresh(refreshToken));
+        return true;
+      } catch (e) {
+        // Serveur injoignable : on garde le refresh token pour réessayer plus tard.
+        if (e instanceof ApiError && e.isNetworkError) {
+          accessToken = null;
+          return false;
+        }
+        await clearSession();
+        return false;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+    return refreshInFlight;
+  }
+
+  /**
+   * Termine une connexion Google à partir du fragment de retour.
+   * Vérifie le `state`, puis échange l'ID token et le nonce contre les jetons de Scope.
+   */
+  async function completeSignIn(fragment: string): Promise<void> {
+    const result = parseGoogleSignInFragment(fragment);
+    const raw = sessionStorage.getItem(PENDING_SIGN_IN_KEY);
+    sessionStorage.removeItem(PENDING_SIGN_IN_KEY);
+    const pending = raw ? (JSON.parse(raw) as PendingSignIn) : null;
+
+    if (!result || result.kind === 'error') {
+      status.value = 'anonymous';
+      error.value = result?.error === 'access_denied' ? null : 'La connexion Google a échoué.';
+      return;
+    }
+    if (!pending || pending.state !== result.state) {
+      status.value = 'anonymous';
+      error.value = 'La connexion a expiré, recommence.';
+      return;
+    }
+    try {
+      await applyTokens(await authApi.loginWithGoogle(result.idToken, pending.nonce));
+      await loadProfile();
+    } catch (e) {
+      await clearSession();
+      error.value = e instanceof ApiError ? e.message : 'La connexion a échoué.';
+    }
+  }
+
+  /**
+   * Détermine la session au démarrage : retour de Google (site) ou refresh token stocké.
+   *
+   * @param redirectFragment - Fragment capturé au chargement par `pendingRedirect.ts`.
+   */
+  async function initialize(redirectFragment: string | null): Promise<void> {
+    try {
+      if (redirectFragment) {
+        await completeSignIn(redirectFragment);
+      } else if (await refreshAccessToken()) {
+        await loadProfile();
+      } else {
+        status.value = 'anonymous';
+      }
+    } catch {
+      status.value = 'anonymous';
+    } finally {
+      resolveReady();
+    }
+  }
+
+  /** Ouvre la connexion Google (redirection pour le site, fenêtre pour l'extension). */
+  async function signInWithGoogle(): Promise<void> {
+    if (!isGoogleConfigured) return;
+    error.value = null;
+    const pending: PendingSignIn = { nonce: createRandomToken(), state: createRandomToken() };
+    sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pending));
+    const adapter = platform();
+    const url = buildGoogleSignInUrl({
+      clientId: googleClientId,
+      redirectUri: adapter.googleRedirectUri,
+      ...pending,
+    });
+    try {
+      const fragment = await adapter.openGoogleSignIn(url);
+      if (fragment !== null) await completeSignIn(fragment);
+    } catch {
+      // Fenêtre fermée par l'utilisateur (extension) : rien à signaler.
+      sessionStorage.removeItem(PENDING_SIGN_IN_KEY);
+    }
+  }
+
+  /** Révoque le refresh token côté serveur (au mieux) et oublie la session locale. */
+  async function signOut(): Promise<void> {
+    const refreshToken = await platform().refreshTokenStore.get();
+    if (refreshToken) await authApi.logout(refreshToken).catch(() => undefined);
+    await clearSession();
+  }
+
+  return {
+    status,
+    user,
+    error,
+    firstName,
+    ready,
+    isGoogleConfigured,
+    initialize,
+    signInWithGoogle,
+    completeSignIn,
+    refreshAccessToken,
+    signOut,
+  };
+});

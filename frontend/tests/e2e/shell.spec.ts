@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { signIn } from './session';
 
 test.describe("coque de l'application", () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page);
+  });
+
   test('affiche la barre latérale Scope et navigue entre les pages', async ({ page }) => {
     await page.goto('/');
 

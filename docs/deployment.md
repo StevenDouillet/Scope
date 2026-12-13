@@ -12,7 +12,8 @@
    - un `POSTGRES_PASSWORD` long et aléatoire ;
    - `PUBLIC_DOMAIN` = le domaine ;
    - `CORS_ALLOWED_ORIGINS=https://<domaine>,chrome-extension://bfpfnohmenamiidjnhlagnbcpfifkppm` ;
-   - les variables de connexion Google et JWT (phase 2).
+   - `GOOGLE_CLIENT_IDS`, `AUTH_ALLOWED_EMAILS` et `VITE_GOOGLE_CLIENT_ID` (voir [google-sign-in.md](google-sign-in.md)) ;
+   - `JWT_PRIVATE_KEY` et `JWT_PUBLIC_KEY`, générées par `./infrastructure/scripts/generate-jwt-keys.sh`.
 5. `chmod 600 .env.prod`.
 
 ## 2. Déployer / mettre à jour

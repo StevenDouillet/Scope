@@ -6,7 +6,7 @@
   "version": "0.1.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0fzDgnBgHhmXpJpyVBACG69T0Z4FjvaDS5kk/eNFYfq0blzWKx3oqcaBZRsfvJNSSJC/lCZj9KMtD1HIynbW+5Jfh8WWPB/zCKHtnY1MwOIrv8VIRGCs44voMtrd9eT525Rz1m8Qr4SyRCDlP962lt7lc5M9xho7mnqLMEp31ZJzgcmGKiQWQNv406JdVblnTu+ALGTDNC/4+AYXpI0IpTTkWlD8DKjsZAH+GIRQIimrKATb8GwctU3XfRTziFQE+KDKsF99lBoYwusysG7c9bupFz6/9x/q2EkSBmX6mWBVrsQHz02rh5IYxyS0dT6Sa24uSgAeCLadPrR7Bg9u/QIDAQAB",
   "chrome_url_overrides": { "newtab": "index.html" },
-  "permissions": ["storage", "geolocation", "favicon"],
+  "permissions": ["storage", "geolocation", "favicon", "identity"],
   "icons": {
     "16": "icon/16.png",
     "32": "icon/32.png",

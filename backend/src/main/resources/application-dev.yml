@@ -14,6 +14,12 @@ springdoc:
 scope:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,chrome-extension://bfpfnohmenamiidjnhlagnbcpfifkppm}
+  auth:
+    google-client-ids: ${GOOGLE_CLIENT_IDS:}
+    allowed-emails: ${AUTH_ALLOWED_EMAILS:}
+    jwt:
+      # Sans clés fournies, une paire éphémère est générée au démarrage.
+      allow-ephemeral-keys: true
 
 logging:
   level:

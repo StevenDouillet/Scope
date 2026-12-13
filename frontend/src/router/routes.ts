@@ -10,7 +10,10 @@ export interface PageMeta {
 
 declare module 'vue-router' {
   interface RouteMeta {
+    /** Entrée du menu latéral ; absente pour les pages hors navigation. */
     page?: PageMeta;
+    /** Page accessible sans être connecté (seulement `/login`). */
+    public?: boolean;
   }
 }
 
@@ -22,6 +25,12 @@ declare module 'vue-router' {
  * pour ne pas casser les favoris existants.
  */
 export const routes: RouteRecordRaw[] = [
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/features/auth/LoginPage.vue'),
+    meta: { public: true },
+  },
   {
     path: '/',
     name: 'overview',

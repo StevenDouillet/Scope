@@ -1,4 +1,4 @@
-package com.scope.identity.internal;
+package com.scope.identity.internal.security;
 
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
