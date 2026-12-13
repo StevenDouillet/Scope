@@ -6,6 +6,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * Jeton de renouvellement (refresh token) délivré à un client connecté.
@@ -30,7 +32,9 @@ public class RefreshToken {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "token_hash", nullable = false, updatable = false)
+    /** Empreinte SHA-256 en hexadécimal : toujours 64 caractères, colonne `CHAR(64)` (V2). */
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "token_hash", length = 64, nullable = false, updatable = false)
     private String tokenHash;
 
     @Column(name = "created_at", nullable = false, updatable = false)

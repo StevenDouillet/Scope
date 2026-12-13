@@ -89,10 +89,11 @@ class ProjectPersistenceTest {
             // Given
             var project = Project.create(owner, "Site Scope", ProjectStatus.IDEA, NOW);
             project.addSubtask("a", NOW);
-            projects.saveAndFlush(project);
+            // save renvoie l'instance gérée (merge : l'identifiant est attribué à la création).
+            var saved = projects.saveAndFlush(project);
 
             // When
-            projects.delete(project);
+            projects.delete(saved);
             projects.flush();
 
             // Then
