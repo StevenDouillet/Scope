@@ -5,6 +5,12 @@ import type { Page } from '@playwright/test';
  * placé dans le stockage et les routes d'authentification sont interceptées.
  */
 export async function signIn(page: Page): Promise<void> {
+  // Aucune requête ne doit atteindre un vrai backend (un serveur local peut tourner) :
+  // toute route d'API non simulée répond 404. Enregistrée en premier, elle laisse
+  // la priorité aux routes simulées ajoutées ensuite.
+  await page.route('**/api/v1/**', (route) =>
+    route.fulfill({ status: 404, json: { title: 'Route non simulée', status: 404 } }),
+  );
   await page.addInitScript(() => {
     localStorage.setItem('scope.refresh-token', 'refresh-e2e');
   });

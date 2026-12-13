@@ -215,4 +215,27 @@ describe('session', () => {
     expect(platform.stored()).toBeNull();
     expect(session.status).toBe('anonymous');
   });
+
+  it('ne ressuscite pas la session si un renouvellement se termine après la déconnexion', async () => {
+    const platform = fakePlatform('refresh-1');
+    setPlatformForTesting(platform.adapter);
+    vi.spyOn(authApi, 'logout').mockResolvedValue(undefined);
+    let answer: (value: TokenResponse) => void = () => undefined;
+    vi.spyOn(authApi, 'refresh').mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const session = useSessionStore();
+
+    const renewal = session.refreshAccessToken();
+    await vi.waitFor(() => {
+      expect(authApi.refresh).toHaveBeenCalled();
+    });
+    await session.signOut();
+    answer(tokens('2'));
+
+    expect(await renewal).toBe(false);
+    expect(platform.stored()).toBeNull();
+  });
 });

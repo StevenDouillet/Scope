@@ -50,6 +50,11 @@ export const useSessionStore = defineStore('session', () => {
 
   let accessToken: string | null = null;
   let refreshInFlight: Promise<boolean> | null = null;
+  /**
+   * Incrémenté à chaque fin de session : un renouvellement lancé avant une
+   * déconnexion ne doit pas réenregistrer de jeton une fois la session terminée.
+   */
+  let sessionGeneration = 0;
   let resolveReady: () => void = () => undefined;
   /** Résolue quand la session initiale est connue (connectée ou non). */
   const ready = new Promise<void>((resolve) => {
@@ -80,6 +85,7 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   async function clearSession(): Promise<void> {
+    sessionGeneration += 1;
     accessToken = null;
     user.value = null;
     status.value = 'anonymous';
@@ -95,12 +101,16 @@ export const useSessionStore = defineStore('session', () => {
   function refreshAccessToken(): Promise<boolean> {
     refreshInFlight ??= (async () => {
       try {
+        const generation = sessionGeneration;
         const refreshToken = await platform().refreshTokenStore.get();
         if (!refreshToken) {
           await clearSession();
           return false;
         }
-        await applyTokens(await authApi.refresh(refreshToken));
+        const tokens = await authApi.refresh(refreshToken);
+        // Déconnexion pendant le renouvellement : on n'en garde rien.
+        if (generation !== sessionGeneration) return false;
+        await applyTokens(tokens);
         return true;
       } catch (e) {
         // Serveur injoignable : on garde le refresh token pour réessayer plus tard.
