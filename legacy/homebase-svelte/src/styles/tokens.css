@@ -1,0 +1,35 @@
+/* Thème « Forge » — accent violet */
+:root {
+  --bg: #0b1019;
+  --sidebar: #101722;
+  --card: #121c2a;
+  --field: #111b29;
+  --btn: #1a2535;
+  --node: #17283b;
+
+  --line: #263449;
+  --line-2: #2b394c;
+  --line-3: #34465c;
+
+  --text: #e4e9f2;
+  --soft: #aab8ca;
+  --muted: #8493aa;
+
+  --tag: #233348;
+  --tag-text: #b8c8dd;
+  --nav-active: #223448;
+  --avatar: #26384d;
+  --avatar-text: #8ac8ff;
+
+  --accent: #a58bff;
+  --accent-light: #c4b4ff;
+  --accent-ink: #1b1338;
+  --accent-bg: #2a2350;
+  --accent-tag: #cbbcff;
+  --toast: #2e2553;
+
+  --blue: #7cb5ff;
+  --amber: #f4c27a;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

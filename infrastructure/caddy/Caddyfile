@@ -1,0 +1,30 @@
+# Reverse proxy de Scope. Le domaine vient de la variable PUBLIC_DOMAIN ;
+# Caddy obtient et renouvelle automatiquement le certificat HTTPS.
+{$PUBLIC_DOMAIN} {
+	encode zstd gzip
+
+	# API REST → backend Spring Boot (réseau interne Docker).
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	# Site : fichiers statiques, l'application gère ses routes (hash).
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

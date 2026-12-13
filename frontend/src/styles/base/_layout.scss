@@ -1,0 +1,17 @@
+@use '../abstracts' as *;
+
+// Grilles de page partagées.
+.split {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: $space-16;
+  margin-top: $space-16;
+
+  @include below($breakpoint-split) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full {
+  margin-top: $space-16;
+}

@@ -1,0 +1,7 @@
+// Point d'entrée des tokens SCSS : `@use '@/styles/abstracts' as *;`
+@forward 'spacing';
+@forward 'radius';
+@forward 'typography';
+@forward 'sizes';
+@forward 'breakpoints';
+@forward 'transitions';

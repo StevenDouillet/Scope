@@ -1,0 +1,25 @@
+// Barres de défilement fines et sombres.
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-stronger) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-stronger);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+
+  &:hover {
+    background-color: var(--color-text-muted);
+  }
+}

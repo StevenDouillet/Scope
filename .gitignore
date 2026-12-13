@@ -1,0 +1,33 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Dépendances et builds
+node_modules/
+dist/
+build/
+.gradle/
+out/
+*.class
+
+# Rapports de tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Éditeurs et système
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Ancienne extension (artefacts de build)
+legacy/homebase-svelte/.output/
+legacy/homebase-svelte/.wxt/
+
+# Sauvegardes PostgreSQL locales
+backups/

@@ -1,0 +1,99 @@
+@use '../abstracts' as *;
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+  background: var(--button-background);
+  border: $border-width solid var(--color-border-strong);
+  border-radius: $radius-sm;
+  padding: $space-9 $space-13;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &.primary {
+    background: var(--color-primary);
+    color: var(--color-primary-ink);
+    border: 0;
+    font-weight: $font-weight-bold;
+
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+}
+
+input,
+select,
+textarea {
+  background: var(--input-background);
+  color: var(--color-text-primary);
+  border: $border-width solid var(--color-border-strong);
+  border-radius: $radius-field;
+  padding: $space-10;
+  outline: none;
+
+  &:focus {
+    border-color: var(--color-primary);
+  }
+}
+
+// Case à cocher sombre (la case native est blanche quand elle n'est pas cochée).
+input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: $checkbox-size;
+  height: $checkbox-size;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border: $border-width-checkbox solid var(--color-border-stronger);
+  border-radius: $radius-xs;
+  background: var(--input-background);
+  cursor: pointer;
+  transition:
+    background $duration-base,
+    border-color $duration-base;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &::before {
+    content: '';
+    width: 55%;
+    height: 55%;
+    background: var(--color-primary-ink);
+    clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
+    transform: scale(0);
+    transition: transform $duration-fast $easing-base;
+  }
+
+  &:checked {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+
+    &::before {
+      transform: scale(1);
+    }
+  }
+}
+
+// Sélecteur de date natif en thème sombre.
+input[type='date'] {
+  color-scheme: dark;
+}

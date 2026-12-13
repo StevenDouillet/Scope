@@ -1,0 +1,7 @@
+# Profil production : toutes les valeurs viennent des variables d'environnement.
+server:
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    root: INFO

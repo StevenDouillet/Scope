@@ -1,0 +1,43 @@
+@use '../abstracts' as *;
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-10;
+  padding: $space-13 0;
+  border-bottom: $border-width solid var(--color-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.box {
+  background: var(--input-background);
+  border: $border-width solid var(--color-border-strong);
+  border-radius: $radius-md;
+  padding: $space-14;
+  min-width: 0;
+}
+
+.bar {
+  height: 6px;
+  background: var(--color-border);
+  border-radius: $radius-md;
+  overflow: hidden;
+  margin: $space-12 0;
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--color-primary);
+    transition: width $duration-progress;
+  }
+}
+
+.empty {
+  padding: $space-25;
+  color: var(--color-text-muted);
+  text-align: center;
+}

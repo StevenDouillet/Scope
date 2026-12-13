@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Nouvel onglet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="overview">
+  <div class="grain"></div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="logo" id="logo">HOMEBASE<span class="logo-dot">.</span></div>
+    <div class="profile" id="profile" title="Les données de cette base suivent ton profil Chrome">
+      <span class="profile-label">PROFIL CHROME</span>
+      <span class="profile-id" id="profile-id">—</span>
+      <span class="profile-sync" id="profile-sync"><i class="sync-dot"></i><b>…</b></span>
+    </div>
+
+    <nav class="nav">
+      <a href="#/" class="nav-item" data-page="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Vue d'ensemble
+      </a>
+      <a href="#/meteo" class="nav-item" data-page="meteo">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        Météo
+      </a>
+      <a href="#/taches" class="nav-item" data-page="taches">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tâches <span class="nav-count" id="nav-task-count">0</span>
+      </a>
+      <a href="#/raccourcis" class="nav-item" data-page="raccourcis">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        Raccourcis
+      </a>
+      <div class="nav-sub" id="nav-groups"></div>
+    </nav>
+
+    <div class="side-bottom">
+      <button class="nav-item" id="open-settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        Réglages
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main" id="top">
+    <div class="topbar">
+      <div class="crumbs"><a class="back" href="#/">← Home</a><span class="crumb" id="crumb">HOME / OVERVIEW</span></div>
+      <div class="top-right">
+        <div class="top-clock mono" id="top-clock">--:--:--</div>
+        <button class="ghost-btn" id="open-settings-top" title="Réglages">Réglages</button>
+      </div>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span><span id="eyebrow">HOMEBASE · VUE D'ENSEMBLE</span></div>
+    <h1 class="title" id="title">Bonjour.</h1>
+    <p class="subtitle" id="subtitle">—</p>
+
+    <form class="search" id="search-form" autocomplete="off" data-show="overview">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search-input" type="text" placeholder="Rechercher sur Google ou taper une URL…" />
+      <kbd>/</kbd>
+    </form>
+
+    <div class="grid" id="grid">
+      <!-- WEATHER -->
+      <section class="card" id="weather">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">ENVIRONNEMENT</div>
+            <h2 class="card-title">Météo / locale.</h2>
+            <p class="card-sub" id="w-sub">Localisation en cours…</p>
+          </div>
+          <div class="seg" id="w-seg">
+            <button data-range="24h" class="on">24 heures</button>
+            <button data-range="7d">7 jours</button>
+          </div>
+        </div>
+
+        <div class="w-body">
+          <div class="w-now">
+            <div class="box box-hero">
+              <div class="w-icon" id="w-icon"></div>
+              <div>
+                <div class="box-label" id="w-cond">—</div>
+                <div class="big"><span id="w-temp">--</span><small>°C</small></div>
+                <div class="box-hint" id="w-range">min — / max —</div>
+              </div>
+            </div>
+            <div class="mini-grid">
+              <div class="box mini"><div class="box-label">Ressenti</div><div class="mid"><span id="w-feels">--</span><small>°</small></div></div>
+              <div class="box mini"><div class="box-label">Humidité</div><div class="mid"><span id="w-hum">--</span><small>%</small></div></div>
+              <div class="box mini"><div class="box-label">Vent</div><div class="mid"><span id="w-wind">--</span><small>km/h</small></div></div>
+              <div class="box mini"><div class="box-label">Pluie</div><div class="mid"><span id="w-rain">--</span><small>%</small></div></div>
+            </div>
+          </div>
+          <div class="w-chart box" id="w-chart"></div>
+        </div>
+
+        <div class="note-bar"><span class="pulse"></span><span id="w-note">Données Open-Meteo · actualisées toutes les 20 min.</span></div>
+      </section>
+
+      <!-- WEEK (page météo) -->
+      <section class="card" id="week">
+        <div class="card-eyebrow">PRÉVISIONS</div>
+        <h2 class="card-title">Semaine / à venir.</h2>
+        <p class="card-sub">Températures min / max et risque de pluie.</p>
+        <div class="week-full" id="week-full"></div>
+      </section>
+
+      <!-- STATUS -->
+      <section class="card" id="status">
+        <div class="card-eyebrow">TÉLÉMÉTRIE</div>
+        <h2 class="card-title">Journée / status.</h2>
+        <p class="card-sub" id="s-date">—</p>
+
+        <div class="clock-big mono" id="s-clock">--:--</div>
+
+        <div class="stat-row"><div class="box-label">Progression du jour</div><div class="mono small" id="s-day-pct">0%</div></div>
+        <div class="bar"><div class="bar-fill" id="s-day-bar"></div></div>
+
+        <div class="stat-row"><div class="box-label">Tâches terminées</div><div class="mono small" id="s-task-pct">0 / 0</div></div>
+        <div class="bar"><div class="bar-fill alt" id="s-task-bar"></div></div>
+
+        <div class="kv-grid">
+          <div class="kv"><span>Lever</span><b id="s-sunrise">--:--</b></div>
+          <div class="kv"><span>Coucher</span><b id="s-sunset">--:--</b></div>
+          <div class="kv"><span>Semaine</span><b id="s-week">--</b></div>
+          <div class="kv"><span>UV max</span><b id="s-uv">--</b></div>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section class="card" id="tasks">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">OPÉRATIONS</div>
+            <h2 class="card-title">Tâches / à faire.</h2>
+            <p class="card-sub" id="t-sub">—</p>
+          </div>
+          <div class="seg" id="t-filter">
+            <button data-f="all" class="on">Toutes</button>
+            <button data-f="open">En cours</button>
+            <button data-f="done">Terminées</button>
+          </div>
+        </div>
+        <form class="task-form" id="task-form" autocomplete="off">
+          <input id="task-input" type="text" placeholder="Nouvelle tâche… (Entrée)" maxlength="140" />
+          <button type="button" class="prio-toggle" id="prio-toggle" title="Prioritaire">!</button>
+          <button type="submit" class="btn-accent">Ajouter</button>
+        </form>
+        <ul class="task-list" id="task-list"></ul>
+        <div class="task-foot">
+          <button class="link-btn" id="clear-done">Effacer les terminées</button>
+          <span class="mono small muted" id="t-count"></span>
+        </div>
+      </section>
+
+      <!-- SHORTCUTS -->
+      <section class="card" id="shortcuts">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">ACCÈS RAPIDES</div>
+            <h2 class="card-title">Raccourcis / accès.</h2>
+            <p class="card-sub">Alt + 1…9 pour ouvrir directement.</p>
+          </div>
+          <div class="head-actions">
+            <div class="seg" id="sc-groups"></div>
+            <button class="ghost-btn" id="sc-edit">Modifier</button>
+          </div>
+        </div>
+        <div class="sc-grid" id="sc-grid"></div>
+
+        <form class="sc-form hidden" id="sc-form" autocomplete="off">
+          <input id="sc-name" type="text" placeholder="Nom" required maxlength="30" />
+          <input id="sc-url" type="text" placeholder="https://…" required />
+          <input id="sc-group" type="text" placeholder="Groupe (ex. Travail)" list="sc-group-list" maxlength="20" />
+          <datalist id="sc-group-list"></datalist>
+          <button type="submit" class="btn-accent">Enregistrer</button>
+          <button type="button" class="ghost-btn" id="sc-cancel">Annuler</button>
+        </form>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <span>/ Recherche</span><span>Alt+1…9 Raccourcis</span><span>T Nouvelle tâche</span>
+      <span class="grow"></span><span class="mono" id="foot-coords">LAT — · LON —</span>
+    </footer>
+  </main>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="modal hidden" id="settings">
+    <div class="modal-card card">
+      <div class="card-eyebrow">CONFIGURATION</div>
+      <h2 class="card-title">Réglages.</h2>
+      <label>Nom de ta base
+        <input id="set-base" type="text" maxlength="18" placeholder="HOMEBASE" />
+        <span class="hint">Affiché en haut de la barre latérale. Synchronisé avec ton profil Chrome.</span>
+      </label>
+      <p class="modal-soon">D'autres réglages arriveront ici.</p>
+      <div class="row end">
+        <button class="ghost-btn" id="set-cancel" type="button">Fermer</button>
+        <button class="btn-accent" id="set-save" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

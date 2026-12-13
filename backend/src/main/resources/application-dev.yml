@@ -1,0 +1,20 @@
+# Profil local : valeurs par défaut alignées sur docker-compose.yml.
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/scope}
+    username: ${DATABASE_USERNAME:scope}
+    password: ${DATABASE_PASSWORD:scope}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+scope:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,chrome-extension://bfpfnohmenamiidjnhlagnbcpfifkppm}
+
+logging:
+  level:
+    com.scope: DEBUG

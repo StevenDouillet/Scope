@@ -1,0 +1,74 @@
+# Intégration continue de Scope : chaque push et chaque pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Gradle)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      # Tests JUnit, test de modularité Spring Modulith, Testcontainers (Docker présent), JaCoCo.
+      - run: ./gradlew check --console=plain
+      - name: Rapports de tests et de couverture
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: backend-reports
+          path: |
+            backend/build/reports/
+            backend/build/spring-modulith-docs/
+
+  frontend:
+    name: Frontend (Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Types, lint, format, tests unitaires, builds web et extension.
+      - run: npm run verify
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Extension empaquetée
+        uses: actions/upload-artifact@v5
+        with:
+          name: scope-extension
+          path: frontend/dist/extension/
+
+  images:
+    name: Images Docker
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+      # Vérifie que les images de production se construisent. La publication et le
+      # déploiement sur le VPS seront ajoutés quand le serveur existera (ADR 0007).
+      - run: docker build -f infrastructure/docker/backend.Dockerfile -t scope-backend .
+      - run: docker build -f infrastructure/docker/frontend.Dockerfile -t scope-caddy .

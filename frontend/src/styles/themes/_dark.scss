@@ -1,0 +1,67 @@
+// Thème « Forge » (unique thème de l'application). Valeurs extraites de
+// legacy/homebase-svelte/src/styles/tokens.css et des composants (DESIGN_INVENTORY §1).
+:root {
+  // Fonds et surfaces
+  --color-background: #0b1019;
+  --sidebar-background: #101722;
+  --card-background: #121c2a;
+  --input-background: #111b29;
+  --button-background: #1a2535;
+  --color-surface-raised: #17283b;
+
+  // Bordures
+  --color-border: #263449;
+  --color-border-strong: #2b394c;
+  --color-border-stronger: #34465c;
+
+  // Textes
+  --color-text-primary: #e4e9f2;
+  --color-text-secondary: #aab8ca;
+  --color-text-muted: #8493aa;
+
+  // Étiquettes, menu, avatar
+  --tag-background: #233348;
+  --tag-text-color: #b8c8dd;
+  --sidebar-active-item-background: #223448;
+  --avatar-background: #26384d;
+  --avatar-text-color: #8ac8ff;
+
+  // Accent violet
+  --color-primary: #a58bff;
+  --color-primary-light: #c4b4ff;
+  --color-primary-ink: #1b1338;
+  --color-primary-subtle: #2a2350;
+  --color-primary-tag: #cbbcff;
+  --color-primary-border: #4a3f80;
+  --toast-background: #2e2553;
+
+  // Information
+  --color-info: #7cb5ff;
+  --color-info-subtle: #1d3049;
+
+  // Avertissement
+  --color-warning: #f4c27a;
+  --color-warning-subtle: #3a2f1c;
+  --color-warning-border: #5c4826;
+
+  // Succès
+  --color-success: #6fd3a0;
+  --color-success-text: #8fe0b4;
+  --color-success-subtle: #1f3a2c;
+
+  // Danger (deadlines)
+  --color-danger: #e5485d;
+  --color-danger-text: #ff8a9b;
+  --color-danger-subtle: #3d1a22;
+  --color-danger-border: #6b2a37;
+  --color-on-danger: #fff;
+
+  // Refus (candidatures)
+  --color-rejected: #f19aa8;
+  --color-rejected-subtle: #3a1f25;
+
+  // Kanban et modale
+  --kanban-drop-background: #161a33;
+  --modal-backdrop: #000a;
+  --modal-shadow-color: #0008;
+}

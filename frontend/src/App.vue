@@ -1,0 +1,60 @@
+<script setup lang="ts">
+import AppSidebar from '@/components/layout/AppSidebar.vue';
+import { useKeyboardShortcuts } from '@/composables/useKeyboardShortcuts';
+
+useKeyboardShortcuts();
+</script>
+
+<template>
+  <div class="shell">
+    <AppSidebar />
+    <main>
+      <div class="content">
+        <RouterView v-slot="{ Component, route }">
+          <div :key="route.path" class="page">
+            <component :is="Component" />
+          </div>
+        </RouterView>
+      </div>
+    </main>
+  </div>
+</template>
+
+<style scoped lang="scss">
+@use '@/styles/abstracts' as *;
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+
+  @include below($breakpoint-mobile) {
+    flex-direction: column;
+  }
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+}
+
+.content {
+  padding: $space-30;
+  max-width: $content-max-width;
+  margin: auto;
+
+  @include below($breakpoint-mobile) {
+    padding: $space-16;
+  }
+}
+
+.page {
+  animation: page-in $duration-page $easing-base;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+</style>

@@ -1,0 +1,41 @@
+# Configuration commune. Les secrets n'ont AUCUNE valeur par défaut :
+# l'application refuse de démarrer s'ils manquent (ADR 0006).
+spring:
+  application:
+    name: scope
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi
+    enabled: false
+  swagger-ui:
+    path: /api/v1/docs
+    enabled: false
+
+scope:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}

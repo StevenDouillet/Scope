@@ -1,0 +1,40 @@
+# Environnement LOCAL de Scope.
+#   docker compose up -d postgres            → base seule (backend et front lancés à la main)
+#   docker compose --profile full up -d      → base + backend conteneurisé
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: scope-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scope}
+      POSTGRES_USER: ${POSTGRES_USER:-scope}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scope}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    profiles: [full]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    container_name: scope-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-scope}
+      DATABASE_USERNAME: ${POSTGRES_USER:-scope}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-scope}
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

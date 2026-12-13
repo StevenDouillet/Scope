@@ -1,0 +1,11 @@
+// Feuille de style globale de Scope. Les composants importent les tokens
+// avec `@use '@/styles/abstracts' as *;` et n'utilisent que des variables CSS
+// du thème pour les couleurs.
+@use 'themes/dark';
+@use 'base/reset';
+@use 'base/typography';
+@use 'base/forms';
+@use 'base/scrollbars';
+@use 'base/layout';
+@use 'components/tags';
+@use 'components/boxes';
