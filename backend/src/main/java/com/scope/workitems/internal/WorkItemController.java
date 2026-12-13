@@ -26,13 +26,15 @@ class WorkItemController {
 
     private final UpcomingDeadlineService deadlines;
     private final TagIndexService tags;
+    private final WorkItemStatsService stats;
     private final CurrentUser currentUser;
     private final Clock clock;
 
-    WorkItemController(UpcomingDeadlineService deadlines, TagIndexService tags, CurrentUser currentUser,
-            Clock clock) {
+    WorkItemController(UpcomingDeadlineService deadlines, TagIndexService tags, WorkItemStatsService stats,
+            CurrentUser currentUser, Clock clock) {
         this.deadlines = deadlines;
         this.tags = tags;
+        this.stats = stats;
         this.currentUser = currentUser;
         this.clock = clock;
     }
@@ -45,6 +47,13 @@ class WorkItemController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) @Nullable LocalDate today) {
         var reference = today != null ? today : LocalDate.now(clock);
         return deadlines.upcoming(currentUser.id(), reference, UpcomingDeadlineService.DEFAULT_WINDOW_DAYS);
+    }
+
+    @GetMapping("/stats")
+    @Operation(summary = "Statistiques",
+            description = "Par type : nombre d'éléments, éléments ouverts et décompte par statut (indicateurs de la vue d'ensemble).")
+    List<WorkItemStats> stats() {
+        return stats.statsOf(currentUser.id());
     }
 
     @GetMapping("/tags")

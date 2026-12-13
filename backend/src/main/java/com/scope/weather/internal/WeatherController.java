@@ -19,9 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 class WeatherController {
 
     private final WeatherService weatherService;
+    private final PlaceService placeService;
 
-    WeatherController(WeatherService weatherService) {
+    WeatherController(WeatherService weatherService, PlaceService placeService) {
         this.weatherService = weatherService;
+        this.placeService = placeService;
     }
 
     @GetMapping
@@ -33,10 +35,19 @@ class WeatherController {
         return weatherService.forecast(lat, lon);
     }
 
+    @GetMapping("/place")
+    @Operation(summary = "Ville d'une position",
+            description = "Géocodage inverse (OpenStreetMap), en français. 502 si le service est indisponible.")
+    PlaceResponse place(
+            @RequestParam @DecimalMin("-90") @DecimalMax("90") double lat,
+            @RequestParam @DecimalMin("-180") @DecimalMax("180") double lon) {
+        return placeService.placeAt(lat, lon);
+    }
+
     @ExceptionHandler(WeatherUnavailableException.class)
     ProblemDetail unavailable() {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
-                "Le service météo ne répond pas pour le moment.");
+                "Le service météo ou de localisation ne répond pas pour le moment.");
         problem.setTitle("Météo indisponible");
         return problem;
     }

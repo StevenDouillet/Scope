@@ -1,5 +1,5 @@
 import { getExternalJson } from '@/services/api/httpClient';
-import type { Coordinates, Place } from '@/services/api/weatherApi';
+import { weatherApi, type Coordinates, type Place } from '@/services/api/weatherApi';
 
 /** Écart (en degrés, ~5 km) en dessous duquel le lieu connu est réutilisé. */
 const SAME_PLACE_DELTA = 0.05;
@@ -25,31 +25,10 @@ function devicePosition(): Promise<Coordinates> {
   });
 }
 
-interface ReverseGeocodeResponse {
-  city?: string;
-  locality?: string;
-  principalSubdivision?: string;
-  countryName?: string;
-}
-
-/** Coordonnées → nom de ville (BigDataCloud, sans clé). Ne lève jamais. */
-export async function placeName({
-  lat,
-  lon,
-}: Coordinates): Promise<Pick<Place, 'name' | 'country'>> {
-  const url = new URL('https://api.bigdatacloud.net/data/reverse-geocode-client');
-  url.search = new URLSearchParams({
-    latitude: String(lat),
-    longitude: String(lon),
-    localityLanguage: 'fr',
-  }).toString();
+/** Coordonnées → nom de ville, demandé au serveur. Ne lève jamais. */
+export async function placeName(coords: Coordinates): Promise<Pick<Place, 'name' | 'country'>> {
   try {
-    const response = await getExternalJson<ReverseGeocodeResponse>(url);
-    return {
-      name:
-        response.city || response.locality || response.principalSubdivision || 'Position actuelle',
-      country: response.countryName ?? '',
-    };
+    return await weatherApi.place(coords);
   } catch {
     return { name: 'Position actuelle', country: '' };
   }

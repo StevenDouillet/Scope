@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { useFreshData } from '@/composables/useFreshData';
+import { computed } from 'vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import SegmentedControl from '@/components/ui/SegmentedControl.vue';
 import { isoTime } from '@/utils/date';
@@ -26,7 +27,7 @@ const subtitle = computed(() => {
 });
 const hours = computed(() => (forecast.value ? upcomingHours(forecast.value, 25) : []));
 
-onMounted(load);
+useFreshData(load);
 </script>
 
 <template>

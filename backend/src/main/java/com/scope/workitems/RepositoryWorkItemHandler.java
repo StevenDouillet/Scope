@@ -18,16 +18,20 @@ import org.springframework.transaction.annotation.Transactional;
 public abstract class RepositoryWorkItemHandler<E extends WorkItemEntity> implements WorkItemHandler {
 
     private final WorkItemType type;
+    private final List<String> statuses;
     private final WorkItemRepository<E> repository;
     private final Clock clock;
 
     /**
      * @param type type pris en charge
+     * @param statuses statuts du type, dans l'ordre d'affichage
      * @param repository dépôt du module
      * @param clock horloge de l'application
      */
-    protected RepositoryWorkItemHandler(WorkItemType type, WorkItemRepository<E> repository, Clock clock) {
+    protected RepositoryWorkItemHandler(WorkItemType type, Enum<?>[] statuses, WorkItemRepository<E> repository,
+            Clock clock) {
         this.type = type;
+        this.statuses = java.util.Arrays.stream(statuses).map(Enum::name).toList();
         this.repository = repository;
         this.clock = clock;
     }
@@ -35,6 +39,11 @@ public abstract class RepositoryWorkItemHandler<E extends WorkItemEntity> implem
     @Override
     public WorkItemType getSupportedType() {
         return type;
+    }
+
+    @Override
+    public List<String> getStatuses() {
+        return statuses;
     }
 
     @Override

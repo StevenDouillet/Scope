@@ -17,7 +17,10 @@ public interface WorkItemHandler {
     /** Type d'élément pris en charge. */
     WorkItemType getSupportedType();
 
-    /** Tous les éléments de l'utilisateur (index d'étiquettes, tableau de bord). */
+    /** Codes des statuts du type, dans l'ordre d'affichage (colonnes du kanban). */
+    List<String> getStatuses();
+
+    /** Tous les éléments de l'utilisateur (index d'étiquettes, statistiques). */
     List<WorkItemSnapshot> findAll(UUID ownerId);
 
     /** Éléments <strong>non clos</strong> dont l'échéance tombe au plus tard le {@code until}. */

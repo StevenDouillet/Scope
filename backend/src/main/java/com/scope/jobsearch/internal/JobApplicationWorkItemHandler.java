@@ -10,6 +10,6 @@ import org.springframework.stereotype.Component;
 class JobApplicationWorkItemHandler extends RepositoryWorkItemHandler<JobApplication> {
 
     JobApplicationWorkItemHandler(JobApplicationRepository repository, Clock clock) {
-        super(WorkItemType.JOB_APPLICATION, repository, clock);
+        super(WorkItemType.JOB_APPLICATION, JobApplicationStatus.values(), repository, clock);
     }
 }

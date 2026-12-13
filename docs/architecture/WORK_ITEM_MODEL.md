@@ -80,7 +80,10 @@ Opérations **réellement communes** aux trois domaines, chacune déléguée au 
 public interface WorkItemHandler {
     WorkItemType getSupportedType();
 
-    /** Éléments de l'utilisateur (pour l'index d'étiquettes). */
+    /** Codes des statuts du type, dans l'ordre d'affichage. */
+    List<String> getStatuses();
+
+    /** Éléments de l'utilisateur (index d'étiquettes, statistiques). */
     List<WorkItemSnapshot> findAll(UUID ownerId);
 
     /** Éléments non clos ayant une deadline au plus tard le {@code until}. */
@@ -97,6 +100,7 @@ Implémentations : `TaskWorkItemHandler` (module `tasks`), `ProjectWorkItemHandl
 
 Services transverses dans `workitems` qui l'utilisent :
 - `UpcomingDeadlineService` : agrège les trois handlers, trie (retards d'abord, puis libellé), fenêtre de 31 jours. La date du jour est celle **de l'utilisateur** : `GET /api/v1/work-items/deadlines?today=AAAA-MM-JJ` (date UTC du serveur par défaut), car l'échéance est une date sans heure ;
+- `WorkItemStatsService` : par type, nombre d'éléments, éléments ouverts et décompte par statut (zéros compris), pour les indicateurs de la vue d'ensemble : `GET /api/v1/work-items/stats` ;
 - `TagIndexService` : port Java de `domain/tags.ts` (classe `TagIndex`) (premier mot partagé par ≥ 2 éléments, `#tag` explicite, liste de verbes ignorés), appliqué aux titres des tâches et des projets. `GET /api/v1/work-items/tags` renvoie les étiquettes et leur nombre d'éléments (barre de filtre).
 
 ## 4. Dépendances Spring Modulith
@@ -107,7 +111,7 @@ projects ───────┼──► workitems
 jobsearch ──────┘
 ```
 
-Il n'y a pas de module `dashboard` : la vue d'ensemble est composée côté client à partir des listes des modules (voir FEATURE_MATRIX F-10, F-11, F-14).
+Il n'y a pas de module `dashboard` : la vue d'ensemble est composée par le front, qui appelle les endpoints des modules ; les « Deadlines du mois » et les indicateurs viennent de `GET /api/v1/work-items/deadlines` et `GET /api/v1/work-items/stats` (voir FEATURE_MATRIX F-10, F-11, F-14).
 
 `workitems` ne dépend d'aucun des trois modules : il ne connaît que l'interface `WorkItemHandler`. Vérifié par `ApplicationModules.of(...).verify()`.
 

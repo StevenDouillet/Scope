@@ -44,7 +44,7 @@ class WeatherServiceTest {
     @BeforeEach
     void setUp() {
         service = new WeatherService(new WeatherProperties(
-                URI.create(OPEN_METEO.baseUrl() + "/v1/forecast"), Duration.ofSeconds(1), Duration.ofMillis(500)));
+                URI.create(OPEN_METEO.baseUrl() + "/v1/forecast"), null, Duration.ofSeconds(1), Duration.ofMillis(500)));
     }
 
     @Nested

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayProgress, isoTime, isoWeek, longDate, pad2 } from './date';
+import { dayProgress, isoTime, isoWeek, localIsoDate, longDate, pad2 } from './date';
 
 describe('dates', () => {
   it('calcule la semaine ISO, y compris en début d’année', () => {
@@ -14,5 +14,6 @@ describe('dates', () => {
     expect(isoTime(undefined)).toBe('--:--');
     expect(pad2(7)).toBe('07');
     expect(dayProgress(new Date(2026, 11, 14, 12))).toBe(50);
+    expect(localIsoDate(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
   });
 });

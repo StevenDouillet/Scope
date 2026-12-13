@@ -43,6 +43,9 @@ class WorkItemControllerTest {
     private TagIndexService tagIndexService;
 
     @MockitoBean
+    private WorkItemStatsService statsService;
+
+    @MockitoBean
     private Clock clock;
 
     @Nested
@@ -122,6 +125,31 @@ class WorkItemControllerTest {
         @DisplayName("Répond 401 sans jeton")
         void shouldRequireToken() {
             assertThat(mvc.get().uri("/api/v1/work-items/deadlines").exchange()).hasStatus(401);
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/v1/work-items/stats")
+    class Stats {
+
+        @Test
+        @DisplayName("Renvoie le décompte par type et par statut")
+        void shouldReturnStats() {
+            // Given
+            var byStatus = new java.util.LinkedHashMap<String, Long>();
+            byStatus.put("TODO", 3L);
+            byStatus.put("DONE", 1L);
+            given(statsService.statsOf(USER)).willReturn(List.of(new WorkItemStats(WorkItemType.TASK, 4, 3, byStatus)));
+
+            // When
+            var result = mvc.get().uri("/api/v1/work-items/stats")
+                    .with(jwt().jwt(j -> j.subject(USER.toString())))
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatusOk();
+            assertThat(result).bodyJson().extractingPath("$[0].open").isEqualTo(3);
+            assertThat(result).bodyJson().extractingPath("$[0].byStatus.TODO").isEqualTo(3);
         }
     }
 }

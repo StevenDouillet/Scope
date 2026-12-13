@@ -40,6 +40,7 @@ test.describe("vue d'ensemble", () => {
     await item.getByRole('checkbox', { name: 'Terminer' }).click();
     await expect(item).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Tâches' }).locator('.nav__count')).toHaveText('4');
+    await expect(page.locator('.metrics__card').nth(1)).toContainText('Tâches à traiter4');
   });
 
   test('ouvre la fenêtre d’édition depuis une échéance', async ({ page }) => {

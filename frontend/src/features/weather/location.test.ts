@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { weatherApi } from '@/services/api/weatherApi';
 import { resolvePlace } from './location';
 
 function stubGeolocation(position: { lat: number; lon: number } | null): void {
@@ -30,13 +31,14 @@ function stubFetch(responses: Record<string, unknown>): ReturnType<typeof vi.fn>
 describe('localisation', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
-  it('nomme la position de l’appareil', async () => {
+  it('fait nommer la position de l’appareil par le serveur', async () => {
     stubGeolocation({ lat: 45.76, lon: 4.84 });
-    stubFetch({
-      'https://api.bigdatacloud.net/': { city: 'Lyon', countryName: 'France' },
-    });
+    const place = vi
+      .spyOn(weatherApi, 'place')
+      .mockResolvedValue({ name: 'Lyon', country: 'France' });
 
     await expect(resolvePlace(null)).resolves.toEqual({
       lat: 45.76,
@@ -44,15 +46,28 @@ describe('localisation', () => {
       name: 'Lyon',
       country: 'France',
     });
+    expect(place).toHaveBeenCalledWith({ lat: 45.76, lon: 4.84 });
+  });
+
+  it('garde la position si le serveur ne trouve pas la ville', async () => {
+    stubGeolocation({ lat: 45.76, lon: 4.84 });
+    vi.spyOn(weatherApi, 'place').mockRejectedValue(new Error('502'));
+
+    await expect(resolvePlace(null)).resolves.toEqual({
+      lat: 45.76,
+      lon: 4.84,
+      name: 'Position actuelle',
+      country: '',
+    });
   });
 
   it('réutilise le lieu connu si l’appareil n’a pas bougé', async () => {
     stubGeolocation({ lat: 45.761, lon: 4.841 });
-    const fetchMock = stubFetch({});
+    const place = vi.spyOn(weatherApi, 'place');
     const known = { lat: 45.76, lon: 4.84, name: 'Lyon', country: 'France' };
 
     await expect(resolvePlace(known)).resolves.toBe(known);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(place).not.toHaveBeenCalled();
   });
 
   it('se replie sur l’adresse IP, fournisseur par fournisseur', async () => {

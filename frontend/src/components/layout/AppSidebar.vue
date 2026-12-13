@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { computed, onMounted } from 'vue';
+import { computed } from 'vue';
 import NavMenu from '@/components/layout/NavMenu.vue';
+import { useFreshData } from '@/composables/useFreshData';
 import { useCountersStore } from '@/stores/counters';
 import { useLayoutStore } from '@/stores/layout';
 import { useSessionStore } from '@/stores/session';
@@ -20,7 +21,7 @@ async function signOut(): Promise<void> {
 }
 
 const counters = useCountersStore();
-onMounted(() => void counters.refresh());
+useFreshData(() => counters.refresh());
 
 const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} la barre latérale`);
 </script>

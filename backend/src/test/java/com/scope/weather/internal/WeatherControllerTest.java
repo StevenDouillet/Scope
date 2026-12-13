@@ -30,6 +30,9 @@ class WeatherControllerTest {
     @MockitoBean
     private WeatherService weatherService;
 
+    @MockitoBean
+    private PlaceService placeService;
+
     private static RequestPostProcessor user() {
         return SecurityMockMvcRequestPostProcessors.jwt().jwt(j -> j.subject("00000000-0000-0000-0000-000000000001"));
     }
@@ -75,6 +78,33 @@ class WeatherControllerTest {
         @DisplayName("Répond 401 sans jeton")
         void shouldRequireToken() {
             assertThat(mvc.get().uri("/api/v1/weather?lat=48.85&lon=2.35").exchange()).hasStatus(401);
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/v1/weather/place")
+    class GetPlace {
+
+        @Test
+        @DisplayName("Renvoie la ville de la position demandée")
+        void shouldReturnPlace() {
+            given(placeService.placeAt(45.76, 4.84)).willReturn(new PlaceResponse("Lyon", "France"));
+
+            var result = mvc.get().uri("/api/v1/weather/place?lat=45.76&lon=4.84").with(user()).exchange();
+
+            assertThat(result).hasStatusOk();
+            assertThat(result).bodyJson().extractingPath("$.name").isEqualTo("Lyon");
+        }
+
+        @Test
+        @DisplayName("Répond 502 si le géocodage est indisponible")
+        void shouldReturnBadGateway() {
+            given(placeService.placeAt(45.76, 4.84))
+                    .willThrow(new WeatherUnavailableException(new RuntimeException("down")));
+
+            var result = mvc.get().uri("/api/v1/weather/place?lat=45.76&lon=4.84").with(user()).exchange();
+
+            assertThat(result).hasStatus(502);
         }
     }
 }

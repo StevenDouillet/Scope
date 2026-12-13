@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  daysUntil,
-  deadlineFullDate,
-  deadlineLabel,
-  localIsoDate,
-  upcomingDeadlines,
-} from './deadlines';
+import { daysUntil, deadlineFullDate, deadlineLabel, localIsoDate } from './deadlines';
 
 const NOW = new Date(2026, 11, 14, 18, 30); // 14 déc. 2026, en soirée
 
@@ -33,28 +27,5 @@ describe('échéances', () => {
 
   it('donne la date locale du jour', () => {
     expect(localIsoDate(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
-  });
-});
-
-describe('deadlines du mois', () => {
-  it('garde les échéances à 31 jours au plus, retards d’abord puis par titre', () => {
-    const now = new Date(2026, 11, 14, 9);
-
-    const entries = upcomingDeadlines(
-      [
-        { kind: 'task', id: '1', title: 'B', deadline: '2026-12-20' },
-        { kind: 'job', id: '2', title: 'A', deadline: '2026-12-20' },
-        { kind: 'project', id: '3', title: 'Retard', deadline: '2026-12-10' },
-        { kind: 'task', id: '4', title: 'Loin', deadline: '2027-02-01' },
-        { kind: 'task', id: '5', title: 'Sans', deadline: null },
-      ],
-      now,
-    );
-
-    expect(entries.map((entry) => [entry.title, entry.days])).toEqual([
-      ['Retard', -4],
-      ['A', 6],
-      ['B', 6],
-    ]);
   });
 });

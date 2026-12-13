@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
+import { useFreshData } from '@/composables/useFreshData';
 import { useNow } from '@/composables/useNow';
 import JobEditDialog from '@/features/jobsearch/JobEditDialog.vue';
 import { useJobApplications } from '@/features/jobsearch/useJobApplications';
@@ -16,10 +17,15 @@ import { filterByTag } from '@/features/workitems/tags';
 import type { JobApplicationChanges } from '@/services/api/jobApplicationsApi';
 
 import type { TaskChanges } from '@/services/api/tasksApi';
+import {
+  workItemsApi,
+  type UpcomingDeadline,
+  type WorkItemStats,
+  type WorkItemType,
+} from '@/services/api/workItemsApi';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toast';
-import { longDate, isoWeek } from '@/utils/date';
-import { upcomingDeadlines, type DeadlineSource } from '@/utils/deadlines';
+import { isoWeek, localIsoDate, longDate } from '@/utils/date';
 import { greeting } from '@/utils/greeting';
 import ActiveProjectsCard from './ActiveProjectsCard.vue';
 import DeadlinesCard from './DeadlinesCard.vue';
@@ -30,9 +36,10 @@ import ShortcutStrip from './ShortcutStrip.vue';
 import TaskListCard from './TaskListCard.vue';
 
 /**
- * Vue d'ensemble (nouvel onglet) : chaque bloc lit les mêmes données que sa
- * page, sans agrégat côté serveur ni cache ; les actions passent par les mêmes
- * composables, donc les mêmes règles et le même enregistrement.
+ * Vue d'ensemble (nouvel onglet) : le tableau de bord est composé ici en
+ * appelant les endpoints de chaque module (pas d'agrégat serveur, pas de
+ * cache) ; les actions passent par les mêmes composables que les pages.
+ * Les « Deadlines du mois » viennent du serveur, qui filtre et trie.
  */
 const session = useSessionStore();
 const toast = useToastStore();
@@ -64,12 +71,6 @@ const description = computed(() =>
     .join(' · '),
 );
 
-const taskCounts = computed(() => ({
-  todo: tasks.value.filter((task) => task.status === 'TODO').length,
-  doing: tasks.value.filter((task) => task.status === 'DOING').length,
-  waiting: tasks.value.filter((task) => task.status === 'WAITING').length,
-}));
-
 /** Filtre d'étiquette propre à cette page (réinitialisé en la quittant). */
 const activeTag = ref<string | null>(null);
 const openTasks = computed(() =>
@@ -79,57 +80,53 @@ const activeProjects = computed(() =>
   projects.value.filter((project) => project.status === 'ACTIVE'),
 );
 
-const deadlines = computed(() =>
-  upcomingDeadlines(
-    [
-      ...tasks.value
-        .filter((task) => task.status !== 'DONE')
-        .map((task) => ({
-          kind: 'task' as const,
-          id: task.id,
-          title: task.title,
-          deadline: task.deadline,
-        })),
-      ...projects.value
-        .filter((project) => project.status !== 'DONE')
-        .map((project) => ({
-          kind: 'project' as const,
-          id: project.id,
-          title: project.title,
-          deadline: project.deadline,
-        })),
-      ...jobs.value
-        .filter((job) => job.status !== 'REJECTED')
-        .map((job) => ({
-          kind: 'job' as const,
-          id: job.id,
-          title: job.role ? `${job.company} · ${job.role}` : job.company,
-          deadline: job.deadline,
-        })),
-    ],
-    now.value,
-  ),
-);
+const deadlines = ref<UpcomingDeadline[]>([]);
+const stats = ref<WorkItemStats[]>([]);
 
-const editing = ref<{ kind: DeadlineSource; id: string } | null>(null);
+/** Vues calculées par le serveur : échéances du mois et indicateurs. */
+async function loadServerViews(): Promise<void> {
+  try {
+    [deadlines.value, stats.value] = await Promise.all([
+      workItemsApi.deadlines(localIsoDate(new Date())),
+      workItemsApi.stats(),
+    ]);
+  } catch {
+    // Les cartes gardent les dernières valeurs connues.
+  }
+}
+
+// Chaque rechargement d'une liste (après un ajout, une modification…) peut
+// changer échéances et indicateurs : on les redemande au serveur.
+watch([tasks, projects, jobs], () => void loadServerViews());
+
+const countOf = (type: WorkItemType, status: string): number =>
+  stats.value.find((entry) => entry.type === type)?.byStatus[status] ?? 0;
+const projectIdeas = computed(() => countOf('PROJECT', 'IDEA'));
+const taskCounts = computed(() => ({
+  todo: countOf('TASK', 'TODO'),
+  doing: countOf('TASK', 'DOING'),
+  waiting: countOf('TASK', 'WAITING'),
+}));
+
+const editing = ref<{ type: WorkItemType; id: string } | null>(null);
 const editedTask = computed(() =>
-  editing.value?.kind === 'task'
+  editing.value?.type === 'TASK'
     ? tasks.value.find((task) => task.id === editing.value?.id)
     : undefined,
 );
 const editedProject = computed(() =>
-  editing.value?.kind === 'project'
+  editing.value?.type === 'PROJECT'
     ? projects.value.find((project) => project.id === editing.value?.id)
     : undefined,
 );
 const editedJob = computed(() =>
-  editing.value?.kind === 'job'
+  editing.value?.type === 'JOB_APPLICATION'
     ? jobs.value.find((job) => job.id === editing.value?.id)
     : undefined,
 );
 
-function open(kind: DeadlineSource, id: string): void {
-  editing.value = { kind, id };
+function open(type: WorkItemType, id: string): void {
+  editing.value = { type, id };
 }
 
 async function saved(update: Promise<boolean>): Promise<void> {
@@ -150,7 +147,7 @@ function toggleTag(key: string): void {
   activeTag.value = activeTag.value === key ? null : key;
 }
 
-onMounted(async () => {
+useFreshData(async () => {
   await Promise.all([taskList.load(), projectList.load(), jobList.load(), shortcutList.load()]);
   loaded.value = true;
 });
@@ -165,12 +162,7 @@ onMounted(async () => {
   <template v-else-if="loaded">
     <ShortcutStrip :shortcuts="shortcuts" />
     <SearchBar />
-    <MetricsRow
-      :now="now"
-      :task-counts="taskCounts"
-      :active-projects="activeProjects.length"
-      :project-ideas="projectList.ideaCount.value"
-    />
+    <MetricsRow :now="now" :stats="stats" />
     <DeadlinesCard :entries="deadlines" @open="open" />
 
     <div class="full"><WeatherCard /></div>
@@ -184,12 +176,12 @@ onMounted(async () => {
         @toggle-priority="taskList.togglePriority"
         @next-status="nextStatus"
         @rename="taskList.rename"
-        @edit="open('task', $event)"
+        @edit="open('TASK', $event)"
         @remove="taskList.remove"
         @toggle-tag="toggleTag"
       />
       <div class="overview__stack">
-        <ActiveProjectsCard :projects="activeProjects" :idea-count="projectList.ideaCount.value" />
+        <ActiveProjectsCard :projects="activeProjects" :idea-count="projectIdeas" />
         <JobsSummaryCard :jobs="jobs" :now="now" />
       </div>
     </div>

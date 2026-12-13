@@ -24,11 +24,11 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | F-07 | Titre « {Bonjour/Bon après-midi/Bonsoir} Steven » | `OverviewPage`, `domain/…greeting` | `GET /api/v1/me` (prénom issu du compte Google) | `features/dashboard` | ✅ |
 | F-08 | Bandeau de raccourcis colorés (teinte stable par hôte, favicon ou initiale, « ＋ ») | `shortcuts/ShortcutStrip` | `GET /shortcuts` | `features/dashboard/ShortcutStrip.vue` ; icône via `PlatformAdapter.faviconUrl` (API `_favicon` de Chrome dans l'extension, `/favicon.ico` du site sur le web) | ✅ |
 | F-09 | Recherche Google ou ouverture d'une adresse (focus `/`) | `search/SearchBar` | — | `features/dashboard/SearchBar.vue` | ✅ |
-| F-10 | Indicateurs : température, tâches à traiter, projets en cours, semaine et % de la journée | `overview/MetricsRow` | pas d'agrégat `/dashboard` : calculés à partir des listes déjà chargées par la vue d'ensemble | `MetricsRow.vue` | ✅ |
-| F-11 | « Deadlines du mois » : tâches/projets/candidatures à ≤ 31 j, retards d'abord, exclusions (terminés, refusés), clic → édition | `overview/DeadlinesCard`, `domain/deadlines` | calcul **côté client** sur les listes chargées (`utils/deadlines.upcomingDeadlines`), pour suivre les modifications instantanées ; `GET /api/v1/work-items/deadlines` reste disponible mais n'est pas appelé | `DeadlinesCard.vue` + fenêtres d'édition des trois types | ✅ |
+| F-10 | Indicateurs : température, tâches à traiter, projets en cours, semaine et % de la journée | `overview/MetricsRow` | `GET /api/v1/work-items/stats` (module `workitems`) : par type, total, éléments ouverts et décompte par statut, calculés **côté serveur** à chaque appel ; météo via F-24 ; semaine et % de la journée dépendent de l'heure locale | `MetricsRow.vue` | ✅ |
+| F-11 | « Deadlines du mois » : tâches/projets/candidatures à ≤ 31 j, retards d'abord, exclusions (terminés, refusés), clic → édition | `overview/DeadlinesCard`, `domain/deadlines` | `GET /api/v1/work-items/deadlines?today=AAAA-MM-JJ` : filtrage et tri **côté serveur** ; redemandé après chaque rechargement d'une liste | `DeadlinesCard.vue` + fenêtres d'édition des trois types | ✅ |
 | F-12 | Carte météo pleine largeur | `weather/WeatherCard` | voir F-24 | `features/weather/WeatherCard.vue` (partagée avec la page Météo) | ✅ |
 | F-13 | Aperçu des tâches (liste, statut cliquable, édition double-clic, filtre par étiquette) | `tasks/TasksCard`, `TaskItem` | `tasks` | `TaskListCard.vue`, `TaskListItem.vue` | ✅ |
-| F-14 | Projets actifs + résumé candidatures | `projects/ActiveProjectsCard`, `jobs/JobsSummaryCard` | `projects`, `jobsearch` (pas de module `dashboard`) | `ActiveProjectsCard.vue`, `JobsSummaryCard.vue` | ✅ |
+| F-14 | Projets actifs + résumé candidatures | `projects/ActiveProjectsCard`, `jobs/JobsSummaryCard` | `projects`, `jobsearch` ; nombre d'idées tiré de `/work-items/stats` | `ActiveProjectsCard.vue`, `JobsSummaryCard.vue` (sélection des candidatures à mettre en avant faite côté front, validé) | ✅ |
 
 ## Tâches
 
@@ -66,7 +66,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
 | F-24 | Conditions actuelles, graphique 24 h, liste 7 jours, avis de pluie, bascule 24 h / 7 j | `weather/*`, `services/weather` | module `weather` : `GET /api/v1/weather?lat=&lon=` (Open-Meteo via `RestClient`, délais 3 s / 8 s, 502 `ProblemDetail` si indisponible, testé avec WireMock) | `features/weather` | ✅ |
-| F-26 | Position : géolocalisation navigateur → repli IP (GeoJS → ipwho.is) ; nom de ville (BigDataCloud) ; mention « approximatif » | `services/location`, `ip-location`, `geocoding` | — : le nom de ville **reste côté client** (l'offre gratuite `reverse-geocode-client` de BigDataCloud est réservée aux appels depuis le navigateur) | `features/weather/location.ts` (appels via `getExternalJson` de `httpClient.ts`, sans cookie ni référent) | ✅ |
+| F-26 | Position : géolocalisation navigateur → repli IP (GeoJS → ipwho.is) ; nom de ville ; mention « approximatif » | `services/location`, `ip-location`, `geocoding` | `GET /api/v1/weather/place?lat=&lon=` : ville déterminée **par le serveur** à partir des coordonnées (géocodage inverse Nominatim / OpenStreetMap, sans clé, `User-Agent` de l'application, testé avec WireMock) | `features/weather/location.ts` : géolocalisation et repli IP restent dans le navigateur (seul lui connaît l'appareil et l'adresse IP de l'utilisateur) | ✅ |
 | F-27 | Cache météo 20 min + affichage immédiat du dernier relevé | `stores/weather` | aucun cache serveur | `useWeather` : `localStorage` (site) ou `chrome.storage.local` (extension) via `PlatformAdapter.localCache` (ADR 0003) | ✅ |
 
 ## Raccourcis
@@ -79,7 +79,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-29 | Synchro entre PC et entre onglets ouverts | `storage.onChanged` | backend = source de vérité | **rechargement au focus de l'onglet** (`visibilitychange`), pas de temps réel (§21) | ⬜ |
+| F-29 | Synchro entre PC et entre onglets ouverts | `storage.onChanged` | backend = source de vérité | **rechargement quand l'onglet redevient visible** (`visibilitychange`, `composables/useFreshData.ts`) sur toutes les pages et les compteurs du menu ; pas de temps réel (§21) | ✅ |
 | F-30 | Paramètres (`baseName`, `firstName`) | `stores/settings` | `identity` / profil | — | ⬜ |
 | F-31 | Migration v1 (`done: boolean` → statut) | `migrateTask` | gérée une fois dans l'import (F-32) | — | ⬜ |
 | F-32 | *Nouveau, technique* : export JSON depuis l'extension actuelle, import idempotent côté backend | — | `POST /api/v1/imports/homebase` (admin, une fois) | bouton d'export ajouté à l'extension **Svelte** | ⬜ |

@@ -10,6 +10,6 @@ import org.springframework.stereotype.Component;
 class TaskWorkItemHandler extends RepositoryWorkItemHandler<Task> {
 
     TaskWorkItemHandler(TaskRepository repository, Clock clock) {
-        super(WorkItemType.TASK, repository, clock);
+        super(WorkItemType.TASK, TaskStatus.values(), repository, clock);
     }
 }

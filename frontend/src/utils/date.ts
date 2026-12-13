@@ -34,3 +34,7 @@ export function isoWeek(date: Date): number {
 /** Part de la journée écoulée, en pourcentage. */
 export const dayProgress = (date: Date): number =>
   ((date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds()) / 86_400) * 100;
+
+/** Date locale `AAAA-MM-JJ` (et non UTC : autour de minuit, le jour doit être celui de l'utilisateur). */
+export const localIsoDate = (date: Date): string =>
+  `${String(date.getFullYear())}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;

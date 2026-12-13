@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useWeather } from '@/features/weather/useWeather';
+import type { WorkItemStats, WorkItemType } from '@/services/api/workItemsApi';
 import { dayProgress, isoWeek, pad2 } from '@/utils/date';
 
 const props = defineProps<{
   now: Date;
-  /** Tâches non terminées par statut. */
-  taskCounts: { todo: number; doing: number; waiting: number };
-  activeProjects: number;
-  projectIdeas: number;
+  /** Décomptes renvoyés par le serveur (`GET /work-items/stats`). */
+  stats: readonly WorkItemStats[];
 }>();
+
+const countOf = (type: WorkItemType, status: string): number =>
+  props.stats.find((entry) => entry.type === type)?.byStatus[status] ?? 0;
+const openTasks = computed(() => props.stats.find((entry) => entry.type === 'TASK')?.open ?? 0);
 
 const { forecast, condition } = useWeather();
 
@@ -21,13 +24,13 @@ const metrics = computed(() => [
   },
   {
     label: 'Tâches à traiter',
-    value: props.taskCounts.todo + props.taskCounts.doing + props.taskCounts.waiting,
-    detail: `${String(props.taskCounts.doing)} en cours · ${String(props.taskCounts.waiting)} en attente`,
+    value: openTasks.value,
+    detail: `${String(countOf('TASK', 'DOING'))} en cours · ${String(countOf('TASK', 'WAITING'))} en attente`,
   },
   {
     label: 'Projets en cours',
-    value: props.activeProjects,
-    detail: `${String(props.projectIdeas)} idées en réserve`,
+    value: countOf('PROJECT', 'ACTIVE'),
+    detail: `${String(countOf('PROJECT', 'IDEA'))} idées en réserve`,
   },
   {
     label: 'Semaine',

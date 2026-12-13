@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { useFreshData } from '@/composables/useFreshData';
+import { computed, ref } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import ShortcutForm from './ShortcutForm.vue';
@@ -26,7 +27,7 @@ function drop(targetId: string): void {
   dragId = null;
 }
 
-onMounted(load);
+useFreshData(load);
 </script>
 
 <template>

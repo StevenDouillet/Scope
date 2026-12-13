@@ -9,7 +9,17 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /** Handler en mémoire pour tester les services transverses sans base. */
-record FakeWorkItemHandler(WorkItemType type, List<WorkItemSnapshot> items) implements WorkItemHandler {
+record FakeWorkItemHandler(WorkItemType type, List<WorkItemSnapshot> items, List<String> statuses)
+        implements WorkItemHandler {
+
+    FakeWorkItemHandler(WorkItemType type, List<WorkItemSnapshot> items) {
+        this(type, items, List.of("ANY"));
+    }
+
+    @Override
+    public List<String> getStatuses() {
+        return statuses;
+    }
 
     @Override
     public WorkItemType getSupportedType() {
@@ -36,6 +46,10 @@ record FakeWorkItemHandler(WorkItemType type, List<WorkItemSnapshot> items) impl
     @Override
     public void delete(UUID ownerId, UUID id) {
         throw new UnsupportedOperationException();
+    }
+
+    static WorkItemSnapshot withStatus(WorkItemType type, String status, boolean closed) {
+        return new WorkItemSnapshot(UUID.randomUUID(), type, status, null, closed, status);
     }
 
     static WorkItemSnapshot item(WorkItemType type, String title, @Nullable String deadline, boolean closed) {

@@ -2,19 +2,20 @@
 import { computed } from 'vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import DeadlineBadge from '@/components/ui/DeadlineBadge.vue';
-import type { DeadlineEntry, DeadlineSource } from '@/utils/deadlines';
+import type { UpcomingDeadline, WorkItemType } from '@/services/api/workItemsApi';
 
-const props = defineProps<{ entries: readonly DeadlineEntry[] }>();
+/** Échéances telles que renvoyées par le serveur (déjà filtrées et triées). */
+const props = defineProps<{ entries: readonly UpcomingDeadline[] }>();
 
 const emit = defineEmits<{
   /** Clic sur une échéance : ouvrir la fenêtre d'édition de l'élément. */
-  open: [kind: DeadlineSource, id: string];
+  open: [type: WorkItemType, id: string];
 }>();
 
-const KIND: Record<DeadlineSource, { glyph: string; label: string }> = {
-  task: { glyph: '✓', label: 'Tâche' },
-  project: { glyph: '◆', label: 'Projet' },
-  job: { glyph: '◎', label: 'Emploi' },
+const KIND: Record<WorkItemType, { glyph: string; label: string }> = {
+  TASK: { glyph: '✓', label: 'Tâche' },
+  PROJECT: { glyph: '◆', label: 'Projet' },
+  JOB_APPLICATION: { glyph: '◎', label: 'Emploi' },
 };
 
 const subtitle = computed(() => {
@@ -31,13 +32,13 @@ const subtitle = computed(() => {
       <div v-if="entries.length" class="deadlines__list">
         <button
           v-for="entry in entries"
-          :key="entry.kind + entry.id"
+          :key="entry.type + entry.id"
           type="button"
           class="deadlines__item"
-          @click="emit('open', entry.kind, entry.id)"
+          @click="emit('open', entry.type, entry.id)"
         >
-          <span class="deadlines__kind" :title="KIND[entry.kind].label">{{
-            KIND[entry.kind].glyph
+          <span class="deadlines__kind" :title="KIND[entry.type].label">{{
+            KIND[entry.type].glyph
           }}</span>
           <span class="deadlines__title">{{ entry.title }}</span>
           <DeadlineBadge :deadline="entry.deadline" />

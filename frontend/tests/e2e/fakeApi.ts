@@ -187,10 +187,74 @@ export async function installFakeApi(page: Page): Promise<void> {
   });
 
   await page.route('**/api/v1/weather?**', (route) => route.fulfill({ json: SAMPLE_FORECAST }));
-  // Nom de la ville (appelé par le navigateur, comme l'existant) : réponse fixe.
-  await page.route('https://api.bigdatacloud.net/**', (route) =>
-    route.fulfill({ json: { city: 'Paris', countryName: 'France' } }),
+  await page.route('**/api/v1/weather/place?**', (route) =>
+    route.fulfill({ json: { name: 'Paris', country: 'France' } }),
   );
+
+  // Même règle que le serveur : éléments non clos, échéance à 31 jours au plus,
+  // retards d'abord puis par titre.
+  await page.route('**/api/v1/work-items/deadlines**', (route) => {
+    const today = new URL(route.request().url()).searchParams.get('today') ?? isoDateIn(0);
+    const daysFrom = (deadline: string) =>
+      Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000);
+    const candidates = [
+      ...tasks
+        .filter((task) => task.status !== 'DONE')
+        .map((task) => ({ type: 'TASK', id: task.id, title: task.title, deadline: task.deadline })),
+      ...projects
+        .filter((project) => project.status !== 'DONE')
+        .map((project) => ({
+          type: 'PROJECT',
+          id: project.id,
+          title: project.title,
+          deadline: project.deadline,
+        })),
+      ...jobs
+        .filter((job) => job.status !== 'REJECTED')
+        .map((job) => ({
+          type: 'JOB_APPLICATION',
+          id: job.id,
+          title: job.role ? `${job.company} · ${job.role}` : job.company,
+          deadline: job.deadline,
+        })),
+    ];
+    const json = candidates
+      .flatMap((item) =>
+        item.deadline ? [{ ...item, deadline: item.deadline, days: daysFrom(item.deadline) }] : [],
+      )
+      .filter((item) => item.days <= 31)
+      .sort((a, b) => a.days - b.days || a.title.localeCompare(b.title));
+    return route.fulfill({ json });
+  });
+
+  // Même calcul que le serveur : décompte par type et par statut.
+  await page.route('**/api/v1/work-items/stats', (route) => {
+    const statsOf = (
+      type: string,
+      statuses: string[],
+      items: { status: string }[],
+      closed: string,
+    ) => ({
+      type,
+      total: items.length,
+      open: items.filter((item) => item.status !== closed).length,
+      byStatus: Object.fromEntries(
+        statuses.map((status) => [status, items.filter((item) => item.status === status).length]),
+      ),
+    });
+    return route.fulfill({
+      json: [
+        statsOf('TASK', ['TODO', 'DOING', 'WAITING', 'DONE'], tasks, 'DONE'),
+        statsOf('PROJECT', ['IDEA', 'ACTIVE', 'PAUSED', 'DONE'], projects, 'DONE'),
+        statsOf(
+          'JOB_APPLICATION',
+          ['WISHLIST', 'APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED'],
+          jobs,
+          'REJECTED',
+        ),
+      ],
+    });
+  });
 
   await page.route('**/api/v1/work-items/tags', (route) =>
     route.fulfill({

@@ -7,15 +7,21 @@ describe('carte des deadlines', () => {
     const wrapper = mount(DeadlinesCard, {
       props: {
         entries: [
-          { kind: 'project', id: 'p1', title: 'Portfolio', deadline: '2026-12-10', days: -4 },
-          { kind: 'job', id: 'j1', title: 'Acme · Dev', deadline: '2026-12-20', days: 6 },
+          { type: 'PROJECT', id: 'p1', title: 'Portfolio', deadline: '2026-12-10', days: -4 },
+          {
+            type: 'JOB_APPLICATION',
+            id: 'j1',
+            title: 'Acme · Dev',
+            deadline: '2026-12-20',
+            days: 6,
+          },
         ],
       },
     });
 
     expect(wrapper.text()).toContain("2 échéances à moins d'un mois · 1 en retard");
     await wrapper.findAll('.deadlines__item')[1]?.trigger('click');
-    expect(wrapper.emitted('open')).toEqual([['job', 'j1']]);
+    expect(wrapper.emitted('open')).toEqual([['JOB_APPLICATION', 'j1']]);
   });
 
   it('invite à ajouter une deadline quand il n’y en a pas', () => {

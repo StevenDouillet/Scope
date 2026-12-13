@@ -37,4 +37,14 @@ test.describe("coque de l'application", () => {
     await page.reload();
     await expect(sidebar).toHaveClass(/sidebar--collapsed/);
   });
+
+  test('recharge les données quand l’onglet redevient visible', async ({ page }) => {
+    await page.goto('/#/tasks');
+    await expect(page.locator('.task').first()).toBeVisible();
+
+    const reload = page.waitForRequest((request) => request.url().endsWith('/api/v1/tasks'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    await reload;
+  });
 });

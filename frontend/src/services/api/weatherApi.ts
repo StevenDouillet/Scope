@@ -54,4 +54,8 @@ export interface Forecast {
 /** Appels HTTP de la météo. Le backend interroge Open-Meteo à chaque appel. */
 export const weatherApi = {
   forecast: ({ lat, lon }: Coordinates) => http.get<Forecast>('/weather', { query: { lat, lon } }),
+
+  /** Ville et pays d'une position, déterminés par le serveur (géocodage inverse). */
+  place: ({ lat, lon }: Coordinates) =>
+    http.get<Pick<Place, 'name' | 'country'>>('/weather/place', { query: { lat, lon } }),
 };

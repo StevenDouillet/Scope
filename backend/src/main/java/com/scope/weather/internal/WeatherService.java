@@ -8,7 +8,6 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -33,10 +32,7 @@ class WeatherService {
 
     WeatherService(WeatherProperties properties) {
         this.properties = properties;
-        var requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(properties.connectTimeoutValue());
-        requestFactory.setReadTimeout(properties.readTimeoutValue());
-        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
+        this.restClient = properties.restClient();
     }
 
     /**

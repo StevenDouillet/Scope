@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { useFreshData } from '@/composables/useFreshData';
+import { computed, ref } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import KanbanBoard from '@/components/ui/KanbanBoard.vue';
 import type {
@@ -36,7 +37,7 @@ async function saveEdit(id: string, changes: JobApplicationChanges): Promise<voi
   if (await change(id, changes)) toast.notify('Modifications enregistrées');
 }
 
-onMounted(load);
+useFreshData(load);
 </script>
 
 <template>

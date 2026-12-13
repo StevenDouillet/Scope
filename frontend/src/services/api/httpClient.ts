@@ -128,9 +128,8 @@ export const http = {
 
 /**
  * GET JSON vers un service externe public, sans jeton ni cookie, avec délai
- * d'expiration. Réservé à ce qui doit rester côté navigateur : position par
- * adresse IP et nom de la ville (l'offre gratuite de BigDataCloud n'est
- * utilisable que depuis le client).
+ * d'expiration. Réservé à ce qui doit rester côté navigateur : la position par
+ * adresse IP, qui doit voir l'adresse de l'utilisateur et non celle du serveur.
  *
  * @throws Error si la réponse n'est pas un succès, si le délai est dépassé
  *   ou si le service est injoignable.
