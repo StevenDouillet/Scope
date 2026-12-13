@@ -21,7 +21,7 @@ describe('barre latérale', () => {
   it('affiche le nom du produit et les six pages dans l’ordre', async () => {
     const wrapper = await mountSidebar();
 
-    expect(wrapper.find('.sidebar__brand').text()).toContain('Scope');
+    expect(wrapper.find('.sidebar__brand img').attributes('alt')).toBe('Scope');
     expect(wrapper.findAll('.nav__label').map((label) => label.text())).toEqual([
       "Vue d'ensemble",
       'Météo',

@@ -3,6 +3,7 @@ import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import ScopeLogo from '@/components/ui/ScopeLogo.vue';
+import ScopeWordmark from '@/components/ui/ScopeWordmark.vue';
 import { t } from '@/i18n';
 import { useSessionStore } from '@/stores/session';
 import GoogleMark from './GoogleMark.vue';
@@ -27,7 +28,7 @@ function announceEmailSignIn(): void {
   <div class="login">
     <LoginBackground />
     <section class="login__card" aria-labelledby="login-title">
-      <div class="login__brand"><ScopeLogo :size="34" />Scope</div>
+      <div class="login__brand"><ScopeLogo :size="44" /><ScopeWordmark :size="44" /></div>
       <h1 id="login-title" class="login__title">{{ t('auth.title') }}</h1>
       <p class="muted login__text">{{ t('auth.tagline') }}</p>
 
@@ -143,11 +144,8 @@ function announceEmailSignIn(): void {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: $space-10;
-  font-size: $font-size-32;
-  font-weight: $font-weight-heavy;
-  letter-spacing: $letter-spacing-tight;
-  margin-bottom: $space-24;
+  // Logo aéré : espace au-dessus et avant le titre.
+  margin: $space-14 0 $space-30;
 }
 
 .login__title {

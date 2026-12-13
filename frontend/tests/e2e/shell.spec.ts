@@ -11,7 +11,7 @@ test.describe("coque de l'application", () => {
   test('affiche la barre latérale Scope et navigue entre les pages', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.locator('.sidebar__brand')).toContainText('Scope');
+    await expect(page.locator('.sidebar__brand').getByRole('img', { name: 'Scope' })).toBeVisible();
     await page.getByRole('link', { name: 'Tâches' }).click();
 
     await expect(page).toHaveURL(/#\/tasks$/);

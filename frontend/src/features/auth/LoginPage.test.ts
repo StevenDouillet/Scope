@@ -12,7 +12,7 @@ describe('page de connexion', () => {
   it('affiche Scope et le bouton Google', () => {
     const wrapper = mount(LoginPage);
 
-    expect(wrapper.find('.login__brand').text()).toContain('Scope');
+    expect(wrapper.find('.login__brand img').attributes('alt')).toBe('Scope');
     expect(wrapper.find('button').text()).toBe('Se connecter avec Google');
   });
 

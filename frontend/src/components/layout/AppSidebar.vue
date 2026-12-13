@@ -5,13 +5,15 @@ import { useRouter } from 'vue-router';
 import NavMenu from '@/components/layout/NavMenu.vue';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import ScopeLogo from '@/components/ui/ScopeLogo.vue';
+import ScopeWordmark from '@/components/ui/ScopeWordmark.vue';
 import { useFreshData } from '@/composables/useFreshData';
 import { t } from '@/i18n';
 import { useCountersStore } from '@/stores/counters';
 import { useLayoutStore } from '@/stores/layout';
 import { useSessionStore } from '@/stores/session';
 
-const PRODUCT_NAME = 'Scope';
+/** Taille du losange du logo dans la barre (le texte suit ses proportions). */
+const BRAND_SIZE = 26;
 
 const layout = useLayoutStore();
 const { sidebarCollapsed: collapsed } = storeToRefs(layout);
@@ -32,7 +34,7 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
 <template>
   <aside class="sidebar" :class="{ 'sidebar--collapsed': collapsed }">
     <RouterLink :to="{ name: 'overview' }" class="sidebar__brand" :title="t('nav.home')">
-      <ScopeLogo :size="26" /><span class="sidebar__name">{{ PRODUCT_NAME }}</span>
+      <ScopeLogo :size="BRAND_SIZE" /><ScopeWordmark class="sidebar__name" :size="BRAND_SIZE" />
     </RouterLink>
     <NavMenu :collapsed="collapsed" />
     <RouterLink
@@ -114,7 +116,6 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
 .sidebar__brand {
   display: flex;
   align-items: center;
-  gap: $space-10;
   color: inherit;
   text-decoration: none;
   border-radius: $radius-sm;
