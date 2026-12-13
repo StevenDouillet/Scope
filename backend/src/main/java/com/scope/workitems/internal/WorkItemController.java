@@ -1,0 +1,44 @@
+package com.scope.workitems.internal;
+
+import com.scope.identity.CurrentUser;
+import com.scope.workitems.UpcomingDeadline;
+import com.scope.workitems.UpcomingDeadlineService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import org.jspecify.annotations.Nullable;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Vues transverses aux tâches, projets et candidatures. */
+@RestController
+@RequestMapping("/api/v1/work-items")
+@Tag(name = "Éléments de travail", description = "Vues communes aux tâches, projets et candidatures")
+class WorkItemController {
+
+    private final UpcomingDeadlineService deadlines;
+    private final CurrentUser currentUser;
+    private final Clock clock;
+
+    WorkItemController(UpcomingDeadlineService deadlines, CurrentUser currentUser, Clock clock) {
+        this.deadlines = deadlines;
+        this.currentUser = currentUser;
+        this.clock = clock;
+    }
+
+    @GetMapping("/deadlines")
+    @Operation(summary = "Deadlines du mois",
+            description = "Éléments non clos dont l'échéance tombe dans les 31 prochains jours, retards en tête.")
+    List<UpcomingDeadline> upcomingDeadlines(
+            @Parameter(description = "Date du jour de l'utilisateur (AAAA-MM-JJ). Par défaut : date UTC du serveur.")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) @Nullable LocalDate today) {
+        var reference = today != null ? today : LocalDate.now(clock);
+        return deadlines.upcoming(currentUser.id(), reference, UpcomingDeadlineService.DEFAULT_WINDOW_DAYS);
+    }
+}

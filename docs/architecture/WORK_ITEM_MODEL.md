@@ -57,14 +57,19 @@ public interface WorkItem {
     Optional<LocalDate> getDeadline();
     /** Vrai si l'élément est terminé (tâche, projet) ou refusé (candidature). */
     boolean isClosed();
+    /** Statut propre au type, sous forme de code (ex. DOING). */
+    String getStatusCode();
     Instant getCreatedAt();
     Instant getUpdatedAt();
 }
 
-/** Vue commune immuable, utilisée par le dashboard et l'API transverse. */
-public record WorkItemSummary(
+/**
+ * Vue commune immuable renvoyée par les handlers. Sans étiquettes : elles
+ * dépendent des libellés des trois types, donc calculées ensuite par TagIndexService.
+ */
+public record WorkItemSnapshot(
     UUID id, WorkItemType type, String title,
-    LocalDate deadline, boolean closed, String status, List<String> tags) {}
+    @Nullable LocalDate deadline, boolean closed, String status) {}
 ```
 
 ### Stratégies (`WorkItemHandler`)
@@ -76,10 +81,10 @@ public interface WorkItemHandler {
     WorkItemType getSupportedType();
 
     /** Éléments de l'utilisateur (pour l'index d'étiquettes et le dashboard). */
-    List<WorkItemSummary> findAll(UUID ownerId);
+    List<WorkItemSnapshot> findAll(UUID ownerId);
 
     /** Éléments non clos ayant une deadline au plus tard le {@code until}. */
-    List<WorkItemSummary> findWithDeadlineUntil(UUID ownerId, LocalDate until);
+    List<WorkItemSnapshot> findOpenWithDeadlineUntil(UUID ownerId, LocalDate until);
 
     /** Pose ou retire la deadline, selon les règles de validation du type. */
     void changeDeadline(UUID ownerId, UUID id, @Nullable LocalDate deadline);
@@ -88,11 +93,11 @@ public interface WorkItemHandler {
 }
 ```
 
-Implémentations : `TaskWorkItemHandler` (module `tasks`), `ProjectWorkItemHandler` (`projects`), `JobApplicationWorkItemHandler` (`jobsearch`). Le registre `WorkItemHandlerRegistry` (module `workitems`) reçoit la `List<WorkItemHandler>` par injection et échoue au démarrage s'il manque un type ou s'il y a un doublon.
+Implémentations : `TaskWorkItemHandler` (module `tasks`), `ProjectWorkItemHandler` (`projects`), `JobApplicationWorkItemHandler` (`jobsearch`). Toutes étendent `RepositoryWorkItemHandler<E>` (module `workitems`), qui s'appuie sur un `WorkItemRepository<E>` commun (requêtes toujours filtrées par `owner_id`) ; la notion de « clos » reste dans chaque entité. Le registre `WorkItemHandlerRegistry` (module `workitems`) reçoit la `List<WorkItemHandler>` par injection et échoue au démarrage s'il manque un type ou s'il y a un doublon.
 
 Services transverses dans `workitems` qui l'utilisent :
-- `UpcomingDeadlineService` : agrège les trois handlers, trie (retards d'abord), fenêtre de 31 jours ;
-- `TagIndexService` : port Java de `domain/tags.ts` (premier mot partagé par ≥ 2 éléments, `#tag` explicite, liste de verbes ignorés), appliqué aux titres des trois types.
+- `UpcomingDeadlineService` : agrège les trois handlers, trie (retards d'abord, puis libellé), fenêtre de 31 jours. La date du jour est celle **de l'utilisateur** : `GET /api/v1/work-items/deadlines?today=AAAA-MM-JJ` (date UTC du serveur par défaut), car l'échéance est une date sans heure ;
+- `TagIndexService` : port Java de `domain/tags.ts` (classe `TagIndex`) (premier mot partagé par ≥ 2 éléments, `#tag` explicite, liste de verbes ignorés), appliqué aux titres des trois types.
 
 ## 4. Dépendances Spring Modulith
 

@@ -23,7 +23,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | F-08 | Bandeau de raccourcis colorés (teinte stable par hôte, favicon ou initiale, « ＋ ») | `shortcuts/ShortcutStrip` | `GET /shortcuts` | `ShortcutStrip.vue` | ⬜ |
 | F-09 | Recherche Google (focus `/`) | `search/SearchBar` | — | `SearchBar.vue` | ⬜ |
 | F-10 | Indicateurs (tâches ouvertes, projets en cours, candidatures actives…) | `overview/MetricsRow` | `GET /dashboard` (agrégat) | `MetricsRow.vue` | ⬜ |
-| F-11 | « Deadlines du mois » : tâches/projets/candidatures à ≤ 31 j, retards d'abord, exclusions (terminés, refusés), clic → édition | `overview/DeadlinesCard`, `domain/deadlines` | `dashboard` via contrat `workitems` (`GET /api/v1/work-items/deadlines`) | `DeadlinesCard.vue` | ⬜ |
+| F-11 | « Deadlines du mois » : tâches/projets/candidatures à ≤ 31 j, retards d'abord, exclusions (terminés, refusés), clic → édition | `overview/DeadlinesCard`, `domain/deadlines` | `dashboard` via contrat `workitems` (`GET /api/v1/work-items/deadlines`) | `DeadlinesCard.vue` | 🟨 (backend prêt : `GET /api/v1/work-items/deadlines`) |
 | F-12 | Carte météo pleine largeur | `weather/WeatherCard` | voir F-24 | réutilise F-24 | ⬜ |
 | F-13 | Aperçu des tâches (liste, statut cliquable, édition double-clic) | `tasks/TasksCard`, `TaskItem` | `tasks` | `TaskListCard.vue` | ⬜ |
 | F-14 | Projets actifs + résumé candidatures | `projects/ActiveProjectsCard`, `jobs/JobsSummaryCard` | `dashboard` | cartes dédiées | ⬜ |
@@ -34,7 +34,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 |---|---|---|---|---|---|
 | F-15 | Kanban 4 colonnes (À faire / En cours / En attente / Terminée), glisser-déposer entre colonnes, tri (statut, prioritaire, récence) | `TasksBoard`, `ui/Kanban`, `domain/tasks` | module `tasks` : `GET/POST /tasks`, `PATCH /tasks/{id}` (statut) | `features/tasks`, `components/ui/KanbanBoard.vue` | ⬜ |
 | F-16 | Création (Entrée), prioritaire, renommage double-clic, suppression | `TaskForm`, `TaskCard` | `POST`, `PATCH`, `DELETE /tasks/{id}` | idem | ⬜ |
-| F-17 | Étiquettes automatiques + filtre par étiquette (réinitialisé au changement de page) | `domain/tags`, `stores/tags`, `TagBar` | calcul dans `workitems` (index sur les titres des 3 types), renvoyé dans les DTO | `features/workitems/TagBar.vue` | ⬜ |
+| F-17 | Étiquettes automatiques + filtre par étiquette (réinitialisé au changement de page) | `domain/tags`, `stores/tags`, `TagBar` | calcul dans `workitems` (index sur les titres des 3 types), renvoyé dans les DTO | `features/workitems/TagBar.vue` | 🟨 (backend : `TagIndex`, port de `tags.ts`) |
 | F-18 | Tâches par défaut au premier lancement | `defaultTasks` | création à la première connexion de l'utilisateur | — | ⬜ |
 
 ## Projets
