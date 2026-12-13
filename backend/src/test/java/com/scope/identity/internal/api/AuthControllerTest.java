@@ -158,7 +158,7 @@ class AuthControllerTest {
             // Given
             var userId = UUID.randomUUID();
             given(authenticationService.profile(userId))
-                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven"));
+                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven", null, "fr"));
 
             // When
             var result = mvc.get().uri("/api/v1/me").with(jwt().jwt(j -> j.subject(userId.toString()))).exchange();
@@ -179,6 +179,46 @@ class AuthControllerTest {
         void shouldRejectInvalidBearer() {
             var result = mvc.get().uri("/api/v1/me").header("Authorization", "Bearer pas-un-jwt").exchange();
             assertThat(result).hasStatus(401);
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/v1/me/settings")
+    class Settings {
+
+        @Test
+        @DisplayName("Enregistre le nom et la langue de l'utilisateur du jeton")
+        void shouldUpdateSettingsOfTokenSubject() {
+            // Given
+            var userId = UUID.randomUUID();
+            given(authenticationService.updateSettings(userId, "Steve", "en"))
+                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven", "Steve", "en"));
+
+            // When
+            var result = mvc.put().uri("/api/v1/me/settings")
+                    .with(jwt().jwt(j -> j.subject(userId.toString())))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"displayName\":\"Steve\",\"language\":\"en\"}")
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatusOk();
+            assertThat(result).bodyJson().extractingPath("$.displayName").isEqualTo("Steve");
+            assertThat(result).bodyJson().extractingPath("$.language").isEqualTo("en");
+        }
+
+        @Test
+        @DisplayName("Refuse une langue non proposée")
+        void shouldRejectUnsupportedLanguage() {
+            // When
+            var result = mvc.put().uri("/api/v1/me/settings")
+                    .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString())))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"displayName\":\"\",\"language\":\"de\"}")
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatus(400);
         }
     }
 

@@ -1,14 +1,15 @@
-const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] as const;
+import { intlLocale } from '@/i18n';
 
 export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Nom du jour en minuscules (« lundi »). */
-export const dayName = (date: Date): string => DAYS[date.getDay()] ?? '';
+/** Jour abrégé, avec majuscule : « Lun. » (français), « Mon » (anglais). */
+export const shortDayName = (date: Date): string =>
+  capitalize(date.toLocaleDateString(intlLocale(), { weekday: 'short' }));
 
-/** « Lundi 14 décembre 2026 ». */
+/** « Lundi 14 décembre 2026 » (français), « Monday, December 14, 2026 » (anglais). */
 export const longDate = (date: Date): string =>
   capitalize(
-    date.toLocaleDateString('fr-FR', {
+    date.toLocaleDateString(intlLocale(), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

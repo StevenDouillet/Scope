@@ -6,7 +6,7 @@ import { useServerSync } from '@/features/workitems/useServerSync';
 import { useCountersStore } from '@/stores/counters';
 import { changesOf, sortTasks } from './taskStatuses';
 
-export { SAVE_ERROR_MESSAGE } from '@/features/workitems/useServerSync';
+export { saveErrorMessage } from '@/features/workitems/useServerSync';
 
 /**
  * Tâches de la page et actions associées.

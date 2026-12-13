@@ -32,6 +32,19 @@ describe('barre latérale', () => {
     ]);
   });
 
+  it('ramène à la vue d’ensemble depuis le logo', async () => {
+    const wrapper = await mountSidebar('/tasks');
+
+    expect(wrapper.find('a.sidebar__brand').attributes('href')).toBe('/');
+  });
+
+  it('propose la page Réglages en bas de la barre', async () => {
+    const wrapper = await mountSidebar('/settings');
+
+    expect(wrapper.find('.sidebar__settings').text()).toContain('Réglages');
+    expect(wrapper.find('.sidebar__settings').classes()).toContain('sidebar__toggle--active');
+  });
+
   it('met en évidence la page courante', async () => {
     const wrapper = await mountSidebar('/tasks');
 

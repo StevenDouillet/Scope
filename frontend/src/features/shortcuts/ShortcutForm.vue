@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from 'vue';
+import { t } from '@/i18n';
 import { SHORTCUT_NAME_MAX_LENGTH } from './shortcuts';
 
 const emit = defineEmits<{
@@ -24,14 +25,14 @@ function submit(): void {
     <input
       ref="nameInput"
       v-model="name"
-      placeholder="Nom"
-      aria-label="Nom"
+      :placeholder="t('shortcuts.name')"
+      :aria-label="t('shortcuts.name')"
       required
       :maxlength="SHORTCUT_NAME_MAX_LENGTH"
     />
-    <input v-model="url" placeholder="https://…" aria-label="Adresse" required />
-    <button type="submit" class="primary">Enregistrer</button>
-    <button type="button" @click="emit('close')">Annuler</button>
+    <input v-model="url" placeholder="https://…" :aria-label="t('shortcuts.address')" required />
+    <button type="submit" class="primary">{{ t('common.save') }}</button>
+    <button type="button" @click="emit('close')">{{ t('common.cancel') }}</button>
   </form>
 </template>
 

@@ -59,6 +59,8 @@ test.describe('comparaison visuelle avec Homebase', () => {
     await compareWithLegacy(browser, page, testInfo, {
       name: 'shortcuts-page',
       legacyHash: '#/raccourcis',
+      // Sous-titre « Alt + 1…9 » retiré à la demande de l'utilisateur (E-07).
+      legacyStyle: '.sub { display: none !important; }',
       scopePath: '/#/shortcuts',
       ready: { selector: '.tile__avatar, .avatar', count: SAMPLE_SHORTCUTS.length },
     });

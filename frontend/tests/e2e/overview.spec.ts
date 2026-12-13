@@ -49,17 +49,6 @@ test.describe("vue d'ensemble", () => {
     await expect(page.getByRole('dialog', { name: 'Modifier le projet' })).toBeVisible();
   });
 
-  test('ouvre un raccourci avec Alt+1', async ({ page }) => {
-    await page.route('https://mail.google.com/**', (route) =>
-      route.fulfill({ contentType: 'text/html', body: '<title>Gmail</title>' }),
-    );
-    await expect(page.locator('.strip__link').first()).toBeVisible();
-
-    await page.keyboard.press('Alt+1');
-
-    await expect(page).toHaveURL('https://mail.google.com/');
-  });
-
   test('place le curseur dans la recherche avec / depuis une autre page', async ({ page }) => {
     await page.getByRole('link', { name: 'Tâches' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tâches');

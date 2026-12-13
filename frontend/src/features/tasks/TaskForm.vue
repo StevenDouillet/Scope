@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { t } from '@/i18n';
 import { useLayoutStore } from '@/stores/layout';
 import { TASK_TITLE_MAX_LENGTH } from './taskStatuses';
 
@@ -39,20 +40,20 @@ function submit(): void {
     <input
       ref="input"
       v-model="title"
-      placeholder="Nouvelle tâche…"
-      aria-label="Nouvelle tâche"
+      :placeholder="t('tasks.newPlaceholder')"
+      :aria-label="t('tasks.new')"
       :maxlength="TASK_TITLE_MAX_LENGTH"
     />
     <button
       type="button"
       :class="{ 'task-form__priority--on': priority }"
-      title="Prioritaire"
+      :title="t('tasks.priority')"
       :aria-pressed="priority"
       @click="priority = !priority"
     >
       !
     </button>
-    <button type="submit" class="primary">Ajouter</button>
+    <button type="submit" class="primary">{{ t('common.add') }}</button>
   </form>
 </template>
 

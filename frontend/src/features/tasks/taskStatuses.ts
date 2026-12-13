@@ -1,12 +1,13 @@
 import type { KanbanColumn } from '@/components/ui/kanban';
+import { labelled, t } from '@/i18n';
 import type { Task, TaskChanges, TaskStatus } from '@/services/api/tasksApi';
 
 /** Statuts et libellés, dans l'ordre des colonnes. */
-export const TASK_STATUSES: readonly { value: TaskStatus; label: string }[] = [
-  { value: 'TODO', label: 'À faire' },
-  { value: 'DOING', label: 'En cours' },
-  { value: 'WAITING', label: 'En attente' },
-  { value: 'DONE', label: 'Terminée' },
+export const TASK_STATUSES: readonly { value: TaskStatus; readonly label: string }[] = [
+  labelled('TODO', 'tasks.status.todo'),
+  labelled('DOING', 'tasks.status.doing'),
+  labelled('WAITING', 'tasks.status.waiting'),
+  labelled('DONE', 'tasks.status.done'),
 ];
 
 const COLUMN_COLORS: Record<TaskStatus, string> = {
@@ -18,8 +19,10 @@ const COLUMN_COLORS: Record<TaskStatus, string> = {
 
 /** Colonnes du kanban ; la dernière s'intitule « Terminées ». */
 export const TASK_COLUMNS: readonly KanbanColumn<TaskStatus>[] = TASK_STATUSES.map((status) => ({
-  ...status,
-  label: status.value === 'DONE' ? 'Terminées' : status.label,
+  value: status.value,
+  get label() {
+    return status.value === 'DONE' ? t('tasks.column.done') : status.label;
+  },
   color: COLUMN_COLORS[status.value],
 }));
 

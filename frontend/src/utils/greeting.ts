@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 /**
  * Formule d'accueil selon l'heure locale, reprise de l'application existante.
  *
@@ -10,8 +12,8 @@
  */
 export function greeting(date: Date): string {
   const hour = date.getHours();
-  if (hour < 5) return 'Bonne nuit';
-  if (hour < 12) return 'Bonjour';
-  if (hour < 18) return 'Bon après-midi';
-  return 'Bonsoir';
+  if (hour < 5) return t('greeting.night');
+  if (hour < 12) return t('greeting.morning');
+  if (hour < 18) return t('greeting.afternoon');
+  return t('greeting.evening');
 }

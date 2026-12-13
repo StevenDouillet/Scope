@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="S extends string">
 import AppModal from '@/components/ui/AppModal.vue';
+import { t } from '@/i18n';
 
 /**
  * Coque commune des fenêtres d'édition (tâche, projet, candidature) :
@@ -33,7 +34,7 @@ defineSlots<{
 
       <div class="edit-form__row">
         <label>
-          <span>Statut</span>
+          <span>{{ t('common.status') }}</span>
           <select v-model="status">
             <option v-for="option in statuses" :key="option.value" :value="option.value">
               {{ option.label }}
@@ -41,14 +42,14 @@ defineSlots<{
           </select>
         </label>
         <label>
-          <span>⏰ Deadline</span>
+          <span>⏰ {{ t('common.deadline') }}</span>
           <div class="edit-form__date">
             <input v-model="deadline" type="date" />
             <button
               v-if="deadline"
               type="button"
               class="edit-form__clear"
-              title="Retirer la deadline"
+              :title="t('common.removeDeadline')"
               @click="deadline = ''"
             >
               ✕
@@ -60,8 +61,8 @@ defineSlots<{
       <slot name="extra" />
 
       <div class="edit-form__actions">
-        <button type="button" @click="emit('close')">Annuler</button>
-        <button type="submit" class="primary">Enregistrer</button>
+        <button type="button" @click="emit('close')">{{ t('common.cancel') }}</button>
+        <button type="submit" class="primary">{{ t('common.save') }}</button>
       </div>
     </form>
   </AppModal>

@@ -1,4 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia';
+import { locale, setLocale } from '@/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setPlatformForTesting, type PlatformAdapter } from '@/platform/platformAdapter';
 import { ApiError } from '@/services/api/apiError';
@@ -44,11 +45,52 @@ describe('session', () => {
       id: 'u1',
       email: 'steven@example.com',
       firstName: 'Steven',
+      displayName: null,
+      language: 'fr',
     });
   });
 
   afterEach(() => {
     setPlatformForTesting(null);
+  });
+
+  describe('réglages', () => {
+    it('applique la langue du compte dès que le profil est chargé', async () => {
+      setPlatformForTesting(fakePlatform('refresh').adapter);
+      vi.spyOn(authApi, 'refresh').mockResolvedValue(tokens('nouveau'));
+      vi.spyOn(authApi, 'me').mockResolvedValue({
+        id: 'u1',
+        email: 'steven@example.com',
+        firstName: 'Steven',
+        displayName: null,
+        language: 'en',
+      });
+      const session = useSessionStore();
+
+      await session.initialize(null);
+
+      expect(locale.value).toBe('en');
+      expect(session.displayName).toBeNull();
+      setLocale('fr');
+    });
+
+    it('enregistre nom et langue puis les applique', async () => {
+      const update = vi.spyOn(authApi, 'updateSettings').mockResolvedValue({
+        id: 'u1',
+        email: 'steven@example.com',
+        firstName: 'Steven',
+        displayName: 'Steve',
+        language: 'en',
+      });
+      const session = useSessionStore();
+
+      await session.updateSettings({ displayName: 'Steve', language: 'en' });
+
+      expect(update).toHaveBeenCalledWith({ displayName: 'Steve', language: 'en' });
+      expect(session.displayName).toBe('Steve');
+      expect(locale.value).toBe('en');
+      setLocale('fr');
+    });
   });
 
   describe('au démarrage', () => {

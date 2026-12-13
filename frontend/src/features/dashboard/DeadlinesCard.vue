@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AppCard from '@/components/ui/AppCard.vue';
+import { t, tn, type MessageKey } from '@/i18n';
 import DeadlineBadge from '@/components/ui/DeadlineBadge.vue';
 import type { UpcomingDeadline, WorkItemType } from '@/services/api/workItemsApi';
 
@@ -12,23 +13,24 @@ const emit = defineEmits<{
   open: [type: WorkItemType, id: string];
 }>();
 
-const KIND: Record<WorkItemType, { glyph: string; label: string }> = {
-  TASK: { glyph: '✓', label: 'Tâche' },
-  PROJECT: { glyph: '◆', label: 'Projet' },
-  JOB_APPLICATION: { glyph: '◎', label: 'Emploi' },
+const KIND: Record<WorkItemType, { glyph: string; label: MessageKey }> = {
+  TASK: { glyph: '✓', label: 'dashboard.kind.task' },
+  PROJECT: { glyph: '◆', label: 'dashboard.kind.project' },
+  JOB_APPLICATION: { glyph: '◎', label: 'dashboard.kind.job' },
 };
 
 const subtitle = computed(() => {
   const count = props.entries.length;
-  if (!count) return "Rien d'urgent dans les 30 prochains jours";
+  if (!count) return t('dashboard.deadlines.none');
   const overdue = props.entries.filter((entry) => entry.days < 0).length;
-  return `${String(count)} échéance${count > 1 ? 's' : ''} à moins d'un mois${overdue ? ` · ${String(overdue)} en retard` : ''}`;
+  const total = tn('dashboard.deadlines.count', count);
+  return overdue ? t('dashboard.deadlines.withOverdue', { total, overdue }) : total;
 });
 </script>
 
 <template>
   <div class="deadlines">
-    <AppCard title="Deadlines du mois" :subtitle="subtitle">
+    <AppCard :title="t('dashboard.deadlines.title')" :subtitle="subtitle">
       <div v-if="entries.length" class="deadlines__list">
         <button
           v-for="entry in entries"
@@ -37,14 +39,14 @@ const subtitle = computed(() => {
           class="deadlines__item"
           @click="emit('open', entry.type, entry.id)"
         >
-          <span class="deadlines__kind" :title="KIND[entry.type].label">{{
+          <span class="deadlines__kind" :title="t(KIND[entry.type].label)">{{
             KIND[entry.type].glyph
           }}</span>
           <span class="deadlines__title">{{ entry.title }}</span>
           <DeadlineBadge :deadline="entry.deadline" />
         </button>
       </div>
-      <p v-else class="empty">Ajoute une deadline depuis le bouton ✎ d'une carte.</p>
+      <p v-else class="empty">{{ t('dashboard.deadlines.empty') }}</p>
     </AppCard>
   </div>
 </template>

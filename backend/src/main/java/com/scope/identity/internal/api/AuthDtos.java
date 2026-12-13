@@ -4,6 +4,8 @@ import com.scope.identity.internal.application.TokenPair;
 import com.scope.identity.internal.application.UserProfile;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
@@ -41,10 +43,24 @@ final class AuthDtos {
     }
 
     @Schema(description = "Profil de l'utilisateur connecté")
-    record MeResponse(UUID id, String email, @Schema(description = "Prénom, peut être absent") String firstName) {
+    record MeResponse(
+            UUID id,
+            String email,
+            @Schema(description = "Prénom fourni par Google, peut être absent") String firstName,
+            @Schema(description = "Nom du message d'accueil choisi dans les réglages, peut être absent") String displayName,
+            @Schema(description = "Langue de l'interface", allowableValues = {"fr", "en"}) String language) {
 
         static MeResponse from(UserProfile profile) {
-            return new MeResponse(profile.id(), profile.email(), profile.firstName());
+            return new MeResponse(profile.id(), profile.email(), profile.firstName(),
+                    profile.displayName(), profile.language());
         }
+    }
+
+    @Schema(description = "Réglages modifiables par l'utilisateur")
+    record UpdateSettingsRequest(
+            @Schema(description = "Nom du message d'accueil ; vide pour n'afficher que « Bonjour »")
+            @Size(max = 100) String displayName,
+            @Schema(description = "Langue de l'interface", allowableValues = {"fr", "en"})
+            @NotNull @Pattern(regexp = "fr|en") String language) {
     }
 }

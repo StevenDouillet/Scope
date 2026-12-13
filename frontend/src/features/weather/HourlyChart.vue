@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
 import type { HourlyPoint } from '@/services/api/weatherApi';
+import { t } from '@/i18n';
 import { isoTime } from '@/utils/date';
 
 const props = defineProps<{ points: HourlyPoint[] }>();
@@ -53,7 +54,7 @@ const area = computed(
 );
 
 function tickLabel(index: number): string {
-  if (index === 0) return 'Maint.';
+  if (index === 0) return t('weather.chart.nowShort');
   const point = props.points[index];
   return point ? `${point.time.slice(11, 13)}h` : '';
 }
@@ -68,14 +69,16 @@ const rainOpacity = (point: HourlyPoint): number => 0.15 + point.precipitationPr
 <template>
   <div ref="root" class="chart">
     <div class="chart__head">
-      <span>TEMPÉRATURE <b>°C</b> · PLUIE <b class="chart__blue">%</b></span
-      ><span>PROCHAINES 24 H</span>
+      <span
+        >{{ t('weather.chart.temperature') }} <b>°C</b> · {{ t('weather.chart.rain') }}
+        <b class="chart__blue">%</b></span
+      ><span>{{ t('weather.chart.next24h') }}</span>
     </div>
     <template v-if="points.length > 1 && width > 0">
       <svg
         :viewBox="`0 0 ${chartWidth} ${HEIGHT}`"
         role="img"
-        aria-label="Température des prochaines 24 heures"
+        :aria-label="t('weather.chart.label')"
       >
         <defs>
           <linearGradient id="scope-area" x1="0" x2="0" y1="0" y2="1">
@@ -123,11 +126,14 @@ const rainOpacity = (point: HourlyPoint): number => 0.15 + point.precipitationPr
         <circle :cx="x(highIndex)" :cy="y(high)" r="3.5" class="chart__high" stroke="none" />
       </svg>
       <div class="chart__foot">
-        <span>Bas {{ Math.round(low) }}°</span>
-        <span>Maintenant {{ Math.round(temperatures[0] ?? 0) }}°</span>
-        <span class="chart__hi"
-          >Haut {{ Math.round(high) }}° · {{ isoTime(points[highIndex]?.time) }}</span
-        >
+        <span>{{ t('weather.chart.low', { value: Math.round(low) }) }}</span>
+        <span>{{ t('weather.chart.now', { value: Math.round(temperatures[0] ?? 0) }) }}</span>
+        <span class="chart__hi">{{
+          t('weather.chart.high', {
+            value: Math.round(high),
+            time: isoTime(points[highIndex]?.time),
+          })
+        }}</span>
       </div>
     </template>
   </div>

@@ -3,12 +3,14 @@ import { useFreshData } from '@/composables/useFreshData';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import KanbanBoard from '@/components/ui/KanbanBoard.vue';
+import PageSkeleton from '@/components/ui/PageSkeleton.vue';
 import type {
   JobApplication,
   JobApplicationChanges,
   JobApplicationStatus,
   NewJobApplication,
 } from '@/services/api/jobApplicationsApi';
+import { t } from '@/i18n';
 import { useToastStore } from '@/stores/toast';
 import JobCard from './JobCard.vue';
 import JobEditDialog from './JobEditDialog.vue';
@@ -34,26 +36,23 @@ async function submit(input: NewJobApplication): Promise<void> {
 
 async function saveEdit(id: string, changes: JobApplicationChanges): Promise<void> {
   editingId.value = null;
-  if (await change(id, changes)) toast.notify('Modifications enregistrées');
+  if (await change(id, changes)) toast.notify(t('common.saved'));
 }
 
 useFreshData(load);
 </script>
 
 <template>
-  <PageHeader
-    title="Recherche d'emploi"
-    description="Glisse une candidature d'étape en étape · relance conseillée après 7 jours sans nouvelles"
-  >
+  <PageHeader :title="t('jobs.page.title')" :description="t('jobs.page.description')">
     <template #actions>
       <button type="button" class="primary" @click="formOpen = true">
-        ＋ Nouvelle candidature
+        ＋ {{ t('jobs.page.new') }}
       </button>
     </template>
   </PageHeader>
 
   <div v-if="loadError" class="box empty" role="alert">
-    Impossible de charger les candidatures. Vérifie ta connexion puis recharge la page.
+    {{ t('jobs.page.loadError') }}
   </div>
   <template v-else-if="loaded">
     <JobStats :stats="stats" />
@@ -71,6 +70,7 @@ useFreshData(load);
       </template>
     </KanbanBoard>
   </template>
+  <PageSkeleton v-else variant="board" :columns="JOB_COLUMNS.length" stats />
 
   <JobEditDialog
     v-if="editingJob"

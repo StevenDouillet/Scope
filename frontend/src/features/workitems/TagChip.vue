@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { t } from '@/i18n';
 import { tagHue, type Tag } from './tags';
 
 const props = defineProps<{
@@ -24,7 +25,7 @@ const hue = computed(() => tagHue(props.tag.key));
     class="chip"
     :class="{ 'chip--active': active }"
     :style="{ '--tag-hue': hue }"
-    :title="`Filtrer sur ${tag.label}`"
+    :title="t('tags.filterOn', { tag: tag.label })"
     :aria-pressed="active"
     @click.stop="emit('toggle', tag.key)"
   >

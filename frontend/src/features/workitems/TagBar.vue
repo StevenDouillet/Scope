@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/i18n';
 import TagChip from './TagChip.vue';
 import type { TagCount } from './tags';
 
@@ -16,7 +17,7 @@ function toggle(key: string): void {
 
 <template>
   <div v-if="tags.length" class="tag-bar">
-    <small>Étiquettes</small>
+    <small>{{ t('tags.label') }}</small>
     <TagChip
       v-for="tag in tags"
       :key="tag.key"
@@ -26,7 +27,7 @@ function toggle(key: string): void {
       @toggle="toggle"
     />
     <button v-if="active" type="button" class="tag-bar__clear" @click="active = null">
-      ✕ Retirer le filtre
+      ✕ {{ t('tags.clearFilter') }}
     </button>
   </div>
 </template>

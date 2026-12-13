@@ -3,6 +3,8 @@ import { useFreshData } from '@/composables/useFreshData';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import AppCard from '@/components/ui/AppCard.vue';
+import PageSkeleton from '@/components/ui/PageSkeleton.vue';
+import { t } from '@/i18n';
 import ShortcutForm from './ShortcutForm.vue';
 import ShortcutTile from './ShortcutTile.vue';
 import { useShortcuts } from './useShortcuts';
@@ -13,8 +15,8 @@ const editMode = ref(false);
 const formOpen = ref(false);
 let dragId: string | null = null;
 
-const description = computed(
-  () => `${String(shortcuts.value.length)} raccourcis · glisser-déposer en mode Modifier`,
+const description = computed(() =>
+  t('shortcuts.page.description', { count: shortcuts.value.length }),
 );
 
 async function submit(name: string, url: string): Promise<void> {
@@ -31,10 +33,13 @@ useFreshData(load);
 </script>
 
 <template>
-  <PageHeader title="Raccourcis" :description="loaded && !loadError ? description : undefined">
+  <PageHeader
+    :title="t('nav.shortcuts')"
+    :description="loaded && !loadError ? description : undefined"
+  >
     <template #actions>
       <button type="button" class="primary" @click="formOpen = true">
-        ＋ Ajouter un raccourci
+        ＋ {{ t('shortcuts.page.add') }}
       </button>
     </template>
   </PageHeader>
@@ -42,10 +47,10 @@ useFreshData(load);
   <div v-if="loadError" class="box empty" role="alert">
     Impossible de charger les raccourcis. Vérifie ta connexion puis recharge la page.
   </div>
-  <AppCard v-else-if="loaded" title="Raccourcis" subtitle="Alt + 1…9 pour ouvrir directement">
+  <AppCard v-else-if="loaded" :title="t('nav.shortcuts')">
     <template #actions>
       <button type="button" :class="{ primary: editMode }" @click="editMode = !editMode">
-        {{ editMode ? 'Terminé' : 'Modifier' }}
+        {{ editMode ? t('common.done') : t('common.edit') }}
       </button>
     </template>
 
@@ -62,9 +67,12 @@ useFreshData(load);
         @drag-start="dragId = shortcut.id"
         @drop="drop(shortcut.id)"
       />
-      <button type="button" class="shortcuts-page__add" @click="formOpen = true">＋ Ajouter</button>
+      <button type="button" class="shortcuts-page__add" @click="formOpen = true">
+        ＋ {{ t('common.add') }}
+      </button>
     </div>
   </AppCard>
+  <PageSkeleton v-else variant="tiles" />
 </template>
 
 <style scoped lang="scss">

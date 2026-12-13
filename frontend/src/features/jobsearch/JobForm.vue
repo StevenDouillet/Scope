@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from 'vue';
 import type { JobApplicationStatus, NewJobApplication } from '@/services/api/jobApplicationsApi';
+import { t } from '@/i18n';
 import { COMPANY_MAX_LENGTH, JOB_STATUSES, ROLE_MAX_LENGTH } from './jobStatuses';
 
 const emit = defineEmits<{
@@ -30,20 +31,29 @@ function submit(): void {
     <input
       ref="companyInput"
       v-model="company"
-      placeholder="Entreprise"
-      aria-label="Entreprise"
+      :placeholder="t('jobs.company')"
+      :aria-label="t('jobs.company')"
       required
       :maxlength="COMPANY_MAX_LENGTH"
     />
-    <input v-model="role" placeholder="Poste" aria-label="Poste" :maxlength="ROLE_MAX_LENGTH" />
-    <input v-model="url" placeholder="Lien de l'offre (facultatif)" aria-label="Lien de l'offre" />
-    <select v-model="status" aria-label="Étape">
+    <input
+      v-model="role"
+      :placeholder="t('jobs.role')"
+      :aria-label="t('jobs.role')"
+      :maxlength="ROLE_MAX_LENGTH"
+    />
+    <input
+      v-model="url"
+      :placeholder="t('jobs.offerLinkOptional')"
+      :aria-label="t('jobs.offerLink')"
+    />
+    <select v-model="status" :aria-label="t('jobs.stage')">
       <option v-for="option in JOB_STATUSES" :key="option.value" :value="option.value">
         {{ option.label }}
       </option>
     </select>
-    <button type="submit" class="primary">Ajouter</button>
-    <button type="button" @click="emit('cancel')">Annuler</button>
+    <button type="submit" class="primary">{{ t('common.add') }}</button>
+    <button type="button" @click="emit('cancel')">{{ t('common.cancel') }}</button>
   </form>
 </template>
 

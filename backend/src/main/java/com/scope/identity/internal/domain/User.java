@@ -23,6 +23,15 @@ import java.util.UUID;
 @Table(name = "users")
 public class User {
 
+    /** Langue de l'interface à la création du compte. */
+    public static final String DEFAULT_LANGUAGE = "fr";
+
+    /** Langues proposées par l'interface (codes ISO 639-1). */
+    public static final java.util.Set<String> SUPPORTED_LANGUAGES = java.util.Set.of("fr", "en");
+
+    /** Longueur maximale du nom affiché. */
+    public static final int MAX_DISPLAY_NAME_LENGTH = 100;
+
     @Id
     private UUID id;
 
@@ -34,6 +43,14 @@ public class User {
 
     @Column(name = "first_name")
     private String firstName;
+
+    /** Nom choisi dans les réglages pour le message d'accueil ; {@code null} par défaut. */
+    @Column(name = "display_name")
+    private String displayName;
+
+    /** Langue de l'interface ({@link #SUPPORTED_LANGUAGES}). */
+    @Column(name = "language", nullable = false)
+    private String language = DEFAULT_LANGUAGE;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -83,6 +100,37 @@ public class User {
             this.firstName = firstName;
             this.updatedAt = now;
         }
+    }
+
+    /**
+     * Enregistre les réglages choisis par l'utilisateur.
+     *
+     * @param displayName nom du message d'accueil ; vide ou {@code null} pour n'en afficher aucun
+     * @param language code de langue parmi {@link #SUPPORTED_LANGUAGES}
+     * @param now instant de la modification (UTC)
+     * @throws IllegalArgumentException si la langue n'est pas proposée ou si le nom est trop long
+     */
+    public void changeSettings(String displayName, String language, Instant now) {
+        if (!SUPPORTED_LANGUAGES.contains(language)) {
+            throw new IllegalArgumentException("Langue non prise en charge : " + language);
+        }
+        var name = displayName == null || displayName.isBlank() ? null : displayName.strip();
+        if (name != null && name.length() > MAX_DISPLAY_NAME_LENGTH) {
+            throw new IllegalArgumentException("Nom trop long");
+        }
+        if (!Objects.equals(this.displayName, name) || !this.language.equals(language)) {
+            this.displayName = name;
+            this.language = language;
+            this.updatedAt = now;
+        }
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public String getLanguage() {
+        return language;
     }
 
     public UUID getId() {

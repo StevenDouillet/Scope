@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useEventListener } from '@/composables/useEventListener';
+import { t } from '@/i18n';
 
 defineProps<{
   /** Titre affiché et nom accessible de la fenêtre. */
@@ -30,7 +31,12 @@ function onBackdropClick(event: MouseEvent): void {
       <div class="modal" role="dialog" aria-modal="true" :aria-label="title">
         <header class="modal__header">
           <h2>{{ title }}</h2>
-          <button type="button" class="modal__close" aria-label="Fermer" @click="emit('close')">
+          <button
+            type="button"
+            class="modal__close"
+            :aria-label="t('common.close')"
+            @click="emit('close')"
+          >
             ✕
           </button>
         </header>

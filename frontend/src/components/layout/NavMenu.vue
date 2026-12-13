@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
+import AppIcon from '@/components/ui/AppIcon.vue';
+import { t } from '@/i18n';
 import { navigationItems } from '@/router/routes';
 import { useCountersStore } from '@/stores/counters';
 
 const { openTasks, jobFollowUps } = storeToRefs(useCountersStore());
 
 defineProps<{
-  /** Barre repliée : seuls les glyphes sont visibles, le libellé passe en infobulle. */
+  /** Barre repliée : seules les icônes sont visibles, le libellé passe en infobulle. */
   collapsed: boolean;
 }>();
 </script>
 
 <template>
   <nav class="nav" :class="{ 'nav--collapsed': collapsed }">
-    <small class="nav__section">ESPACE</small>
+    <small class="nav__section">{{ t('nav.section') }}</small>
     <RouterLink
       v-for="item in navigationItems"
       :key="item.name"
@@ -21,15 +23,17 @@ defineProps<{
       class="nav__item"
       active-class=""
       exact-active-class="nav__item--active"
-      :aria-label="item.label"
-      :title="collapsed ? item.label : undefined"
+      :aria-label="t(item.label)"
+      :title="collapsed ? t(item.label) : undefined"
     >
-      <i>{{ item.glyph }}</i><span class="nav__label">{{ item.label }}</span>
+      <AppIcon :name="item.icon" class="nav__icon" /><span class="nav__label">{{
+        t(item.label)
+      }}</span>
       <span v-if="item.name === 'tasks' && openTasks" class="nav__count">{{ openTasks }}</span>
       <span
         v-if="item.name === 'job-search' && jobFollowUps"
         class="nav__count nav__count--warn"
-        title="Candidatures à relancer"
+        :title="t('nav.followUps')"
         >{{ jobFollowUps }}</span
       >
     </RouterLink>
@@ -59,20 +63,9 @@ defineProps<{
     color: var(--color-primary-light);
   }
 
-  i {
-    font-style: normal;
-    display: inline-block;
-    width: 1.6em;
-    flex-shrink: 0;
-  }
-
   .nav--collapsed & {
     justify-content: center;
     padding-inline: 0;
-
-    i {
-      width: auto;
-    }
   }
 }
 
@@ -105,6 +98,19 @@ defineProps<{
   .nav--collapsed &--warn {
     top: auto;
     bottom: 2px;
+  }
+}
+
+.nav__icon {
+  margin-right: $space-10;
+  opacity: 0.85;
+
+  .nav__item--active & {
+    opacity: 1;
+  }
+
+  .nav--collapsed & {
+    margin-right: 0;
   }
 }
 
@@ -146,7 +152,20 @@ defineProps<{
     padding: $space-9 $space-13;
   }
 
-  .nav--collapsed .nav__label {
+  .nav--collapsed .nav__icon {
+    margin-right: $space-10;
+    opacity: 0.85;
+
+    .nav__item--active & {
+      opacity: 1;
+    }
+
+    .nav--collapsed & {
+      margin-right: 0;
+    }
+  }
+
+  .nav__label {
     display: inline;
   }
 }

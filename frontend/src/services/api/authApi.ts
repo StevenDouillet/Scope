@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n';
 import { http } from './httpClient';
 
 /** Jetons délivrés par le backend (`POST /auth/google` et `/auth/refresh`). */
@@ -13,7 +14,19 @@ export interface TokenResponse {
 export interface MeResponse {
   id: string;
   email: string;
+  /** Prénom fourni par Google. */
   firstName: string | null;
+  /** Nom du message d'accueil choisi dans les réglages ; absent par défaut. */
+  displayName: string | null;
+  /** Langue de l'interface enregistrée sur le compte. */
+  language: Locale;
+}
+
+/** Réglages modifiables depuis la page Réglages (`PUT /me/settings`). */
+export interface UserSettings {
+  /** Vide pour n'afficher que la formule d'accueil. */
+  displayName: string;
+  language: Locale;
 }
 
 /**
@@ -35,4 +48,7 @@ export const authApi = {
 
   /** Profil de l'utilisateur du jeton d'accès courant. */
   me: () => http.get<MeResponse>('/me'),
+
+  /** Enregistre nom affiché et langue ; renvoie le profil à jour. */
+  updateSettings: (settings: UserSettings) => http.put<MeResponse>('/me/settings', settings),
 };

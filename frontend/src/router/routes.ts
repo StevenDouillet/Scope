@@ -1,11 +1,13 @@
 import type { RouteRecordRaw } from 'vue-router';
+import type { IconName } from '@/components/ui/icons';
+import type { MessageKey } from '@/i18n';
 
 /** Métadonnées d'affichage d'une page dans le menu latéral. */
 export interface PageMeta {
-  /** Libellé affiché dans le menu (identique à l'application existante). */
-  label: string;
-  /** Glyphe Unicode servant d'icône, y compris en mode replié. */
-  glyph: string;
+  /** Clé du libellé affiché dans le menu. */
+  label: MessageKey;
+  /** Icône, seule visible en mode replié. */
+  icon: IconName;
 }
 
 declare module 'vue-router' {
@@ -35,37 +37,43 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'overview',
     component: () => import('@/features/dashboard/OverviewPage.vue'),
-    meta: { page: { label: "Vue d'ensemble", glyph: '▦' } },
+    meta: { page: { label: 'nav.overview', icon: 'overview' } },
   },
   {
     path: '/weather',
     name: 'weather',
     component: () => import('@/features/weather/WeatherPage.vue'),
-    meta: { page: { label: 'Météo', glyph: '◐' } },
+    meta: { page: { label: 'nav.weather', icon: 'weather' } },
   },
   {
     path: '/tasks',
     name: 'tasks',
     component: () => import('@/features/tasks/TasksPage.vue'),
-    meta: { page: { label: 'Tâches', glyph: '✓' } },
+    meta: { page: { label: 'nav.tasks', icon: 'tasks' } },
   },
   {
     path: '/projects',
     name: 'projects',
     component: () => import('@/features/projects/ProjectsPage.vue'),
-    meta: { page: { label: 'Projets', glyph: '◆' } },
+    meta: { page: { label: 'nav.projects', icon: 'projects' } },
   },
   {
     path: '/job-search',
     name: 'job-search',
     component: () => import('@/features/jobsearch/JobSearchPage.vue'),
-    meta: { page: { label: 'Emploi', glyph: '◎' } },
+    meta: { page: { label: 'nav.jobs', icon: 'jobs' } },
   },
   {
     path: '/shortcuts',
     name: 'shortcuts',
     component: () => import('@/features/shortcuts/ShortcutsPage.vue'),
-    meta: { page: { label: 'Raccourcis', glyph: '◇' } },
+    meta: { page: { label: 'nav.shortcuts', icon: 'shortcuts' } },
+  },
+  {
+    // Hors du menu « Espace » : lien dédié en bas de la barre latérale.
+    path: '/settings',
+    name: 'settings',
+    component: () => import('@/features/settings/SettingsPage.vue'),
   },
   { path: '/meteo', redirect: '/weather' },
   { path: '/taches', redirect: '/tasks' },

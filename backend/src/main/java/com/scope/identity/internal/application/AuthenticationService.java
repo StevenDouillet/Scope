@@ -151,8 +151,29 @@ public class AuthenticationService {
     @Transactional(readOnly = true)
     public UserProfile profile(UUID userId) {
         return users.findById(userId)
-                .map(user -> new UserProfile(user.getId(), user.getEmail(), user.getFirstName()))
+                .map(AuthenticationService::toProfile)
                 .orElseThrow(() -> new UnknownUserException());
+    }
+
+    /**
+     * Enregistre le nom affiché et la langue de l'utilisateur.
+     *
+     * @param userId identifiant Scope, tiré du jeton
+     * @param displayName nom du message d'accueil ; vide pour n'en afficher aucun
+     * @param language « fr » ou « en »
+     * @return profil à jour
+     * @throws UnknownUserException si l'utilisateur n'existe plus
+     */
+    @Transactional
+    public UserProfile updateSettings(UUID userId, String displayName, String language) {
+        var user = users.findById(userId).orElseThrow(() -> new UnknownUserException());
+        user.changeSettings(displayName, language, clock.instant());
+        return toProfile(user);
+    }
+
+    private static UserProfile toProfile(User user) {
+        return new UserProfile(user.getId(), user.getEmail(), user.getFirstName(),
+                user.getDisplayName(), user.getLanguage());
     }
 
     private TokenPair issueTokens(User user, Instant now) {

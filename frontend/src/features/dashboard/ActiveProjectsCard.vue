@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppCard from '@/components/ui/AppCard.vue';
+import { t } from '@/i18n';
 import type { Project } from '@/services/api/projectsApi';
 
 defineProps<{
@@ -11,9 +12,14 @@ const nextStep = (project: Project) => project.subtasks.find((subtask) => !subta
 </script>
 
 <template>
-  <AppCard title="Projets en cours" :subtitle="`${ideaCount} idées en réserve`">
+  <AppCard
+    :title="t('dashboard.metrics.activeProjects')"
+    :subtitle="t('dashboard.ideasInReserve', { count: ideaCount })"
+  >
     <template #actions>
-      <button type="button" @click="$router.push({ name: 'projects' })">Tous les projets →</button>
+      <button type="button" @click="$router.push({ name: 'projects' })">
+        {{ t('dashboard.allProjects') }} →
+      </button>
     </template>
 
     <div v-for="project in projects" :key="project.id" class="project-row">
@@ -27,11 +33,13 @@ const nextStep = (project: Project) => project.subtasks.find((subtask) => !subta
         <div class="bar project-row__bar">
           <i :style="{ width: `${project.progress.percent}%` }"></i>
         </div>
-        <small v-if="nextStep(project)">Suivant : {{ nextStep(project)?.title }}</small>
+        <small v-if="nextStep(project)">{{
+          t('dashboard.nextStep', { title: nextStep(project)?.title ?? '' })
+        }}</small>
       </template>
     </div>
     <p v-if="!projects.length" class="empty">
-      Aucun projet en cours. Passe une idée en « En cours » depuis la page Projets.
+      {{ t('dashboard.noActiveProject') }}
     </p>
   </AppCard>
 </template>

@@ -7,7 +7,7 @@ export interface Shortcut {
   url: string;
 }
 
-/** Appels HTTP des raccourcis (page Raccourcis, bandeau, Alt+1…9). */
+/** Appels HTTP des raccourcis (page Raccourcis et bandeau). */
 export const shortcutsApi = {
   /** Raccourcis dans l'ordre choisi. */
   list: () => http.get<Shortcut[]>('/shortcuts'),

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { t } from '@/i18n';
 import { isoTime } from '@/utils/date';
 import { useWeather } from './useWeather';
 
@@ -9,30 +10,33 @@ const { status, rain } = useWeather();
 const notice = computed((): { tag: string; level: 'ok' | 'warn' | ''; text: string } => {
   switch (status.value) {
     case 'loading':
-      return { tag: 'Chargement', level: '', text: 'Récupération de la météo…' };
+      return { tag: t('weather.notice.loadingTag'), level: '', text: t('weather.notice.loading') };
     case 'no-location':
       return {
-        tag: 'Localisation',
+        tag: t('weather.notice.noLocationTag'),
         level: 'warn',
-        text: 'Impossible de déterminer ta position (appareil et adresse IP). Vérifie ta connexion puis rouvre un onglet.',
+        text: t('weather.notice.noLocation'),
       };
     case 'error':
       return {
-        tag: 'Hors ligne',
+        tag: t('weather.notice.offlineTag'),
         level: 'warn',
-        text: 'Service météo injoignable. Nouvel essai au prochain onglet.',
+        text: t('weather.notice.offline'),
       };
     default:
       return rain.value
         ? {
-            tag: 'Pluie',
+            tag: t('weather.notice.rainTag'),
             level: 'warn',
-            text: `Risque élevé vers ${isoTime(rain.value.time)} (${String(rain.value.precipitationProbability)}%). Pense au parapluie.`,
+            text: t('weather.notice.rain', {
+              time: isoTime(rain.value.time),
+              probability: rain.value.precipitationProbability,
+            }),
           }
         : {
-            tag: 'Sec',
+            tag: t('weather.notice.dryTag'),
             level: 'ok',
-            text: 'Pas de pluie significative dans les 12 prochaines heures.',
+            text: t('weather.notice.dry'),
           };
   }
 });

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { platform } from '@/platform/platformAdapter';
 import type { Shortcut } from '@/services/api/shortcutsApi';
+import { t } from '@/i18n';
 import { hostOf } from '@/utils/url';
 import { pad2 } from '@/utils/date';
 import { initialsOf } from './shortcuts';
@@ -63,7 +64,7 @@ function onRemove(event: MouseEvent): void {
         v-if="editing"
         type="button"
         class="tile__remove"
-        :aria-label="`Supprimer ${shortcut.name}`"
+        :aria-label="t('shortcuts.deleteNamed', { name: shortcut.name })"
         @click="onRemove"
       >
         ✕
@@ -72,7 +73,7 @@ function onRemove(event: MouseEvent): void {
     </div>
     <h3>{{ shortcut.name }}</h3>
     <small>{{ hostOf(shortcut.url) }}</small>
-    <small class="tile__go">{{ editing ? 'Glisser pour déplacer' : 'Ouvrir →' }}</small>
+    <small class="tile__go">{{ editing ? t('shortcuts.dragToMove') : t('shortcuts.open') }}</small>
   </a>
 </template>
 

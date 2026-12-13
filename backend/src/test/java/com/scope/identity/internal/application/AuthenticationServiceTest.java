@@ -156,6 +156,59 @@ class AuthenticationServiceTest {
     }
 
     @Nested
+    @DisplayName("Réglages")
+    class Settings {
+
+        private final User user = User.register("google-sub", "steven@example.com", "Steven", NOW);
+
+        @Test
+        @DisplayName("Enregistre le nom (sans espaces autour) et la langue")
+        void shouldUpdateSettings() {
+            // Given
+            given(users.findById(user.getId())).willReturn(Optional.of(user));
+
+            // When
+            var profile = service.updateSettings(user.getId(), "  Steve ", "en");
+
+            // Then
+            assertThat(profile.displayName()).isEqualTo("Steve");
+            assertThat(profile.language()).isEqualTo("en");
+        }
+
+        @Test
+        @DisplayName("Un nom vide efface le nom affiché")
+        void shouldClearBlankName() {
+            // Given
+            user.changeSettings("Steve", "fr", NOW);
+            given(users.findById(user.getId())).willReturn(Optional.of(user));
+
+            // When
+            var profile = service.updateSettings(user.getId(), "   ", "fr");
+
+            // Then
+            assertThat(profile.displayName()).isNull();
+        }
+
+        @Test
+        @DisplayName("Un nouvel utilisateur n'a pas de nom affiché et parle français")
+        void shouldDefaultToNoNameAndFrench() {
+            assertThat(user.getDisplayName()).isNull();
+            assertThat(user.getLanguage()).isEqualTo("fr");
+        }
+
+        @Test
+        @DisplayName("Refuse une langue non proposée")
+        void shouldRejectUnsupportedLanguage() {
+            // Given
+            given(users.findById(user.getId())).willReturn(Optional.of(user));
+
+            // When / Then
+            assertThatThrownBy(() -> service.updateSettings(user.getId(), null, "de"))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Nested
     @DisplayName("Renouvellement")
     class Refresh {
 

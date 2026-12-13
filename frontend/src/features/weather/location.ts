@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { getExternalJson } from '@/services/api/httpClient';
 import { weatherApi, type Coordinates, type Place } from '@/services/api/weatherApi';
 
@@ -30,7 +31,7 @@ export async function placeName(coords: Coordinates): Promise<Pick<Place, 'name'
   try {
     return await weatherApi.place(coords);
   } catch {
-    return { name: 'Position actuelle', country: '' };
+    return { name: t('weather.place.current'), country: '' };
   }
 }
 
@@ -44,7 +45,7 @@ const approximatePlace = (
     ? {
         lat,
         lon,
-        name: city || 'Position approximative',
+        name: city || t('weather.place.approximate'),
         country: country ?? '',
         approximate: true,
       }

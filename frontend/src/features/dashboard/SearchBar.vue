@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { t } from '@/i18n';
 import { useLayoutStore } from '@/stores/layout';
 import { searchUrl } from '@/utils/url';
 
@@ -32,10 +33,10 @@ function submit(): void {
     <input
       ref="input"
       v-model="query"
-      placeholder="Rechercher sur Google ou taper une URL…  ( / )"
-      aria-label="Recherche"
+      :placeholder="t('dashboard.search.placeholder')"
+      :aria-label="t('dashboard.search.label')"
     />
-    <button type="submit" class="primary">Rechercher</button>
+    <button type="submit" class="primary">{{ t('dashboard.search.submit') }}</button>
   </form>
 </template>
 

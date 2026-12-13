@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import DeadlineBadge from '@/components/ui/DeadlineBadge.vue';
 import TagChip from '@/features/workitems/TagChip.vue';
+import { t } from '@/i18n';
 import type { Task } from '@/services/api/tasksApi';
 import { TASK_TITLE_MAX_LENGTH } from './taskStatuses';
 
@@ -54,7 +55,7 @@ function commit(): void {
       <input
         type="checkbox"
         :checked="done"
-        :aria-label="done ? 'Rouvrir' : 'Terminer'"
+        :aria-label="done ? t('tasks.reopen') : t('tasks.complete')"
         @change="emit('toggleDone')"
       />
       <input
@@ -62,20 +63,25 @@ function commit(): void {
         ref="editInput"
         v-model="draft"
         class="task__edit"
-        aria-label="Titre de la tâche"
+        :aria-label="t('tasks.titleLabel')"
         :maxlength="TASK_TITLE_MAX_LENGTH"
         @blur="commit"
         @keydown.enter="commit"
         @keydown.esc="editing = false"
       />
-      <span v-else class="task__text" title="Double-clic pour modifier" @dblclick="startEditing">
+      <span
+        v-else
+        class="task__text"
+        :title="t('common.doubleClickToEdit')"
+        @dblclick="startEditing"
+      >
         {{ task.title }}
       </span>
     </div>
     <div class="task__foot">
       <div class="task__tags">
         <DeadlineBadge v-if="task.deadline" :deadline="task.deadline" :muted="done" />
-        <span v-if="task.priority" class="tag warn task__tag">Prioritaire</span>
+        <span v-if="task.priority" class="tag warn task__tag">{{ t('tasks.priority') }}</span>
         <TagChip
           v-for="tag in task.tags"
           :key="tag.key"
@@ -89,7 +95,7 @@ function commit(): void {
           type="button"
           class="task__priority"
           :class="{ 'task__priority--on': task.priority }"
-          :title="task.priority ? 'Retirer la priorité' : 'Marquer prioritaire'"
+          :title="task.priority ? t('tasks.removePriority') : t('tasks.markPriority')"
           :aria-pressed="task.priority"
           @click="emit('togglePriority')"
         >
@@ -97,13 +103,13 @@ function commit(): void {
         </button>
         <button
           type="button"
-          aria-label="Modifier"
-          title="Modifier / deadline"
+          :aria-label="t('common.edit')"
+          :title="t('common.editWithDeadline')"
           @click="emit('edit')"
         >
           ✎
         </button>
-        <button type="button" aria-label="Supprimer" @click="emit('remove')">✕</button>
+        <button type="button" :aria-label="t('common.delete')" @click="emit('remove')">✕</button>
       </div>
     </div>
   </article>

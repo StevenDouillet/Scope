@@ -19,6 +19,24 @@ test.describe("coque de l'application", () => {
     await expect(page.getByRole('link', { name: 'Tâches' })).toHaveClass(/nav__item--active/);
   });
 
+  test('affiche une silhouette de chargement tant que les données arrivent', async ({ page }) => {
+    let release: () => void = () => undefined;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/api/v1/tasks', async (route) => {
+      await pending;
+      await route.fallback();
+    });
+
+    await page.goto('/#/tasks');
+
+    await expect(page.locator('.page-skeleton')).toBeVisible();
+    release();
+    await expect(page.locator('.page-skeleton')).toHaveCount(0);
+    await expect(page.locator('.board')).toBeVisible();
+  });
+
   test('redirige les anciens liens Homebase', async ({ page }) => {
     await page.goto('/#/emploi');
 
@@ -29,6 +47,8 @@ test.describe("coque de l'application", () => {
   test('replie la barre avec la touche B et mémorise le choix', async ({ page }) => {
     await page.goto('/');
     const sidebar = page.locator('.sidebar');
+    // L'application est montée après la vérification de la session.
+    await expect(sidebar).toBeVisible();
 
     await page.keyboard.press('b');
     await expect(sidebar).toHaveClass(/sidebar--collapsed/);

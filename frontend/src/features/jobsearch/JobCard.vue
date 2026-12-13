@@ -6,6 +6,8 @@ import type {
   JobApplicationChanges,
   JobApplicationStatus,
 } from '@/services/api/jobApplicationsApi';
+import { t } from '@/i18n';
+import { intlLocale } from '@/i18n';
 import { hostOf } from '@/utils/url';
 import {
   COMPANY_MAX_LENGTH,
@@ -37,14 +39,19 @@ const followUp = computed(() => needsFollowUp(props.job, props.now));
 const since = computed(() => daysSince(props.job.lastActivityAt, props.now));
 const appliedLabel = computed(() =>
   props.job.appliedAt
-    ? `Postulé le ${new Date(props.job.appliedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`
-    : 'Pas encore postulé',
+    ? t('jobs.card.appliedOn', {
+        date: new Date(props.job.appliedAt).toLocaleDateString(intlLocale(), {
+          day: 'numeric',
+          month: 'short',
+        }),
+      })
+    : t('jobs.card.notApplied'),
 );
 const ago = computed(() => {
   const days = since.value;
-  if (days === 0) return "aujourd'hui";
-  if (days === 1) return 'hier';
-  return `il y a ${String(days)} j`;
+  if (days === 0) return t('jobs.card.today');
+  if (days === 1) return t('jobs.card.yesterday');
+  return t('jobs.card.daysAgo', { days });
 });
 
 const editing = ref<'company' | 'role' | null>(null);
@@ -70,7 +77,7 @@ function commit(): void {
 }
 
 function confirmRemove(): void {
-  if (window.confirm(`Supprimer la candidature « ${props.job.company} » ?`)) emit('remove');
+  if (window.confirm(t('jobs.confirmDelete', { company: props.job.company }))) emit('remove');
 }
 
 function onStatusChange(event: Event): void {
@@ -91,7 +98,7 @@ function onNotesChange(event: Event): void {
       <select
         class="job__status"
         :value="job.status"
-        aria-label="Étape de la candidature"
+        :aria-label="t('jobs.stageLabel')"
         @change="onStatusChange"
       >
         <option v-for="status in JOB_STATUSES" :key="status.value" :value="status.value">
@@ -101,15 +108,13 @@ function onNotesChange(event: Event): void {
       <span class="job__tools">
         <button
           type="button"
-          aria-label="Modifier"
-          title="Modifier / deadline"
+          :aria-label="t('common.edit')"
+          :title="t('common.editWithDeadline')"
           @click="emit('openEditor')"
         >
           ✎
         </button>
-        <button type="button" aria-label="Supprimer la candidature" @click="confirmRemove">
-          ✕
-        </button>
+        <button type="button" :aria-label="t('jobs.delete')" @click="confirmRemove">✕</button>
       </span>
     </div>
 
@@ -118,13 +123,13 @@ function onNotesChange(event: Event): void {
       ref="editInput"
       v-model="draft"
       class="job__edit job__edit--strong"
-      aria-label="Entreprise"
+      :aria-label="t('jobs.company')"
       :maxlength="COMPANY_MAX_LENGTH"
       @blur="commit"
       @keydown.enter="commit"
       @keydown.esc="editing = null"
     />
-    <h3 v-else title="Double-clic pour modifier" @dblclick="startEditing('company')">
+    <h3 v-else :title="t('common.doubleClickToEdit')" @dblclick="startEditing('company')">
       {{ job.company }}
     </h3>
     <input
@@ -132,7 +137,7 @@ function onNotesChange(event: Event): void {
       ref="editInput"
       v-model="draft"
       class="job__edit"
-      aria-label="Poste"
+      :aria-label="t('jobs.role')"
       :maxlength="ROLE_MAX_LENGTH"
       @blur="commit"
       @keydown.enter="commit"
@@ -141,10 +146,10 @@ function onNotesChange(event: Event): void {
     <div
       v-else
       class="job__role"
-      title="Double-clic pour modifier"
+      :title="t('common.doubleClickToEdit')"
       @dblclick="startEditing('role')"
     >
-      {{ job.role || 'Poste non précisé' }}
+      {{ job.role || t('jobs.card.noRole') }}
     </div>
 
     <div v-if="job.deadline">
@@ -153,27 +158,27 @@ function onNotesChange(event: Event): void {
 
     <div class="job__meta">
       <small>{{ appliedLabel }}</small>
-      <small>· dernier mouvement {{ ago }}</small>
+      <small>· {{ t('jobs.card.lastActivity', { ago }) }}</small>
     </div>
 
     <div v-if="followUp" class="job__follow-up">
-      <span class="tag warn">À relancer · {{ since }} j sans nouvelles</span>
-      <button type="button" @click="emit('followUp')">J'ai relancé</button>
+      <span class="tag warn">{{ t('jobs.card.followUp', { days: since }) }}</span>
+      <button type="button" @click="emit('followUp')">{{ t('jobs.card.followedUp') }}</button>
     </div>
 
     <div class="job__actions">
       <a v-if="job.url" :href="job.url" target="_blank" rel="noreferrer">{{ hostOf(job.url) }} ↗</a>
       <button type="button" class="job__notes-button" @click="showNotes = !showNotes">
-        {{ job.notes ? '✎ Notes' : '＋ Notes' }}
+        {{ job.notes ? `✎ ${t('jobs.notes')}` : `＋ ${t('jobs.notes')}` }}
       </button>
     </div>
 
     <textarea
       v-if="showNotes"
       rows="3"
-      aria-label="Notes"
+      :aria-label="t('jobs.notes')"
       :maxlength="NOTES_MAX_LENGTH"
-      placeholder="Contact, salaire, étapes, impressions…"
+      :placeholder="t('jobs.notesPlaceholder')"
       :value="job.notes"
       @change="onNotesChange"
     ></textarea>

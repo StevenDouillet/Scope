@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { t } from '@/i18n';
 import { daysUntil, deadlineFullDate, deadlineLabel } from '@/utils/deadlines';
 
 const props = withDefaults(
@@ -23,7 +24,7 @@ const overdue = computed(() => days.value !== null && days.value < 0);
   <span
     class="deadline"
     :class="{ 'deadline--overdue': overdue, 'deadline--muted': muted }"
-    :title="`Deadline : ${deadlineFullDate(deadline)}`"
+    :title="t('deadline.tooltip', { date: deadlineFullDate(deadline) })"
   >
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <circle cx="8" cy="9" r="5.5" />

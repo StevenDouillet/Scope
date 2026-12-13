@@ -1,3 +1,5 @@
+import { intlLocale, t } from '@/i18n';
+
 const DAY_MS = 86_400_000;
 
 /** Minuit local du jour donné. */
@@ -34,19 +36,19 @@ export function deadlineLabel(deadline: string, now = new Date()): string {
   const time = parseDeadline(deadline);
   const days = daysUntil(deadline, now);
   if (time === null || days === null) return deadline;
-  if (days < -1) return `En retard de ${String(-days)} j`;
-  if (days === -1) return 'Hier';
-  if (days === 0) return "Aujourd'hui";
-  if (days === 1) return 'Demain';
-  const date = new Date(time).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  return days <= 7 ? `${date} · J-${String(days)}` : date;
+  if (days < -1) return t('deadline.overdue', { days: -days });
+  if (days === -1) return t('deadline.yesterday');
+  if (days === 0) return t('deadline.today');
+  if (days === 1) return t('deadline.tomorrow');
+  const date = new Date(time).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' });
+  return days <= 7 ? t('deadline.withinWeek', { date, days }) : date;
 }
 
 /** Date complète pour l'infobulle : « vendredi 18 décembre 2026 ». */
 export function deadlineFullDate(deadline: string): string {
   const time = parseDeadline(deadline);
   if (time === null) return deadline;
-  return new Date(time).toLocaleDateString('fr-FR', {
+  return new Date(time).toLocaleDateString(intlLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

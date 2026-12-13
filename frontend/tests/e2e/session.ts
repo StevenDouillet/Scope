@@ -19,8 +19,20 @@ export async function signIn(page: Page): Promise<void> {
       },
     }),
   );
-  await page.route('**/api/v1/me', (route) =>
-    route.fulfill({ json: { id: 'u1', email: 'steven@example.com', firstName: 'Steven' } }),
-  );
+  // Profil gardé en mémoire : la page Réglages le modifie comme le ferait le serveur.
+  const profile = {
+    id: 'u1',
+    email: 'steven@example.com',
+    firstName: 'Steven',
+    displayName: 'Steven' as string | null,
+    language: 'fr',
+  };
+  await page.route('**/api/v1/me', (route) => route.fulfill({ json: profile }));
+  await page.route('**/api/v1/me/settings', async (route) => {
+    const body = route.request().postDataJSON() as { displayName: string; language: string };
+    profile.displayName = body.displayName.trim() || null;
+    profile.language = body.language;
+    await route.fulfill({ json: profile });
+  });
   await page.route('**/api/v1/auth/logout', (route) => route.fulfill({ status: 204 }));
 }

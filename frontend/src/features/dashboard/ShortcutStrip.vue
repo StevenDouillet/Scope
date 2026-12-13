@@ -3,6 +3,7 @@ import { reactive } from 'vue';
 import { tagHue } from '@/features/workitems/tags';
 import { platform } from '@/platform/platformAdapter';
 import type { Shortcut } from '@/services/api/shortcutsApi';
+import { t } from '@/i18n';
 import { hostOf } from '@/utils/url';
 
 defineProps<{ shortcuts: readonly Shortcut[] }>();
@@ -10,19 +11,18 @@ defineProps<{ shortcuts: readonly Shortcut[] }>();
 /** Icônes qui n'ont pas pu être chargées → initiale à la place. */
 const failed = reactive<Record<string, boolean>>({});
 
-const titleOf = (shortcut: Shortcut, index: number): string =>
-  `${shortcut.name} · ${hostOf(shortcut.url)}${index < 9 ? ` (Alt+${String(index + 1)})` : ''}`;
+const titleOf = (shortcut: Shortcut): string => `${shortcut.name} · ${hostOf(shortcut.url)}`;
 </script>
 
 <template>
-  <nav v-if="shortcuts.length" class="strip" aria-label="Raccourcis">
+  <nav v-if="shortcuts.length" class="strip" :aria-label="t('nav.shortcuts')">
     <a
-      v-for="(shortcut, index) in shortcuts"
+      v-for="shortcut in shortcuts"
       :key="shortcut.id"
       :href="shortcut.url"
       class="strip__link"
       :style="{ '--hue': tagHue(hostOf(shortcut.url)) }"
-      :title="titleOf(shortcut, index)"
+      :title="titleOf(shortcut)"
     >
       <span class="strip__icon">
         <template v-if="failed[shortcut.id]">{{ shortcut.name.charAt(0).toUpperCase() }}</template>
@@ -35,7 +35,10 @@ const titleOf = (shortcut: Shortcut, index: number): string =>
       </span>
       {{ shortcut.name }}
     </a>
-    <RouterLink class="strip__link strip__manage" to="/shortcuts" title="Gérer les raccourcis"
+    <RouterLink
+      class="strip__link strip__manage"
+      to="/shortcuts"
+      :title="t('dashboard.manageShortcuts')"
       >＋</RouterLink
     >
   </nav>

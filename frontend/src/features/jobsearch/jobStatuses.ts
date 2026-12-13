@@ -1,4 +1,5 @@
 import type { KanbanColumn } from '@/components/ui/kanban';
+import { labelled } from '@/i18n';
 import type {
   JobApplication,
   JobApplicationChanges,
@@ -6,12 +7,12 @@ import type {
 } from '@/services/api/jobApplicationsApi';
 
 /** Étapes et libellés, dans l'ordre des colonnes. */
-export const JOB_STATUSES: readonly { value: JobApplicationStatus; label: string }[] = [
-  { value: 'WISHLIST', label: 'À postuler' },
-  { value: 'APPLIED', label: 'Postulé' },
-  { value: 'INTERVIEW', label: 'Entretien' },
-  { value: 'OFFER', label: 'Offre' },
-  { value: 'REJECTED', label: 'Refusé' },
+export const JOB_STATUSES: readonly { value: JobApplicationStatus; readonly label: string }[] = [
+  labelled('WISHLIST', 'jobs.status.wishlist'),
+  labelled('APPLIED', 'jobs.status.applied'),
+  labelled('INTERVIEW', 'jobs.status.interview'),
+  labelled('OFFER', 'jobs.status.offer'),
+  labelled('REJECTED', 'jobs.status.rejected'),
 ];
 
 const COLUMN_COLORS: Record<JobApplicationStatus, string> = {
@@ -23,7 +24,13 @@ const COLUMN_COLORS: Record<JobApplicationStatus, string> = {
 };
 
 export const JOB_COLUMNS: readonly KanbanColumn<JobApplicationStatus>[] = JOB_STATUSES.map(
-  (status) => ({ ...status, color: COLUMN_COLORS[status.value] }),
+  (status) => ({
+    value: status.value,
+    get label() {
+      return status.label;
+    },
+    color: COLUMN_COLORS[status.value],
+  }),
 );
 
 /** Longueurs maximales saisies (comme l'application existante). */

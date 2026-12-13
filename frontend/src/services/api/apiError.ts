@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 /** Erreur de champ renvoyée par le backend lors d'une validation (`errors[]`). */
 export interface FieldError {
   field: string;
@@ -78,8 +80,8 @@ export async function toApiError(response: Response): Promise<ApiError> {
   if (isProblemDetail(body)) return new ApiError(body);
   return new ApiError({
     status: response.status,
-    title: response.statusText || 'Erreur',
-    detail: `La requête a échoué (HTTP ${String(response.status)}).`,
+    title: response.statusText || t('errors.generic'),
+    detail: t('errors.httpFailed', { status: response.status }),
   });
 }
 
@@ -87,7 +89,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
 export function networkError(): ApiError {
   return new ApiError({
     status: 0,
-    title: 'Serveur injoignable',
-    detail: 'Impossible de joindre Scope. Vérifie ta connexion.',
+    title: t('errors.unreachableTitle'),
+    detail: t('errors.unreachable'),
   });
 }

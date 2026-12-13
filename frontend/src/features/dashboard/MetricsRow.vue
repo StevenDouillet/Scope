@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useWeather } from '@/features/weather/useWeather';
 import type { WorkItemStats, WorkItemType } from '@/services/api/workItemsApi';
+import { t } from '@/i18n';
 import { dayProgress, isoWeek, pad2 } from '@/utils/date';
 
 const props = defineProps<{
@@ -18,24 +19,27 @@ const { forecast, condition } = useWeather();
 
 const metrics = computed(() => [
   {
-    label: 'Température',
+    label: t('dashboard.metrics.temperature'),
     value: forecast.value ? `${String(Math.round(forecast.value.current.temperature))}°C` : '--',
-    detail: condition.value?.label ?? 'Météo indisponible',
+    detail: condition.value?.label ?? t('dashboard.metrics.weatherUnavailable'),
   },
   {
-    label: 'Tâches à traiter',
+    label: t('dashboard.metrics.openTasks'),
     value: openTasks.value,
-    detail: `${String(countOf('TASK', 'DOING'))} en cours · ${String(countOf('TASK', 'WAITING'))} en attente`,
+    detail: t('dashboard.metrics.openTasksDetail', {
+      doing: countOf('TASK', 'DOING'),
+      waiting: countOf('TASK', 'WAITING'),
+    }),
   },
   {
-    label: 'Projets en cours',
+    label: t('dashboard.metrics.activeProjects'),
     value: countOf('PROJECT', 'ACTIVE'),
-    detail: `${String(countOf('PROJECT', 'IDEA'))} idées en réserve`,
+    detail: t('dashboard.ideasInReserve', { count: countOf('PROJECT', 'IDEA') }),
   },
   {
-    label: 'Semaine',
-    value: `S${pad2(isoWeek(props.now))}`,
-    detail: `${String(Math.round(dayProgress(props.now)))} % de la journée`,
+    label: t('dashboard.metrics.week'),
+    value: t('dashboard.metrics.weekValue', { week: pad2(isoWeek(props.now)) }),
+    detail: t('dashboard.metrics.dayProgress', { percent: Math.round(dayProgress(props.now)) }),
   },
 ]);
 </script>

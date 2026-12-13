@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import StatBox from '@/components/ui/StatBox.vue';
+import { t } from '@/i18n';
 import { useWeather } from './useWeather';
 import WeatherIcon from './WeatherIcon.vue';
 
@@ -17,15 +18,25 @@ const round = (value: number | undefined): number | string =>
       <div>
         <small>{{ condition?.label ?? '—' }}</small>
         <div class="now__metric tabular">{{ round(current?.temperature) }}<small>°C</small></div>
-        <small v-if="today">min {{ round(today.min) }}° · max {{ round(today.max) }}°</small>
-        <small v-else>min — · max —</small>
+        <small v-if="today">{{
+          t('weather.minMax', { min: round(today.min), max: round(today.max) })
+        }}</small>
+        <small v-else>{{ t('weather.minMax', { min: '—', max: '—' }) }}</small>
       </div>
     </div>
     <div class="now__stats">
-      <StatBox label="Ressenti" :value="round(current?.apparentTemperature)" unit="°" />
-      <StatBox label="Humidité" :value="round(current?.humidity)" unit="%" />
-      <StatBox label="Vent" :value="round(current?.windSpeed)" unit="km/h" />
-      <StatBox label="Pluie" :value="today?.precipitationProbability ?? '--'" unit="%" />
+      <StatBox
+        :label="t('weather.feelsLike')"
+        :value="round(current?.apparentTemperature)"
+        unit="°"
+      />
+      <StatBox :label="t('weather.humidity')" :value="round(current?.humidity)" unit="%" />
+      <StatBox :label="t('weather.wind')" :value="round(current?.windSpeed)" unit="km/h" />
+      <StatBox
+        :label="t('weather.rain')"
+        :value="today?.precipitationProbability ?? '--'"
+        unit="%"
+      />
     </div>
   </div>
 </template>

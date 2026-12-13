@@ -62,5 +62,23 @@ class DatabaseMigrationTest {
             assertThatThrownBy(() -> jdbcTemplate.update(insert, "sub-2"))
                     .hasMessageContaining("uk_users_email");
         }
+
+        @Test
+        @DisplayName("Crée les utilisateurs en français, sans nom affiché, et refuse une autre langue")
+        void shouldDefaultSettingsAndRestrictLanguage() {
+            // Given
+            jdbcTemplate.update("""
+                    INSERT INTO users (id, google_subject, email, created_at, updated_at)
+                    VALUES (gen_random_uuid(), 'sub-3', 'reglages@example.com', now(), now())""");
+
+            // When
+            var row = jdbcTemplate.queryForMap(
+                    "SELECT display_name, language FROM users WHERE google_subject = 'sub-3'");
+
+            // Then
+            assertThat(row).containsEntry("language", "fr").containsEntry("display_name", null);
+            assertThatThrownBy(() -> jdbcTemplate.update("UPDATE users SET language = 'de' WHERE google_subject = 'sub-3'"))
+                    .hasMessageContaining("ck_users_language");
+        }
     }
 }

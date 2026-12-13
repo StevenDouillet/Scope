@@ -9,4 +9,9 @@ import './styles/main.scss';
 
 const app = createApp(App).use(createPinia());
 void useSessionStore().initialize(pendingRedirectFragment);
-app.use(router).mount('#app');
+app.use(router);
+
+// Le montage attend la première navigation, qui attend elle-même la session :
+// sans cela, la coque (menu latéral) s'afficherait un instant avant la redirection
+// vers la page de connexion.
+void router.isReady().then(() => app.mount('#app'));

@@ -1,7 +1,8 @@
+import { t } from '@/i18n';
 import { useToastStore } from '@/stores/toast';
 
 /** Message affiché quand une modification n'a pas pu être enregistrée. */
-export const SAVE_ERROR_MESSAGE = "La modification n'a pas pu être enregistrée.";
+export const saveErrorMessage = (): string => t('common.saveError');
 
 /**
  * Enregistrement d'une action de page : l'écran a déjà été mis à jour, on
@@ -20,7 +21,7 @@ export function useServerSync(reload: () => Promise<void>) {
       await call();
     } catch {
       saved = false;
-      toast.notify(SAVE_ERROR_MESSAGE);
+      toast.notify(saveErrorMessage());
     }
     await reload().catch(() => undefined);
     return saved;

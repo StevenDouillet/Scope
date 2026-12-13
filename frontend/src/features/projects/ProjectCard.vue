@@ -2,6 +2,7 @@
 import { nextTick, ref, useTemplateRef } from 'vue';
 import DeadlineBadge from '@/components/ui/DeadlineBadge.vue';
 import TagChip from '@/features/workitems/TagChip.vue';
+import { t } from '@/i18n';
 import type { Project, ProjectStatus } from '@/services/api/projectsApi';
 import {
   PROJECT_STATUSES,
@@ -59,7 +60,7 @@ function submitSubtask(): void {
 }
 
 function confirmRemove(): void {
-  if (window.confirm(`Supprimer « ${props.project.title} » et ses sous-tâches ?`)) emit('remove');
+  if (window.confirm(t('projects.confirmDelete', { title: props.project.title }))) emit('remove');
 }
 
 function onStatusChange(event: Event): void {
@@ -73,7 +74,7 @@ function onStatusChange(event: Event): void {
       <select
         class="project__status"
         :value="project.status"
-        aria-label="Statut du projet"
+        :aria-label="t('projects.statusLabel')"
         @change="onStatusChange"
       >
         <option v-for="status in PROJECT_STATUSES" :key="status.value" :value="status.value">
@@ -83,13 +84,13 @@ function onStatusChange(event: Event): void {
       <span class="project__tools">
         <button
           type="button"
-          aria-label="Modifier"
-          title="Modifier / deadline"
+          :aria-label="t('common.edit')"
+          :title="t('common.editWithDeadline')"
           @click="emit('edit')"
         >
           ✎
         </button>
-        <button type="button" aria-label="Supprimer le projet" @click="confirmRemove">✕</button>
+        <button type="button" :aria-label="t('projects.delete')" @click="confirmRemove">✕</button>
       </span>
     </div>
 
@@ -98,13 +99,17 @@ function onStatusChange(event: Event): void {
       ref="editInput"
       v-model="draft"
       class="project__edit project__edit--title"
-      aria-label="Titre du projet"
+      :aria-label="t('projects.titleLabel')"
       :maxlength="PROJECT_TITLE_MAX_LENGTH"
       @blur="commit"
       @keydown.enter="commit"
       @keydown.esc="editing = null"
     />
-    <h3 v-else title="Double-clic pour modifier" @dblclick="startEditing('title', project.title)">
+    <h3
+      v-else
+      :title="t('common.doubleClickToEdit')"
+      @dblclick="startEditing('title', project.title)"
+    >
       {{ project.title }}
     </h3>
 
@@ -138,7 +143,7 @@ function onStatusChange(event: Event): void {
           <input
             type="checkbox"
             :checked="subtask.done"
-            :aria-label="subtask.done ? 'Rouvrir' : 'Terminer'"
+            :aria-label="subtask.done ? t('tasks.reopen') : t('tasks.complete')"
             @change="emit('toggleSubtask', subtask.id)"
           />
           <input
@@ -146,7 +151,7 @@ function onStatusChange(event: Event): void {
             ref="editInput"
             v-model="draft"
             class="project__edit"
-            aria-label="Titre de la sous-tâche"
+            :aria-label="t('projects.subtask.titleLabel')"
             :maxlength="SUBTASK_TITLE_MAX_LENGTH"
             @blur="commit"
             @keydown.enter="commit"
@@ -158,7 +163,7 @@ function onStatusChange(event: Event): void {
           <button
             type="button"
             class="project__subtask-remove"
-            aria-label="Supprimer la sous-tâche"
+            :aria-label="t('projects.subtask.delete')"
             @click="emit('removeSubtask', subtask.id)"
           >
             ✕
@@ -169,14 +174,14 @@ function onStatusChange(event: Event): void {
         <input
           v-model="newSubtask"
           class="project__new-subtask"
-          placeholder="＋ Sous-tâche…"
-          aria-label="Nouvelle sous-tâche"
+          :placeholder="t('projects.subtask.placeholder')"
+          :aria-label="t('projects.subtask.new')"
           :maxlength="SUBTASK_TITLE_MAX_LENGTH"
         />
       </form>
     </template>
     <button v-else type="button" class="project__add-steps" @click="open = true">
-      ＋ Ajouter des étapes
+      ＋ {{ t('projects.addSteps') }}
     </button>
   </article>
 </template>

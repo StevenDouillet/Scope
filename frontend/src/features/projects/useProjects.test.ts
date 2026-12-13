@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SAVE_ERROR_MESSAGE } from '@/features/workitems/useServerSync';
+import { saveErrorMessage } from '@/features/workitems/useServerSync';
 import { ApiError } from '@/services/api/apiError';
 import { projectsApi } from '@/services/api/projectsApi';
 import { workItemsApi } from '@/services/api/workItemsApi';
@@ -121,6 +121,6 @@ describe('projets de la page', () => {
 
     expect(saved).toBe(false);
     expect(projects.projects.value[0]?.status).toBe('IDEA');
-    expect(useToastStore().message).toBe(SAVE_ERROR_MESSAGE);
+    expect(useToastStore().message).toBe(saveErrorMessage());
   });
 });

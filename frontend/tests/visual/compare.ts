@@ -16,7 +16,18 @@ interface PageToCompare {
   scopeReady?: { selector: string; count: number };
   /** Cache local identique des deux côtés (relevé météo), clé Homebase → clé Scope. */
   localCache?: { legacyKey: string; scopeKey: string; value: unknown }[];
+  /** CSS propre à la page, ajouté côté Homebase pour reproduire un écart validé. */
+  legacyStyle?: string;
 }
+
+/**
+ * Écarts visuels demandés par l'utilisateur (matrice, E-08), reproduits sur
+ * Homebase avant la capture : la comparaison continue de vérifier tout le reste.
+ */
+const VALIDATED_DEVIATIONS = `
+  input::placeholder, textarea::placeholder { color: #2b394c; opacity: 1; }
+  input[type='checkbox']::before { width: 10px; height: 10px; }
+`;
 
 /**
  * Capture la zone de contenu de l'ancienne extension puis celle de Scope avec
@@ -38,6 +49,7 @@ export async function compareWithLegacy(
     Object.fromEntries(cache.map((entry) => [entry.legacyKey, entry.value])),
   );
   await expect(legacy.locator(target.ready.selector)).toHaveCount(target.ready.count);
+  await legacy.addStyleTag({ content: VALIDATED_DEVIATIONS + (target.legacyStyle ?? '') });
   await legacy.mouse.move(0, 0);
   const reference = await legacy.locator('main').screenshot({ animations: 'disabled' });
   await legacy.close();

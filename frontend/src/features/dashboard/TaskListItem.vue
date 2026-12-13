@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import DeadlineBadge from '@/components/ui/DeadlineBadge.vue';
 import { TASK_TITLE_MAX_LENGTH, taskStatusLabel } from '@/features/tasks/taskStatuses';
 import TagChip from '@/features/workitems/TagChip.vue';
+import { t } from '@/i18n';
 import type { Task } from '@/services/api/tasksApi';
 
 const props = defineProps<{
@@ -46,7 +47,7 @@ function commit(): void {
       <input
         type="checkbox"
         :checked="done"
-        :aria-label="done ? 'Rouvrir' : 'Terminer'"
+        :aria-label="done ? t('tasks.reopen') : t('tasks.complete')"
         @change="emit('toggleDone')"
       />
       <input
@@ -60,7 +61,7 @@ function commit(): void {
         @keydown.escape="editing = false"
       />
       <template v-else>
-        <span class="item__title" title="Double-clic pour modifier" @dblclick="startEdit">{{
+        <span class="item__title" :title="t('common.doubleClickToEdit')" @dblclick="startEdit">{{
           task.title
         }}</span>
         <TagChip
@@ -78,7 +79,7 @@ function commit(): void {
         type="button"
         class="item__priority"
         :class="{ 'item__priority--on': task.priority }"
-        :title="task.priority ? 'Retirer la priorité' : 'Marquer prioritaire'"
+        :title="task.priority ? t('tasks.removePriority') : t('tasks.markPriority')"
         :aria-pressed="task.priority"
         @click="emit('togglePriority')"
       >
@@ -89,7 +90,7 @@ function commit(): void {
         type="button"
         class="item__status"
         :class="`item__status--${task.status.toLowerCase()}`"
-        title="Changer le statut"
+        :title="t('dashboard.changeStatus')"
         @click="emit('nextStatus')"
       >
         {{ taskStatusLabel(task.status) }}
@@ -97,13 +98,18 @@ function commit(): void {
       <button
         type="button"
         class="item__reveal"
-        aria-label="Modifier"
-        title="Modifier / deadline"
+        :aria-label="t('common.edit')"
+        :title="t('common.editWithDeadline')"
         @click="emit('edit')"
       >
         ✎
       </button>
-      <button type="button" class="item__reveal" aria-label="Supprimer" @click="emit('remove')">
+      <button
+        type="button"
+        class="item__reveal"
+        :aria-label="t('common.delete')"
+        @click="emit('remove')"
+      >
         ✕
       </button>
     </div>

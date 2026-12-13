@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AppCard from '@/components/ui/AppCard.vue';
+import { t } from '@/i18n';
 import TaskForm from '@/features/tasks/TaskForm.vue';
 import type { Task } from '@/services/api/tasksApi';
 import TaskListItem from './TaskListItem.vue';
@@ -26,13 +27,13 @@ const emit = defineEmits<{
 const subtitle = computed(() => {
   const { todo, doing, waiting } = props.counts;
   return todo + doing + waiting
-    ? `${String(todo)} à faire · ${String(doing)} en cours · ${String(waiting)} en attente`
-    : 'Tout est à jour';
+    ? t('dashboard.daily.subtitle', { todo, doing, waiting })
+    : t('dashboard.daily.upToDate');
 });
 </script>
 
 <template>
-  <AppCard title="Quotidien" :subtitle="subtitle">
+  <AppCard :title="t('dashboard.daily.title')" :subtitle="subtitle">
     <TaskForm @add="(title, priority) => emit('add', title, priority)" />
     <ul class="task-list">
       <TaskListItem
@@ -48,7 +49,7 @@ const subtitle = computed(() => {
         @remove="emit('remove', task.id)"
         @toggle-tag="emit('toggleTag', $event)"
       />
-      <li v-if="!tasks.length" class="empty">Rien à faire pour le moment.</li>
+      <li v-if="!tasks.length" class="empty">{{ t('dashboard.daily.empty') }}</li>
     </ul>
   </AppCard>
 </template>

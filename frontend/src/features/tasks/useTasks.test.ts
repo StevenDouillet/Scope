@@ -5,7 +5,7 @@ import { tasksApi } from '@/services/api/tasksApi';
 import { workItemsApi } from '@/services/api/workItemsApi';
 import { useToastStore } from '@/stores/toast';
 import { aTask } from './testing';
-import { SAVE_ERROR_MESSAGE, useTasks } from './useTasks';
+import { saveErrorMessage, useTasks } from './useTasks';
 
 describe('tâches de la page', () => {
   beforeEach(() => {
@@ -81,7 +81,7 @@ describe('tâches de la page', () => {
 
     expect(saved).toBe(false);
     expect(tasks.tasks.value[0]?.priority).toBe(false);
-    expect(useToastStore().message).toBe(SAVE_ERROR_MESSAGE);
+    expect(useToastStore().message).toBe(saveErrorMessage());
   });
 
   it('ignore un renommage vide', async () => {

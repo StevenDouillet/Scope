@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import NavMenu from '@/components/layout/NavMenu.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
+import ScopeLogo from '@/components/ui/ScopeLogo.vue';
 import { useFreshData } from '@/composables/useFreshData';
+import { t } from '@/i18n';
 import { useCountersStore } from '@/stores/counters';
 import { useLayoutStore } from '@/stores/layout';
 import { useSessionStore } from '@/stores/session';
-import { useRouter } from 'vue-router';
 
 const PRODUCT_NAME = 'Scope';
 
@@ -23,23 +26,32 @@ async function signOut(): Promise<void> {
 const counters = useCountersStore();
 useFreshData(() => counters.refresh());
 
-const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} la barre latérale`);
+const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.collapse')));
 </script>
 
 <template>
   <aside class="sidebar" :class="{ 'sidebar--collapsed': collapsed }">
-    <div class="sidebar__brand" :title="PRODUCT_NAME">
-      <b>◈</b><span class="sidebar__name">{{ PRODUCT_NAME }}</span>
-    </div>
+    <RouterLink :to="{ name: 'overview' }" class="sidebar__brand" :title="t('nav.home')">
+      <ScopeLogo :size="26" /><span class="sidebar__name">{{ PRODUCT_NAME }}</span>
+    </RouterLink>
     <NavMenu :collapsed="collapsed" />
+    <RouterLink
+      :to="{ name: 'settings' }"
+      class="sidebar__toggle sidebar__settings"
+      active-class="sidebar__toggle--active"
+      :title="collapsed ? t('nav.settings') : undefined"
+      :aria-label="t('nav.settings')"
+    >
+      <AppIcon name="settings" /><span class="sidebar__name">{{ t('nav.settings') }}</span>
+    </RouterLink>
     <button
       type="button"
-      class="sidebar__toggle sidebar__sign-out"
-      title="Se déconnecter"
-      aria-label="Se déconnecter"
+      class="sidebar__toggle"
+      :title="t('nav.signOut')"
+      :aria-label="t('nav.signOut')"
       @click="signOut()"
     >
-      <i>⏻</i><span class="sidebar__name">Se déconnecter</span>
+      <AppIcon name="signOut" /><span class="sidebar__name">{{ t('nav.signOut') }}</span>
     </button>
     <button
       type="button"
@@ -49,7 +61,9 @@ const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} 
       :aria-expanded="!collapsed"
       @click="layout.toggleSidebar()"
     >
-      <i>{{ collapsed ? '»' : '«' }}</i><span class="sidebar__name">Replier</span>
+      <AppIcon :name="collapsed ? 'expand' : 'collapse'" /><span class="sidebar__name">{{
+        t('nav.collapseShort')
+      }}</span>
     </button>
   </aside>
 </template>
@@ -100,7 +114,10 @@ const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} 
 .sidebar__brand {
   display: flex;
   align-items: center;
-  gap: $space-8;
+  gap: $space-10;
+  color: inherit;
+  text-decoration: none;
+  border-radius: $radius-sm;
   font-size: $font-size-23;
   font-weight: $font-weight-heavy;
   letter-spacing: $letter-spacing-tight;
@@ -108,9 +125,9 @@ const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} 
   white-space: nowrap;
   overflow: hidden;
 
-  b {
-    color: var(--color-primary);
-    flex-shrink: 0;
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
   }
 
   .sidebar--collapsed & {
@@ -136,18 +153,14 @@ const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} 
   }
 }
 
-.sidebar__sign-out {
-  margin-top: auto;
-}
-
-.sidebar__sign-out + .sidebar__toggle {
-  margin-top: 0;
-}
-
 .sidebar__toggle {
-  margin-top: auto;
   display: flex;
   align-items: center;
+  gap: $space-10;
+  margin: $space-2 0;
+  text-decoration: none;
+  border: $border-width solid transparent;
+  border-radius: $radius-sm;
   background: none;
   border-color: transparent;
   color: var(--color-text-muted);
@@ -159,23 +172,27 @@ const toggleLabel = computed(() => `${collapsed.value ? 'Déplier' : 'Replier'} 
     border-color: var(--color-border);
   }
 
-  i {
-    font-style: normal;
-    width: 1.6em;
-    text-align: left;
+  &--active {
+    background: var(--sidebar-active-item-background);
+    color: var(--color-primary-light);
   }
 
   .sidebar--collapsed & {
     justify-content: center;
     padding-inline: 0;
-
-    i {
-      width: auto;
-    }
   }
 
   @include below($breakpoint-mobile) {
     display: none;
+  }
+}
+
+// Le premier bouton du bas pousse le groupe Réglages / déconnexion / repli en pied de barre.
+.sidebar__settings {
+  margin-top: auto;
+
+  @include below($breakpoint-mobile) {
+    display: flex;
   }
 }
 </style>

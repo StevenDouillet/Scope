@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends { id: string }, S extends string">
 import { computed, ref } from 'vue';
+import { t } from '@/i18n';
 import type { KanbanColumn } from './kanban';
 
 /**
@@ -8,16 +9,13 @@ import type { KanbanColumn } from './kanban';
  * Le glisser ne démarre pas depuis un champ, un bouton ou un lien.
  */
 
-const props = withDefaults(
-  defineProps<{
-    columns: readonly KanbanColumn<S>[];
-    items: readonly T[];
-    statusOf: (item: T) => S;
-    /** Texte d'une colonne vide. */
-    empty?: string;
-  }>(),
-  { empty: 'Glisse une carte ici' },
-);
+const props = defineProps<{
+  columns: readonly KanbanColumn<S>[];
+  items: readonly T[];
+  statusOf: (item: T) => S;
+  /** Texte d'une colonne vide (par défaut « Glisse une carte ici »). */
+  empty?: string;
+}>();
 
 const emit = defineEmits<{
   /** Carte déposée dans une autre colonne. */
@@ -118,7 +116,9 @@ function onDragEnd(): void {
         >
           <slot name="card" :item="item" />
         </div>
-        <p v-if="!byColumn.get(column.value)?.length" class="column__placeholder">{{ empty }}</p>
+        <p v-if="!byColumn.get(column.value)?.length" class="column__placeholder">
+          {{ empty ?? t('kanban.dropHere') }}
+        </p>
       </div>
     </section>
   </div>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { DailyForecast } from '@/services/api/weatherApi';
-import { capitalize, dayName } from '@/utils/date';
+import { t } from '@/i18n';
+import { intlLocale } from '@/i18n';
+import { capitalize, shortDayName } from '@/utils/date';
 import { weatherCondition } from './weatherCodes';
 import WeatherIcon from './WeatherIcon.vue';
 
@@ -21,10 +23,10 @@ function label(date: string, index: number): string {
   const day = new Date(`${date}T12:00`);
   if (props.detailed) {
     return index === 0
-      ? "Aujourd'hui"
-      : capitalize(day.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }));
+      ? t('deadline.today')
+      : capitalize(day.toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric' }));
   }
-  return index === 0 ? 'Auj.' : `${capitalize(dayName(day).slice(0, 3))}.`;
+  return index === 0 ? t('weather.todayShort') : shortDayName(day);
 }
 
 function rangeStyle(day: DailyForecast): Record<string, string> {

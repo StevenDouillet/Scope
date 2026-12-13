@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AppCard from '@/components/ui/AppCard.vue';
+import { t } from '@/i18n';
 import { daysSince, JOB_STATUSES, jobStats, needsFollowUp } from '@/features/jobsearch/jobStatuses';
 import type { JobApplication } from '@/services/api/jobApplicationsApi';
 
@@ -28,11 +29,19 @@ const statusLabel = (job: JobApplication): string =>
 
 <template>
   <AppCard
-    title="Recherche d'emploi"
-    :subtitle="`${stats.sent} envoyées · ${stats.active} en cours · ${Math.round(stats.responseRate)} % de réponses`"
+    :title="t('jobs.page.title')"
+    :subtitle="
+      t('dashboard.jobs.subtitle', {
+        sent: stats.sent,
+        active: stats.active,
+        rate: Math.round(stats.responseRate),
+      })
+    "
   >
     <template #actions>
-      <button type="button" @click="$router.push({ name: 'job-search' })">Candidatures →</button>
+      <button type="button" @click="$router.push({ name: 'job-search' })">
+        {{ t('dashboard.jobs.all') }} →
+      </button>
     </template>
 
     <div v-for="job in highlights" :key="job.id" class="line jobs-summary__line">
@@ -40,17 +49,13 @@ const statusLabel = (job: JobApplication): string =>
         <!-- Pas d’espace avant « · » : rendu identique à l’existant. -->
         <b>{{ job.company }}</b><small v-if="job.role">· {{ job.role }}</small>
       </span>
-      <span v-if="needsFollowUp(job, now)" class="tag warn"
-        >Relancer · {{ daysSince(job.lastActivityAt, now) }} j</span
-      >
+      <span v-if="needsFollowUp(job, now)" class="tag warn">{{
+        t('dashboard.jobs.followUp', { days: daysSince(job.lastActivityAt, now) })
+      }}</span>
       <span v-else class="tag ok">{{ statusLabel(job) }}</span>
     </div>
     <p v-if="!highlights.length" class="empty">
-      {{
-        stats.total
-          ? 'Rien à relancer pour le moment.'
-          : 'Aucune candidature suivie pour le moment.'
-      }}
+      {{ stats.total ? t('dashboard.jobs.nothingToFollow') : t('dashboard.jobs.none') }}
     </p>
   </AppCard>
 </template>

@@ -13,7 +13,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | F-01 | Barre latérale avec logo et menu à glyphes, compteurs (tâches à traiter, candidatures à relancer) | `layout/Sidebar`, `NavMenu` | lecture de `GET /tasks` et `GET /job-applications` au démarrage | `AppSidebar.vue`, `NavMenu.vue`, store `counters` (deux nombres seulement, mis à jour par les pages) | ✅ |
 | F-02 | Barre repliable, mémorisée par appareil (`localStorage`), touche `B` | `stores/ui`, `App.svelte` | — | `stores/useLayoutStore` (Pinia) | ✅ |
 | F-03 | Routage par hash : `#/`, `#/meteo`, `#/taches`, `#/projets`, `#/emploi`, `#/raccourcis` | `stores/router` | — | Vue Router, `createWebHashHistory`, chemins anglais (`/weather`, `/tasks`…) avec **redirections** depuis les anciens chemins | ✅ |
-| F-04 | Raccourcis clavier : `Alt+1..9` (raccourcis), `/` (recherche), `t` (saisie tâche), `b` (barre) — désactivés pendant la saisie ou une modale (sauf `Alt+1..9`, comme l'existant) | `App.svelte` | `Alt+1..9` lit `GET /shortcuts` au moment de l'appui | `composables/useKeyboardShortcuts.ts` | ✅ |
+| F-04 | Raccourcis clavier : `/` (recherche), `t` (saisie tâche), `b` (barre) — désactivés pendant la saisie ou une modale. `Alt+1..9` retiré à la demande de l'utilisateur (E-07) | `App.svelte` | — | `composables/useKeyboardShortcuts.ts` | ✅ |
 | F-05 | Toast de confirmation | `ui/Toast`, `stores/ui` | — | `components/ui/AppToast.vue` + `useToast` | ✅ |
 | F-06 | Transition d'entrée de page (`pagein 0.25s`) | `App.svelte` | — | `<Transition>` | ✅ |
 
@@ -80,7 +80,7 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
 | F-29 | Synchro entre PC et entre onglets ouverts | `storage.onChanged` | backend = source de vérité | **rechargement quand l'onglet redevient visible** (`visibilitychange`, `composables/useFreshData.ts`) sur toutes les pages et les compteurs du menu ; pas de temps réel (§21) | ✅ |
-| F-30 | Paramètres (`baseName`, `firstName`) | `stores/settings` | `identity` / profil | — | ⬜ |
+| F-30 | Paramètres (`baseName`, `firstName`) | `stores/settings` | `identity` : `users.display_name` et `users.language` (V5), `PUT /api/v1/me/settings` | page **Réglages** (`features/settings`, demandée le 14/12/2026) : nom du message d'accueil (vide par défaut → « Bonjour » seul) et langue ; le `firstName` de Homebase sera repris dans `display_name` à l'import (F-32) | ✅ |
 | F-31 | Migration v1 (`done: boolean` → statut) | `migrateTask` | gérée une fois dans l'import (F-32) | — | ⬜ |
 | F-32 | *Nouveau, technique* : export JSON depuis l'extension actuelle, import idempotent côté backend | — | `POST /api/v1/imports/homebase` (admin, une fois) | bouton d'export ajouté à l'extension **Svelte** | ⬜ |
 
@@ -92,6 +92,21 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | T-02 | Deux builds : site et extension (ADR 0005) | — | `build:web`, `build:extension` | ✅ |
 | T-03 | Environnements local / prod (ADR 0006) | profils `dev` / `prod` | `.env` Vite | ✅ |
 
+## Évolutions demandées par l'utilisateur (14/12/2026)
+
+Écarts volontaires par rapport à Homebase, validés par l'utilisateur.
+
+| ID | Élément | Backend | Front | Statut |
+|---|---|---|---|---|
+| E-01 | Plus d'apparition furtive du menu avant la redirection vers la connexion | — | `main.ts` monte l'application après la première navigation (qui attend la session) | ✅ |
+| E-02 | Silhouettes de chargement au lieu d'un contenu qui apparaît d'un coup | — | `PageSkeleton` / `SkeletonBlock` sur la vue d'ensemble, Tâches, Projets, Emploi, Raccourcis et la météo | ✅ |
+| E-03 | Page de connexion retravaillée : fond animé (halos de lumière sur quadrillage, CSS sans image), bouton Google au thème, formulaire e-mail préparé | connexion e-mail non implémentée | `features/auth` ; le formulaire e-mail affiche « bientôt disponible » | ✅ (e-mail ⬜) |
+| E-04 | Page Réglages : nom affiché et langue | voir F-30 | voir F-30 | ✅ |
+| E-05 | Interface en français et en anglais (ADR 0009) | `users.language` | `src/i18n` | ✅ |
+| E-06 | Icônes SVG du menu, logo Scope cliquable vers la vue d'ensemble | — | `AppIcon`, `ScopeLogo`, `AppSidebar` | ✅ |
+| E-07 | Retrait de l'ouverture des raccourcis par `Alt+1..9` et de sa mention sur la page Raccourcis | — | `useKeyboardShortcuts`, `ShortcutsPage`, `ShortcutStrip` | ✅ |
+| E-08 | Coche visible dans les cases cochées, texte indicatif des champs en gris neutre | — | `styles/base/_forms.scss` | ✅ |
+
 ## Fonctionnalités retirées récemment (ne pas réintroduire)
 
-Import de liste texte, section « Journée », bouton « Voir la météo », groupes perso/pro de raccourcis, réglages, fil d'Ariane, bloc profil Chrome, bouton « Effacer les terminées ».
+Import de liste texte, section « Journée », bouton « Voir la météo », groupes perso/pro de raccourcis, réglages de Homebase (remplacés par la page Réglages E-04), fil d'Ariane, bloc profil Chrome, bouton « Effacer les terminées ».

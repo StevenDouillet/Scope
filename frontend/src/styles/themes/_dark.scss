@@ -63,6 +63,17 @@
   --color-rejected: #f19aa8;
   --color-rejected-subtle: #3a1f25;
 
+  // Page de connexion : halos de lumière du fond animé
+  --login-glow-primary: #6d4aff;
+  --login-glow-secondary: #2f5bd8;
+  --login-wave: #8b6dff; // quadrillage éclairé par le faisceau
+  --login-card-background: #101826cc;
+  --login-card-border: #3a3270;
+
+  // Squelettes de chargement
+  --skeleton-background: #182334;
+  --skeleton-highlight: #22314a;
+
   // Kanban et modale
   --kanban-drop-background: #161a33;
   --modal-backdrop: #000a;

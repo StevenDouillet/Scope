@@ -44,6 +44,12 @@ textarea {
   &:focus {
     border-color: var(--color-primary);
   }
+
+  // Même couleur que la bordure du champ.
+  &::placeholder {
+    color: var(--color-border-strong);
+    opacity: 1;
+  }
 }
 
 // Case à cocher sombre (la case native est blanche quand elle n'est pas cochée).
@@ -73,10 +79,11 @@ input[type='checkbox'] {
     outline-offset: 2px;
   }
 
+  // Coche : taille fixe (en pourcentage, elle s'écrasait à zéro dans la grille).
   &::before {
     content: '';
-    width: 55%;
-    height: 55%;
+    width: $checkbox-check-size;
+    height: $checkbox-check-size;
     background: var(--color-primary-ink);
     clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
     transform: scale(0);

@@ -1,19 +1,20 @@
 import type { KanbanColumn } from '@/components/ui/kanban';
+import { labelled, t, type MessageKey } from '@/i18n';
 import type { Project, ProjectPayload, ProjectStatus, Subtask } from '@/services/api/projectsApi';
 
 /** Statuts et libellés (sélecteur de la carte, fenêtre d'édition). */
-export const PROJECT_STATUSES: readonly { value: ProjectStatus; label: string }[] = [
-  { value: 'IDEA', label: 'Idée' },
-  { value: 'ACTIVE', label: 'En cours' },
-  { value: 'PAUSED', label: 'En pause' },
-  { value: 'DONE', label: 'Fini' },
+export const PROJECT_STATUSES: readonly { value: ProjectStatus; readonly label: string }[] = [
+  labelled('IDEA', 'projects.status.idea'),
+  labelled('ACTIVE', 'projects.status.active'),
+  labelled('PAUSED', 'projects.status.paused'),
+  labelled('DONE', 'projects.status.done'),
 ];
 
-const COLUMN_LABELS: Record<ProjectStatus, string> = {
-  IDEA: 'Idées',
-  ACTIVE: 'En cours',
-  PAUSED: 'En pause',
-  DONE: 'Finis',
+const COLUMN_LABELS: Record<ProjectStatus, MessageKey> = {
+  IDEA: 'projects.column.idea',
+  ACTIVE: 'projects.column.active',
+  PAUSED: 'projects.column.paused',
+  DONE: 'projects.column.done',
 };
 
 const COLUMN_COLORS: Record<ProjectStatus, string> = {
@@ -27,7 +28,9 @@ const COLUMN_COLORS: Record<ProjectStatus, string> = {
 export const PROJECT_COLUMNS: readonly KanbanColumn<ProjectStatus>[] = PROJECT_STATUSES.map(
   (status) => ({
     value: status.value,
-    label: COLUMN_LABELS[status.value],
+    get label() {
+      return t(COLUMN_LABELS[status.value]);
+    },
     color: COLUMN_COLORS[status.value],
   }),
 );

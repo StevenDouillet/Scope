@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
+import PageSkeleton from '@/components/ui/PageSkeleton.vue';
 import { useFreshData } from '@/composables/useFreshData';
 import { useNow } from '@/composables/useNow';
 import JobEditDialog from '@/features/jobsearch/JobEditDialog.vue';
@@ -23,6 +24,7 @@ import {
   type WorkItemStats,
   type WorkItemType,
 } from '@/services/api/workItemsApi';
+import { t } from '@/i18n';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toast';
 import { isoWeek, localIsoDate, longDate } from '@/utils/date';
@@ -64,9 +66,10 @@ const loadError = computed(
 );
 
 // « Bonjour Steven » : formule selon l'heure, prénom issu du compte Google.
-const title = computed(() => [greeting(now.value), session.firstName].filter(Boolean).join(' '));
+// Sans nom choisi dans les réglages, la formule s'affiche seule (« Bonjour »).
+const title = computed(() => [greeting(now.value), session.displayName].filter(Boolean).join(' '));
 const description = computed(() =>
-  [longDate(now.value), `Semaine ${String(isoWeek(now.value))}`, place.value?.name]
+  [longDate(now.value), t('dashboard.weekNumber', { week: isoWeek(now.value) }), place.value?.name]
     .filter(Boolean)
     .join(' · '),
 );
@@ -131,7 +134,7 @@ function open(type: WorkItemType, id: string): void {
 
 async function saved(update: Promise<boolean>): Promise<void> {
   editing.value = null;
-  if (await update) toast.notify('Modifications enregistrées');
+  if (await update) toast.notify(t('common.saved'));
 }
 
 const saveTask = (id: string, changes: TaskChanges) => saved(taskList.change(id, changes));
@@ -157,7 +160,7 @@ useFreshData(async () => {
   <PageHeader :title="title" :description="description" />
 
   <div v-if="loadError" class="box empty" role="alert">
-    Impossible de charger la vue d'ensemble. Vérifie ta connexion puis recharge la page.
+    {{ t('dashboard.loadError') }}
   </div>
   <template v-else-if="loaded">
     <ShortcutStrip :shortcuts="shortcuts" />
@@ -186,6 +189,7 @@ useFreshData(async () => {
       </div>
     </div>
   </template>
+  <PageSkeleton v-else variant="overview" />
 
   <TaskEditDialog
     v-if="editedTask"

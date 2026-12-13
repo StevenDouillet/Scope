@@ -3,9 +3,11 @@ import { useFreshData } from '@/composables/useFreshData';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import KanbanBoard from '@/components/ui/KanbanBoard.vue';
+import PageSkeleton from '@/components/ui/PageSkeleton.vue';
 import TagBar from '@/features/workitems/TagBar.vue';
 import { filterByTag } from '@/features/workitems/tags';
 import type { Project, ProjectStatus } from '@/services/api/projectsApi';
+import { t } from '@/i18n';
 import { useToastStore } from '@/stores/toast';
 import ProjectCard from './ProjectCard.vue';
 import ProjectEditDialog from './ProjectEditDialog.vue';
@@ -40,9 +42,8 @@ const newTitle = ref('');
 const editingId = ref<string | null>(null);
 const editingProject = computed(() => projects.value.find((p) => p.id === editingId.value));
 
-const description = computed(
-  () =>
-    `Glisse un projet de colonne en colonne · ${String(activeCount.value)} en cours, ${String(ideaCount.value)} idées`,
+const description = computed(() =>
+  t('projects.page.description', { active: activeCount.value, ideas: ideaCount.value }),
 );
 
 const statusOf = (project: Project): ProjectStatus => project.status;
@@ -58,28 +59,31 @@ function submit(): void {
 
 async function saveEdit(id: string, changes: ProjectChanges): Promise<void> {
   editingId.value = null;
-  if (await change(id, changes)) toast.notify('Modifications enregistrées');
+  if (await change(id, changes)) toast.notify(t('common.saved'));
 }
 
 useFreshData(load);
 </script>
 
 <template>
-  <PageHeader title="Projets" :description="loaded && !loadError ? description : undefined" />
+  <PageHeader
+    :title="t('nav.projects')"
+    :description="loaded && !loadError ? description : undefined"
+  />
 
   <div v-if="loadError" class="box empty" role="alert">
-    Impossible de charger les projets. Vérifie ta connexion puis recharge la page.
+    {{ t('projects.page.loadError') }}
   </div>
-  <template v-else>
+  <template v-else-if="loaded">
     <TagBar v-model="activeTag" :tags="tags" />
     <form class="projects-page__form" autocomplete="off" @submit.prevent="submit">
       <input
         v-model="newTitle"
-        placeholder="Nouvelle idée de projet…"
-        aria-label="Nouvelle idée de projet"
+        :placeholder="t('projects.newPlaceholder')"
+        :aria-label="t('projects.new')"
         :maxlength="PROJECT_TITLE_MAX_LENGTH"
       />
-      <button type="submit" class="primary">Ajouter</button>
+      <button type="submit" class="primary">{{ t('common.add') }}</button>
     </form>
     <KanbanBoard
       :columns="PROJECT_COLUMNS"
@@ -104,6 +108,7 @@ useFreshData(load);
       </template>
     </KanbanBoard>
   </template>
+  <PageSkeleton v-else variant="board" :columns="PROJECT_COLUMNS.length" />
 
   <ProjectEditDialog
     v-if="editingProject"

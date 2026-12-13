@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import WorkItemEditDialog from '@/features/workitems/WorkItemEditDialog.vue';
+import { t } from '@/i18n';
 import type { Project, ProjectStatus } from '@/services/api/projectsApi';
 import type { ProjectChanges } from './useProjects';
 import { PROJECT_STATUSES, PROJECT_TITLE_MAX_LENGTH } from './projectStatuses';
@@ -40,14 +41,14 @@ function save(): void {
   <WorkItemEditDialog
     v-model:status="status"
     v-model:deadline="deadline"
-    title="Modifier le projet"
+    :title="t('projects.editTitle')"
     :statuses="PROJECT_STATUSES"
     @save="save"
     @close="emit('close')"
   >
     <template #fields>
       <label>
-        <span>Titre</span>
+        <span>{{ t('common.title') }}</span>
         <input ref="titleInput" v-model="title" required :maxlength="PROJECT_TITLE_MAX_LENGTH" />
       </label>
     </template>

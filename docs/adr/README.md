@@ -10,6 +10,7 @@
 | [0006](0006-environments-and-secrets.md) | Environnements local / prod et gestion des secrets | Acceptée |
 | [0007](0007-hosting-and-repository.md) | Hébergement VPS Docker, dépôt git distant avec CI/CD | Acceptée |
 | [0008](0008-junit-jupiter-6.md) | JUnit Jupiter 6 (géré par Spring Boot 4) plutôt que JUnit 5 | Acceptée |
+| [0009](0009-interface-languages.md) | Interface en français et en anglais, module de traduction maison | Acceptée |
 
 Format : contexte, décision, conséquences. Une décision remplacée n'est pas supprimée : son statut passe à « Remplacée par NNNN ».
 

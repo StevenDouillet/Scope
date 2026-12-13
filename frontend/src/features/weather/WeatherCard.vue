@@ -3,6 +3,8 @@ import { useFreshData } from '@/composables/useFreshData';
 import { computed } from 'vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import SegmentedControl from '@/components/ui/SegmentedControl.vue';
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
+import { t } from '@/i18n';
 import { isoTime } from '@/utils/date';
 import CurrentConditions from './CurrentConditions.vue';
 import { upcomingHours } from './forecast';
@@ -11,19 +13,22 @@ import RainNotice from './RainNotice.vue';
 import { useWeather, type WeatherRange } from './useWeather';
 import WeekList from './WeekList.vue';
 
-const RANGES: readonly { value: WeatherRange; label: string }[] = [
-  { value: '24h', label: '24 heures' },
-  { value: '7d', label: '7 jours' },
-];
+const RANGES = computed((): readonly { value: WeatherRange; label: string }[] => [
+  { value: '24h', label: t('weather.range.day') },
+  { value: '7d', label: t('weather.range.week') },
+]);
 
 const { status, place, forecast, range, load } = useWeather();
 
 const subtitle = computed(() => {
   if (place.value && forecast.value) {
     const where = `${place.value.name}${place.value.country ? `, ${place.value.country}` : ''}`;
-    return `${where}${place.value.approximate ? ' (approx.)' : ''} · mis à jour ${isoTime(forecast.value.current.time)}`;
+    return t('weather.card.subtitle', {
+      place: place.value.approximate ? t('weather.card.approximate', { place: where }) : where,
+      time: isoTime(forecast.value.current.time),
+    });
   }
-  return status.value === 'no-location' ? 'Localisation indisponible' : 'Localisation en cours…';
+  return status.value === 'no-location' ? t('weather.card.noLocation') : t('weather.card.locating');
 });
 const hours = computed(() => (forecast.value ? upcomingHours(forecast.value, 25) : []));
 
@@ -31,7 +36,7 @@ useFreshData(load);
 </script>
 
 <template>
-  <AppCard title="Météo locale" :subtitle="subtitle">
+  <AppCard :title="t('weather.card.title')" :subtitle="subtitle">
     <template #actions>
       <SegmentedControl v-model="range" :options="RANGES" />
     </template>
@@ -43,13 +48,15 @@ useFreshData(load);
           <HourlyChart v-if="range === '24h'" :points="hours" />
           <template v-else>
             <div class="weather-card__head">
-              <span>MIN / MAX · <b>PLUIE</b></span
-              ><span>7 JOURS</span>
+              <span
+                >{{ t('weather.card.minMax') }} · <b>{{ t('weather.chart.rain') }}</b></span
+              ><span>{{ t('weather.card.sevenDays') }}</span>
             </div>
             <WeekList :days="forecast.daily" />
           </template>
         </template>
-        <div v-else class="empty">Aucune donnée météo pour l’instant.</div>
+        <SkeletonBlock v-else-if="status === 'loading'" height="180px" />
+        <div v-else class="empty">{{ t('weather.card.empty') }}</div>
       </div>
     </div>
     <RainNotice />

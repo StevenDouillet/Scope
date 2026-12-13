@@ -5,9 +5,15 @@ import {
   createRandomToken,
   parseGoogleSignInFragment,
 } from '@/features/auth/googleSignIn';
+import { setLocale, t } from '@/i18n';
 import { platform } from '@/platform/platformAdapter';
 import { ApiError } from '@/services/api/apiError';
-import { authApi, type MeResponse, type TokenResponse } from '@/services/api/authApi';
+import {
+  authApi,
+  type MeResponse,
+  type TokenResponse,
+  type UserSettings,
+} from '@/services/api/authApi';
 import { setAccessTokenProvider, setUnauthorizedHandler } from '@/services/api/httpClient';
 
 /** Clé de session navigateur gardant nonce et state pendant la redirection vers Google. */
@@ -33,7 +39,8 @@ const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
  *   demande un renouvellement sur un 401. Les renouvellements simultanés sont
  *   regroupés en un seul appel, car un refresh token ne sert qu'une fois.
  *
- * Le profil (`user`) ne contient que ce qu'il faut pour l'interface (prénom).
+ * Le profil (`user`) porte aussi les réglages de l'utilisateur (nom affiché,
+ * langue) : la langue enregistrée est appliquée dès que le profil est connu.
  */
 export const useSessionStore = defineStore('session', () => {
   const status = ref<SessionStatus>('unknown');
@@ -50,6 +57,13 @@ export const useSessionStore = defineStore('session', () => {
   });
 
   const firstName = computed(() => user.value?.firstName ?? null);
+  /** Nom du message d'accueil ; `null` tant que l'utilisateur n'en a pas choisi. */
+  const displayName = computed(() => user.value?.displayName ?? null);
+
+  function applyProfile(profile: MeResponse): void {
+    user.value = profile;
+    setLocale(profile.language);
+  }
 
   setAccessTokenProvider(() => accessToken);
   setUnauthorizedHandler(() => refreshAccessToken());
@@ -60,7 +74,7 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   async function loadProfile(): Promise<void> {
-    user.value = await authApi.me();
+    applyProfile(await authApi.me());
     status.value = 'authenticated';
     error.value = null;
   }
@@ -115,12 +129,12 @@ export const useSessionStore = defineStore('session', () => {
 
     if (!result || result.kind === 'error') {
       status.value = 'anonymous';
-      error.value = result?.error === 'access_denied' ? null : 'La connexion Google a échoué.';
+      error.value = result?.error === 'access_denied' ? null : t('auth.googleFailed');
       return;
     }
     if (!pending || pending.state !== result.state) {
       status.value = 'anonymous';
-      error.value = 'La connexion a expiré, recommence.';
+      error.value = t('auth.expired');
       return;
     }
     try {
@@ -128,7 +142,7 @@ export const useSessionStore = defineStore('session', () => {
       await loadProfile();
     } catch (e) {
       await clearSession();
-      error.value = e instanceof ApiError ? e.message : 'La connexion a échoué.';
+      error.value = e instanceof ApiError ? e.message : t('auth.failed');
     }
   }
 
@@ -174,6 +188,14 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
+  /**
+   * Enregistre les réglages sur le compte puis les applique (langue comprise).
+   * L'erreur éventuelle est propagée à la page Réglages.
+   */
+  async function updateSettings(settings: UserSettings): Promise<void> {
+    applyProfile(await authApi.updateSettings(settings));
+  }
+
   /** Révoque le refresh token côté serveur (au mieux) et oublie la session locale. */
   async function signOut(): Promise<void> {
     const refreshToken = await platform().refreshTokenStore.get();
@@ -186,12 +208,14 @@ export const useSessionStore = defineStore('session', () => {
     user,
     error,
     firstName,
+    displayName,
     ready,
     isGoogleConfigured,
     initialize,
     signInWithGoogle,
     completeSignIn,
     refreshAccessToken,
+    updateSettings,
     signOut,
   };
 });

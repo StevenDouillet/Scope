@@ -6,6 +6,7 @@ import type {
   JobApplicationChanges,
   JobApplicationStatus,
 } from '@/services/api/jobApplicationsApi';
+import { t } from '@/i18n';
 import { normalizeUrl } from '@/utils/url';
 import { COMPANY_MAX_LENGTH, JOB_STATUSES, NOTES_MAX_LENGTH, ROLE_MAX_LENGTH } from './jobStatuses';
 
@@ -50,27 +51,31 @@ function save(): void {
   <WorkItemEditDialog
     v-model:status="status"
     v-model:deadline="deadline"
-    title="Modifier la candidature"
+    :title="t('jobs.editTitle')"
     :statuses="JOB_STATUSES"
     @save="save"
     @close="emit('close')"
   >
     <template #fields>
       <label>
-        <span>Entreprise</span>
+        <span>{{ t('jobs.company') }}</span>
         <input ref="companyInput" v-model="company" required :maxlength="COMPANY_MAX_LENGTH" />
       </label>
-      <label><span>Poste</span><input v-model="role" :maxlength="ROLE_MAX_LENGTH" /></label>
-      <label><span>Lien de l'offre</span><input v-model="url" placeholder="https://…" /></label>
+      <label>
+        <span>{{ t('jobs.role') }}</span><input v-model="role" :maxlength="ROLE_MAX_LENGTH" />
+      </label>
+      <label>
+        <span>{{ t('jobs.offerLink') }}</span><input v-model="url" placeholder="https://…" />
+      </label>
     </template>
     <template #extra>
       <label>
-        <span>Notes</span>
+        <span>{{ t('jobs.notes') }}</span>
         <textarea
           v-model="notes"
           rows="4"
           :maxlength="NOTES_MAX_LENGTH"
-          placeholder="Contact, salaire, étapes, impressions…"
+          :placeholder="t('jobs.notesPlaceholder')"
         ></textarea>
       </label>
     </template>
