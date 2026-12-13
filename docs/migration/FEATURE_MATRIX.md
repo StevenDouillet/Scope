@@ -32,8 +32,8 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-15 | Kanban 4 colonnes (À faire / En cours / En attente / Terminée), glisser-déposer entre colonnes, tri (statut, prioritaire, récence) | `TasksBoard`, `ui/Kanban`, `domain/tasks` | module `tasks` : `GET/POST /tasks`, `PATCH /tasks/{id}` (statut) | `features/tasks`, `components/ui/KanbanBoard.vue` | ✅ (comparaison visuelle : `npm run test:visual`) |
-| F-16 | Création (Entrée), prioritaire, renommage double-clic, suppression | `TaskForm`, `TaskCard` | `POST`, `PATCH`, `DELETE /tasks/{id}` | idem | ✅ (`PUT /tasks/{id}` : l'état complet est envoyé) |
+| F-15 | Kanban 4 colonnes (À faire / En cours / En attente / Terminée), glisser-déposer entre colonnes, tri (statut, prioritaire, récence) | `TasksBoard`, `ui/Kanban`, `domain/tasks` | module `tasks` : `GET/POST /tasks`, `PUT /tasks/{id}` (statut) | `features/tasks`, `components/ui/KanbanBoard.vue` | ✅ (comparaison visuelle : `npm run test:visual`) |
+| F-16 | Création (Entrée), prioritaire, renommage double-clic, suppression | `TaskForm`, `TaskCard` | `POST`, `PUT`, `DELETE /tasks/{id}` | idem | ✅ (`PUT /tasks/{id}` : l'état complet est envoyé) |
 | F-17 | Étiquettes automatiques + filtre par étiquette (réinitialisé au changement de page) | `domain/tags`, `stores/tags`, `TagBar` | calcul dans `workitems` (index sur les titres des 3 types), renvoyé dans les DTO | `features/workitems/TagBar.vue` | ✅ sur la page Tâches (index tâches + projets, comme l'existant) |
 | F-18 | Tâches par défaut au premier lancement | `defaultTasks` | création à la première connexion de l'utilisateur | — | ✅ (via `identity.NewUserInitializer`) |
 

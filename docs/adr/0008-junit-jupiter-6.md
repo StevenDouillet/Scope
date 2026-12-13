@@ -1,6 +1,6 @@
 # ADR 0008 — JUnit Jupiter 6 plutôt que JUnit 5
 
-- Statut : **proposée, à valider** (14/12/2026)
+- Statut : **acceptée** (validée le 14/12/2026)
 
 ## Contexte
 Le cahier des charges impose « JUnit 5 — Jupiter » et demande de vérifier que la version utilisée est bien JUnit 5. Spring Boot 4.2 (version stable retenue) gère **JUnit Jupiter 6.1.3** : c'est la version que Spring Framework 7 utilise et teste.

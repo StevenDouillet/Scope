@@ -28,7 +28,7 @@ Retenues car elles ont **la même signification métier** pour les trois types :
 | `deadline` (`LocalDate`, facultative) | même règle d'affichage et même carte « Deadlines du mois » pour les trois |
 | `createdAt`, `updatedAt` (`Instant`, UTC) | techniques |
 | **état « clos »** | notion commune *derrière* des statuts différents : tâche `done`, projet `done`, candidature `rejected`. Sert à exclure des deadlines et à barrer le badge. |
-| étiquettes | calculées sur `title`. Comme dans l'application existante, l'index porte sur les **tâches et les projets** (`TagIndexService.TAGGED_TYPES`) ; les candidatures n'en font pas partie |
+| étiquettes | calculées sur `title`. Comme dans l'application existante, l'index porte sur les **tâches et les projets** (`TagIndexService.TAGGED_TYPES`) ; les candidatures n'en font pas partie (choix validé le 14/12/2026) |
 
 **Non mutualisées** :
 - le **statut** : trois enums distincts, avec des transitions propres (la candidature date `appliedAt` au premier passage hors `WISHLIST` ; le badge de tâche cycle `todo → doing → waiting → todo`). Le contrat commun expose seulement `boolean isClosed()` ;
@@ -156,3 +156,8 @@ Types générés depuis OpenAPI. Composants communs : `KanbanBoard` (générique
 ## 8. Données de départ
 
 À la création d'un utilisateur, `identity` appelle les `NewUserInitializer` (interface publique d'`identity`, implémentée par les modules métier) dans la même transaction. Le module `tasks` y crée les deux tâches d'exemple de l'application existante. Le sens des dépendances reste module métier → `identity`.
+
+## 9. Conventions d'API validées (phase 3)
+
+- **Modification par `PUT`** : la modification d'un élément (tâche, projet, candidature) envoie son état complet par `PUT /{type}/{id}`, quelle que soit l'action à l'écran (statut, priorité, renommage, deadline). Pas de `PATCH` champ par champ : un seul chemin à tester, et le retrait d'une deadline (`null`) reste sans ambiguïté.
+- **Échec d'enregistrement** : l'interface applique la modification tout de suite, l'envoie au serveur, puis recharge l'état du serveur. En cas d'échec, l'élément revient à son état réel et le message « La modification n'a pas pu être enregistrée. » s'affiche à l'emplacement du toast habituel.
