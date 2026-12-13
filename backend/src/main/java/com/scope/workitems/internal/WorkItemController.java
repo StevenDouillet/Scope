@@ -1,6 +1,8 @@
 package com.scope.workitems.internal;
 
 import com.scope.identity.CurrentUser;
+import com.scope.workitems.TagCount;
+import com.scope.workitems.TagIndexService;
 import com.scope.workitems.UpcomingDeadline;
 import com.scope.workitems.UpcomingDeadlineService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,11 +25,14 @@ import org.springframework.web.bind.annotation.RestController;
 class WorkItemController {
 
     private final UpcomingDeadlineService deadlines;
+    private final TagIndexService tags;
     private final CurrentUser currentUser;
     private final Clock clock;
 
-    WorkItemController(UpcomingDeadlineService deadlines, CurrentUser currentUser, Clock clock) {
+    WorkItemController(UpcomingDeadlineService deadlines, TagIndexService tags, CurrentUser currentUser,
+            Clock clock) {
         this.deadlines = deadlines;
+        this.tags = tags;
         this.currentUser = currentUser;
         this.clock = clock;
     }
@@ -40,5 +45,12 @@ class WorkItemController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) @Nullable LocalDate today) {
         var reference = today != null ? today : LocalDate.now(clock);
         return deadlines.upcoming(currentUser.id(), reference, UpcomingDeadlineService.DEFAULT_WINDOW_DAYS);
+    }
+
+    @GetMapping("/tags")
+    @Operation(summary = "Étiquettes",
+            description = "Étiquettes automatiques des tâches et projets, des plus fréquentes aux plus rares.")
+    List<TagCount> tags() {
+        return tags.countTags(currentUser.id());
     }
 }

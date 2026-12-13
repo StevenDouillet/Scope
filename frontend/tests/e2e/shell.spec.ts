@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { installFakeTasksApi } from './fakeTasksApi';
 import { signIn } from './session';
 
 test.describe("coque de l'application", () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page);
+    await installFakeTasksApi(page);
   });
 
   test('affiche la barre latérale Scope et navigue entre les pages', async ({ page }) => {

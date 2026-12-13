@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import AppSidebar from '@/components/layout/AppSidebar.vue';
+import AppToast from '@/components/ui/AppToast.vue';
 import { useKeyboardShortcuts } from '@/composables/useKeyboardShortcuts';
 
 useKeyboardShortcuts();
@@ -24,6 +25,7 @@ const isStandalone = computed(() => route.meta.public === true);
         </RouterView>
       </div>
     </main>
+    <AppToast />
   </div>
 </template>
 

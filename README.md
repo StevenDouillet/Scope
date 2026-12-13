@@ -53,6 +53,7 @@ Puis `chrome://extensions` → « Charger l'extension non empaquetée » → `fr
 cd backend && ./gradlew check        # tests JUnit, test de modularité, couverture JaCoCo
 cd frontend && npm run verify        # types, lint, tests unitaires, builds web + extension
 cd frontend && npm run test:e2e      # tests Playwright
+cd frontend && npm run test:visual   # comparaison visuelle avec l'ancienne extension (build legacy requis)
 ```
 
 Les tests de persistance (Testcontainers) sont ignorés si Docker n'est pas disponible ; ils tournent toujours en CI.

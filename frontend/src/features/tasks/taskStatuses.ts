@@ -1,0 +1,53 @@
+import type { KanbanColumn } from '@/components/ui/kanban';
+import type { Task, TaskChanges, TaskStatus } from '@/services/api/tasksApi';
+
+/** Statuts et libellés, dans l'ordre des colonnes. */
+export const TASK_STATUSES: readonly { value: TaskStatus; label: string }[] = [
+  { value: 'TODO', label: 'À faire' },
+  { value: 'DOING', label: 'En cours' },
+  { value: 'WAITING', label: 'En attente' },
+  { value: 'DONE', label: 'Terminée' },
+];
+
+const COLUMN_COLORS: Record<TaskStatus, string> = {
+  TODO: 'var(--color-text-muted)',
+  DOING: 'var(--color-primary)',
+  WAITING: 'var(--color-info)',
+  DONE: 'var(--color-success)',
+};
+
+/** Colonnes du kanban ; la dernière s'intitule « Terminées ». */
+export const TASK_COLUMNS: readonly KanbanColumn<TaskStatus>[] = TASK_STATUSES.map((status) => ({
+  ...status,
+  label: status.value === 'DONE' ? 'Terminées' : status.label,
+  color: COLUMN_COLORS[status.value],
+}));
+
+/** Longueur maximale d'un titre saisi (comme l'application existante). */
+export const TASK_TITLE_MAX_LENGTH = 140;
+
+const STATUS_ORDER: Record<TaskStatus, number> = { DOING: 0, TODO: 1, WAITING: 2, DONE: 3 };
+
+/**
+ * En cours, à faire, en attente, terminées ; puis prioritaires ; puis les plus récentes.
+ * Même ordre que le backend : utilisé pour garder l'affichage stable après une
+ * modification locale, avant la réponse du serveur.
+ */
+export function sortTasks(tasks: readonly Task[]): Task[] {
+  return [...tasks].sort(
+    (a, b) =>
+      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+      Number(b.priority) - Number(a.priority) ||
+      b.createdAt.localeCompare(a.createdAt),
+  );
+}
+
+/** État modifiable d'une tâche, base d'un envoi complet à l'API. */
+export function changesOf(task: Task): TaskChanges {
+  return {
+    title: task.title,
+    status: task.status,
+    priority: task.priority,
+    deadline: task.deadline,
+  };
+}

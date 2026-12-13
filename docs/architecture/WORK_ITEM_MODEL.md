@@ -28,7 +28,7 @@ Retenues car elles ont **la même signification métier** pour les trois types :
 | `deadline` (`LocalDate`, facultative) | même règle d'affichage et même carte « Deadlines du mois » pour les trois |
 | `createdAt`, `updatedAt` (`Instant`, UTC) | techniques |
 | **état « clos »** | notion commune *derrière* des statuts différents : tâche `done`, projet `done`, candidature `rejected`. Sert à exclure des deadlines et à barrer le badge. |
-| étiquettes | calculées sur `title` pour les trois (l'index est global aux trois types) |
+| étiquettes | calculées sur `title`. Comme dans l'application existante, l'index porte sur les **tâches et les projets** (`TagIndexService.TAGGED_TYPES`) ; les candidatures n'en font pas partie |
 
 **Non mutualisées** :
 - le **statut** : trois enums distincts, avec des transitions propres (la candidature date `appliedAt` au premier passage hors `WISHLIST` ; le badge de tâche cycle `todo → doing → waiting → todo`). Le contrat commun expose seulement `boolean isClosed()` ;
@@ -97,7 +97,7 @@ Implémentations : `TaskWorkItemHandler` (module `tasks`), `ProjectWorkItemHandl
 
 Services transverses dans `workitems` qui l'utilisent :
 - `UpcomingDeadlineService` : agrège les trois handlers, trie (retards d'abord, puis libellé), fenêtre de 31 jours. La date du jour est celle **de l'utilisateur** : `GET /api/v1/work-items/deadlines?today=AAAA-MM-JJ` (date UTC du serveur par défaut), car l'échéance est une date sans heure ;
-- `TagIndexService` : port Java de `domain/tags.ts` (classe `TagIndex`) (premier mot partagé par ≥ 2 éléments, `#tag` explicite, liste de verbes ignorés), appliqué aux titres des trois types.
+- `TagIndexService` : port Java de `domain/tags.ts` (classe `TagIndex`) (premier mot partagé par ≥ 2 éléments, `#tag` explicite, liste de verbes ignorés), appliqué aux titres des tâches et des projets. `GET /api/v1/work-items/tags` renvoie les étiquettes et leur nombre d'éléments (barre de filtre).
 
 ## 4. Dépendances Spring Modulith
 
@@ -152,3 +152,7 @@ Types générés depuis OpenAPI. Composants communs : `KanbanBoard` (générique
 - `TagIndexService` : reprise des cas de `tags.test.ts` avec la vraie liste de l'utilisateur.
 - Isolation : un élément d'un autre utilisateur est introuvable (404, pas 403, pour ne pas révéler son existence).
 - `ModularityTest`.
+
+## 8. Données de départ
+
+À la création d'un utilisateur, `identity` appelle les `NewUserInitializer` (interface publique d'`identity`, implémentée par les modules métier) dans la même transaction. Le module `tasks` y crée les deux tâches d'exemple de l'application existante. Le sens des dépendances reste module métier → `identity`.

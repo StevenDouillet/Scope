@@ -1,9 +1,99 @@
 <script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
-import MigrationPending from '@/components/ui/MigrationPending.vue';
+import KanbanBoard from '@/components/ui/KanbanBoard.vue';
+import TagBar from '@/features/workitems/TagBar.vue';
+import { filterByTag } from '@/features/workitems/tags';
+import type { Task, TaskChanges, TaskStatus } from '@/services/api/tasksApi';
+import { useToastStore } from '@/stores/toast';
+import TaskCard from './TaskCard.vue';
+import TaskEditDialog from './TaskEditDialog.vue';
+import TaskForm from './TaskForm.vue';
+import { TASK_COLUMNS } from './taskStatuses';
+import { useTasks } from './useTasks';
+
+const {
+  tasks,
+  tags,
+  loaded,
+  loadError,
+  openCount,
+  load,
+  add,
+  change,
+  setStatus,
+  toggleDone,
+  togglePriority,
+  rename,
+  remove,
+} = useTasks();
+const toast = useToastStore();
+
+/** Filtre d'étiquette propre à la page : il ne suit pas d'une page à l'autre. */
+const activeTag = ref<string | null>(null);
+const visible = computed(() => filterByTag(tasks.value, activeTag.value));
+
+const editingId = ref<string | null>(null);
+const editingTask = computed(() => tasks.value.find((task) => task.id === editingId.value));
+
+const description = computed(
+  () =>
+    `Glisse les cartes de gauche à droite pour faire avancer tes tâches · ${String(openCount.value)} à traiter`,
+);
+
+const statusOf = (task: Task): TaskStatus => task.status;
+
+function toggleTag(key: string): void {
+  activeTag.value = activeTag.value === key ? null : key;
+}
+
+async function saveEdit(id: string, changes: TaskChanges): Promise<void> {
+  editingId.value = null;
+  if (await change(id, changes)) toast.notify('Modifications enregistrées');
+}
+
+onMounted(load);
 </script>
 
 <template>
-  <PageHeader title="Tâches" />
-  <MigrationPending :phase="3" />
+  <PageHeader title="Tâches" :description="loaded && !loadError ? description : undefined" />
+
+  <div v-if="loadError" class="box empty" role="alert">
+    Impossible de charger les tâches. Vérifie ta connexion puis recharge la page.
+  </div>
+  <template v-else>
+    <TagBar v-model="activeTag" :tags="tags" />
+    <div class="tasks-page__form"><TaskForm @add="add" /></div>
+    <KanbanBoard :columns="TASK_COLUMNS" :items="visible" :status-of="statusOf" @move="setStatus">
+      <template #card="{ item }">
+        <TaskCard
+          :task="item"
+          :active-tag="activeTag"
+          @toggle-done="toggleDone(item.id)"
+          @toggle-priority="togglePriority(item.id)"
+          @rename="rename(item.id, $event)"
+          @edit="editingId = item.id"
+          @remove="remove(item.id)"
+          @toggle-tag="toggleTag"
+        />
+      </template>
+    </KanbanBoard>
+  </template>
+
+  <TaskEditDialog
+    v-if="editingTask"
+    :key="editingTask.id"
+    :task="editingTask"
+    @save="saveEdit(editingTask.id, $event)"
+    @close="editingId = null"
+  />
 </template>
+
+<style scoped lang="scss">
+@use '@/styles/abstracts' as *;
+
+// Espace entre la saisie et le kanban (la marge du formulaire s'y fond).
+.tasks-page__form {
+  margin-bottom: $space-10;
+}
+</style>

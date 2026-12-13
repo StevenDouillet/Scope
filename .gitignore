@@ -31,3 +31,4 @@ legacy/homebase-svelte/.wxt/
 
 # Sauvegardes PostgreSQL locales
 backups/
+frontend/tests/visual/__screenshots__/

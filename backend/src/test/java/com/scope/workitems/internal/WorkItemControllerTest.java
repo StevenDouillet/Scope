@@ -2,6 +2,8 @@ package com.scope.workitems.internal;
 
 import com.scope.identity.internal.security.JwtCurrentUserTestConfiguration;
 import com.scope.identity.internal.security.SecurityTestConfiguration;
+import com.scope.workitems.TagCount;
+import com.scope.workitems.TagIndexService;
 import com.scope.workitems.UpcomingDeadline;
 import com.scope.workitems.UpcomingDeadlineService;
 import com.scope.workitems.WorkItemType;
@@ -38,7 +40,31 @@ class WorkItemControllerTest {
     private UpcomingDeadlineService deadlines;
 
     @MockitoBean
+    private TagIndexService tagIndexService;
+
+    @MockitoBean
     private Clock clock;
+
+    @Nested
+    @DisplayName("GET /api/v1/work-items/tags")
+    class Tags {
+
+        @Test
+        @DisplayName("Renvoie les étiquettes de l'utilisateur avec leur nombre d'éléments")
+        void shouldReturnTagCounts() {
+            // Given
+            given(tagIndexService.countTags(USER)).willReturn(List.of(new TagCount("tt", "TT", 4)));
+
+            // When
+            var result = mvc.get().uri("/api/v1/work-items/tags")
+                    .with(jwt().jwt(j -> j.subject(USER.toString())))
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatusOk();
+            assertThat(result).bodyJson().isEqualTo("[{\"key\":\"tt\",\"label\":\"TT\",\"count\":4}]");
+        }
+    }
 
     @Nested
     @DisplayName("GET /api/v1/work-items/deadlines")

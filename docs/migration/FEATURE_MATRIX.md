@@ -11,8 +11,8 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | F-01 | Barre latérale avec logo et menu à glyphes | `layout/Sidebar`, `NavMenu` | — | `components/layout/AppSidebar.vue` | 🟨 (coque migrée ; compteurs du menu avec les tâches et les candidatures) |
 | F-02 | Barre repliable, mémorisée par appareil (`localStorage`), touche `B` | `stores/ui`, `App.svelte` | — | `stores/useLayoutStore` (Pinia) | ✅ |
 | F-03 | Routage par hash : `#/`, `#/meteo`, `#/taches`, `#/projets`, `#/emploi`, `#/raccourcis` | `stores/router` | — | Vue Router, `createWebHashHistory`, chemins anglais (`/weather`, `/tasks`…) avec **redirections** depuis les anciens chemins | ✅ |
-| F-04 | Raccourcis clavier : `Alt+1..9` (raccourcis), `/` (recherche), `t` (saisie tâche), `b` (barre) — désactivés pendant la saisie ou une modale | `App.svelte` | — | `composables/useKeyboardShortcuts.ts` | 🟨 (`B` migré) |
-| F-05 | Toast de confirmation | `ui/Toast`, `stores/ui` | — | `components/ui/AppToast.vue` + `useToast` | ⬜ |
+| F-04 | Raccourcis clavier : `Alt+1..9` (raccourcis), `/` (recherche), `t` (saisie tâche), `b` (barre) — désactivés pendant la saisie ou une modale | `App.svelte` | — | `composables/useKeyboardShortcuts.ts` | 🟨 (`B` et `T` migrés) |
+| F-05 | Toast de confirmation | `ui/Toast`, `stores/ui` | — | `components/ui/AppToast.vue` + `useToast` | ✅ |
 | F-06 | Transition d'entrée de page (`pagein 0.25s`) | `App.svelte` | — | `<Transition>` | ✅ |
 
 ## Vue d'ensemble
@@ -32,10 +32,10 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-15 | Kanban 4 colonnes (À faire / En cours / En attente / Terminée), glisser-déposer entre colonnes, tri (statut, prioritaire, récence) | `TasksBoard`, `ui/Kanban`, `domain/tasks` | module `tasks` : `GET/POST /tasks`, `PATCH /tasks/{id}` (statut) | `features/tasks`, `components/ui/KanbanBoard.vue` | ⬜ |
-| F-16 | Création (Entrée), prioritaire, renommage double-clic, suppression | `TaskForm`, `TaskCard` | `POST`, `PATCH`, `DELETE /tasks/{id}` | idem | ⬜ |
-| F-17 | Étiquettes automatiques + filtre par étiquette (réinitialisé au changement de page) | `domain/tags`, `stores/tags`, `TagBar` | calcul dans `workitems` (index sur les titres des 3 types), renvoyé dans les DTO | `features/workitems/TagBar.vue` | 🟨 (backend : `TagIndex`, port de `tags.ts`) |
-| F-18 | Tâches par défaut au premier lancement | `defaultTasks` | création à la première connexion de l'utilisateur | — | ⬜ |
+| F-15 | Kanban 4 colonnes (À faire / En cours / En attente / Terminée), glisser-déposer entre colonnes, tri (statut, prioritaire, récence) | `TasksBoard`, `ui/Kanban`, `domain/tasks` | module `tasks` : `GET/POST /tasks`, `PATCH /tasks/{id}` (statut) | `features/tasks`, `components/ui/KanbanBoard.vue` | ✅ (comparaison visuelle : `npm run test:visual`) |
+| F-16 | Création (Entrée), prioritaire, renommage double-clic, suppression | `TaskForm`, `TaskCard` | `POST`, `PATCH`, `DELETE /tasks/{id}` | idem | ✅ (`PUT /tasks/{id}` : l'état complet est envoyé) |
+| F-17 | Étiquettes automatiques + filtre par étiquette (réinitialisé au changement de page) | `domain/tags`, `stores/tags`, `TagBar` | calcul dans `workitems` (index sur les titres des 3 types), renvoyé dans les DTO | `features/workitems/TagBar.vue` | ✅ sur la page Tâches (index tâches + projets, comme l'existant) |
+| F-18 | Tâches par défaut au premier lancement | `defaultTasks` | création à la première connexion de l'utilisateur | — | ✅ (via `identity.NewUserInitializer`) |
 
 ## Projets
 

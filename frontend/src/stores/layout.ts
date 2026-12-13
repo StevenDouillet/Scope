@@ -19,9 +19,11 @@ function readCollapsed(): boolean {
 /**
  * État global de la mise en page.
  *
- * Seule la préférence « barre latérale repliée » est globale : elle est lue par
- * la barre, le raccourci clavier `B` et le contenu. Elle est enregistrée dans le
- * `localStorage` de l'appareil et n'est pas synchronisée avec le backend.
+ * - la préférence « barre latérale repliée », lue par la barre, le raccourci
+ *   clavier `B` et le contenu ; enregistrée dans le `localStorage` de l'appareil,
+ *   non synchronisée avec le backend ;
+ * - la demande de focus du champ « Nouvelle tâche… » (raccourci `T`), consommée
+ *   par le formulaire quand il est affiché.
  */
 export const useLayoutStore = defineStore('layout', () => {
   const sidebarCollapsed = ref(readCollapsed());
@@ -36,5 +38,12 @@ export const useLayoutStore = defineStore('layout', () => {
     }
   }
 
-  return { sidebarCollapsed, toggleSidebar };
+  /** Vrai tant que le champ de saisie de tâche n'a pas pris le focus demandé. */
+  const taskInputFocusPending = ref(false);
+
+  function requestTaskInputFocus(): void {
+    taskInputFocusPending.value = true;
+  }
+
+  return { sidebarCollapsed, toggleSidebar, taskInputFocusPending, requestTaskInputFocus };
 });

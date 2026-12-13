@@ -1,0 +1,91 @@
+import { expect, test, type Page } from '@playwright/test';
+import { installFakeTasksApi } from './fakeTasksApi';
+import { signIn } from './session';
+
+const column = (page: Page, name: string) => page.getByRole('region', { name });
+const card = (page: Page, title: string) => page.locator('.task', { hasText: title });
+
+test.describe('page Tâches', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page);
+    await installFakeTasksApi(page);
+    await page.goto('/#/tasks');
+  });
+
+  test('affiche le kanban avec les tâches réparties par statut', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tâches');
+    await expect(page.getByText('· 5 à traiter')).toBeVisible();
+    await expect(column(page, 'En cours')).toContainText('TT sondes + frein');
+    await expect(column(page, 'Terminées')).toContainText('Prendre un VPS');
+    await expect(card(page, 'TT sondes + frein').locator('.deadline')).toHaveText('Demain');
+    await expect(card(page, 'Montage pneu audi tt').locator('.deadline')).toHaveText(
+      'En retard de 3 j',
+    );
+  });
+
+  test('ajoute une tâche avec Entrée', async ({ page }) => {
+    await page.getByPlaceholder('Nouvelle tâche…').fill('Planches cuisine');
+    await page.keyboard.press('Enter');
+
+    await expect(column(page, 'À faire')).toContainText('Planches cuisine');
+    await expect(page.getByText('· 6 à traiter')).toBeVisible();
+  });
+
+  test('déplace une carte par glisser-déposer', async ({ page }) => {
+    await card(page, 'TT filtre carburant').dragTo(column(page, 'En attente'));
+
+    await expect(column(page, 'En attente')).toContainText('TT filtre carburant');
+  });
+
+  test('termine une tâche avec la case à cocher', async ({ page }) => {
+    await card(page, 'Kdo tee shirts').getByRole('checkbox').check();
+
+    await expect(column(page, 'Terminées')).toContainText('Kdo tee shirts');
+  });
+
+  test('renomme une tâche au double-clic', async ({ page }) => {
+    await card(page, 'Prendre un VPS').locator('.task__text').dblclick();
+    await page.getByLabel('Titre de la tâche').fill('Prendre un VPS OVH');
+    await page.keyboard.press('Enter');
+
+    await expect(card(page, 'Prendre un VPS OVH')).toBeVisible();
+  });
+
+  test('modifie la deadline dans la fenêtre d’édition', async ({ page }) => {
+    await card(page, 'Kdo tee shirts').hover();
+    await card(page, 'Kdo tee shirts').getByRole('button', { name: 'Modifier' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Modifier la tâche' });
+    await dialog.locator('input[type="date"]').fill('2099-01-15');
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('status')).toHaveText('Modifications enregistrées');
+    await expect(card(page, 'Kdo tee shirts').locator('.deadline')).toBeVisible();
+  });
+
+  test('filtre par étiquette', async ({ page }) => {
+    await page.locator('.tag-bar').getByRole('button', { name: /^TT/ }).click();
+
+    await expect(page.locator('.task')).toHaveCount(3);
+    await page.getByRole('button', { name: '✕ Retirer le filtre' }).click();
+    await expect(page.locator('.task')).toHaveCount(6);
+  });
+
+  test('supprime une tâche', async ({ page }) => {
+    await card(page, 'Prendre un VPS').hover();
+    await card(page, 'Prendre un VPS').getByRole('button', { name: 'Supprimer' }).click();
+
+    await expect(card(page, 'Prendre un VPS')).toHaveCount(0);
+  });
+
+  test('place le curseur dans « Nouvelle tâche… » avec la touche T depuis une autre page', async ({
+    page,
+  }) => {
+    await page.goto('/#/weather');
+    await page.locator('body').click();
+    await page.keyboard.press('t');
+
+    await expect(page).toHaveURL(/#\/tasks$/);
+    await expect(page.getByPlaceholder('Nouvelle tâche…')).toBeFocused();
+  });
+});

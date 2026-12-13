@@ -1,5 +1,6 @@
 package com.scope.identity.internal.application;
 
+import com.scope.identity.NewUserInitializer;
 import com.scope.identity.internal.application.AccessTokenIssuer.IssuedToken;
 import com.scope.identity.internal.domain.RefreshToken;
 import com.scope.identity.internal.domain.User;
@@ -45,6 +46,8 @@ class AuthenticationServiceTest {
     private RefreshTokenRepository refreshTokens;
     @Mock
     private AccessTokenIssuer accessTokenIssuer;
+    @Mock
+    private NewUserInitializer newUserInitializer;
 
     private final RefreshTokenGenerator generator = new RefreshTokenGenerator();
     private AuthenticationService service;
@@ -54,7 +57,7 @@ class AuthenticationServiceTest {
         var properties = new AuthProperties(List.of("client"), List.of("steven@example.com"), "scope",
                 Duration.ofMinutes(15), Duration.ofDays(30), new AuthProperties.Jwt(null, null, false));
         service = new AuthenticationService(googleVerifier, users, refreshTokens, accessTokenIssuer, generator,
-                properties, Clock.fixed(NOW, ZoneOffset.UTC));
+                properties, List.of(newUserInitializer), Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private void givenAccessTokenIssued() {
@@ -82,6 +85,7 @@ class AuthenticationServiceTest {
             var saved = ArgumentCaptor.forClass(User.class);
             verify(users).save(saved.capture());
             assertThat(saved.getValue().getFirstName()).isEqualTo("Steven");
+            verify(newUserInitializer).initialize(saved.getValue().getId());
             assertThat(tokens.accessToken()).isEqualTo("access");
             assertThat(tokens.refreshTokenExpiresAt()).isEqualTo(NOW.plus(Duration.ofDays(30)));
         }
@@ -122,6 +126,7 @@ class AuthenticationServiceTest {
             assertThat(existing.getEmail()).isEqualTo("Steven@Example.com");
             assertThat(existing.getFirstName()).isEqualTo("Steven");
             verify(users, never()).save(any());
+            verifyNoInteractions(newUserInitializer);
         }
 
         @Test

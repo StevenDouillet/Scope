@@ -1,5 +1,6 @@
 package com.scope.identity.internal.application;
 
+import com.scope.identity.NewUserInitializer;
 import com.scope.identity.internal.domain.RefreshToken;
 import com.scope.identity.internal.domain.User;
 import com.scope.identity.internal.infrastructure.GoogleIdTokenVerifier;
@@ -8,6 +9,7 @@ import com.scope.identity.internal.infrastructure.UserRepository;
 import com.scope.identity.internal.security.AuthProperties;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <ol>
  *   <li><strong>Connexion</strong> : le client transmet l'ID token obtenu auprès de Google.
  *       Il est vérifié, l'adresse est comparée à la liste blanche, l'utilisateur est
- *       créé ou mis à jour, puis une paire de jetons Scope est émise.</li>
+ *       créé (avec ses données de départ, voir {@link NewUserInitializer}) ou mis à jour,
+ *       puis une paire de jetons Scope est émise.</li>
  *   <li><strong>Renouvellement</strong> : un refresh token valide est échangé contre une
  *       nouvelle paire ; l'ancien est révoqué (rotation). Un jeton déjà révoqué qui
  *       revient signale un vol : tous les jetons de l'utilisateur sont révoqués.</li>
@@ -42,6 +45,7 @@ public class AuthenticationService {
     private final AccessTokenIssuer accessTokenIssuer;
     private final RefreshTokenGenerator refreshTokenGenerator;
     private final AuthProperties properties;
+    private final List<NewUserInitializer> newUserInitializers;
     private final Clock clock;
 
     public AuthenticationService(
@@ -51,6 +55,7 @@ public class AuthenticationService {
             AccessTokenIssuer accessTokenIssuer,
             RefreshTokenGenerator refreshTokenGenerator,
             AuthProperties properties,
+            List<NewUserInitializer> newUserInitializers,
             Clock clock) {
         this.googleVerifier = googleVerifier;
         this.users = users;
@@ -58,6 +63,7 @@ public class AuthenticationService {
         this.accessTokenIssuer = accessTokenIssuer;
         this.refreshTokenGenerator = refreshTokenGenerator;
         this.properties = properties;
+        this.newUserInitializers = List.copyOf(newUserInitializers);
         this.clock = clock;
     }
 
@@ -86,9 +92,16 @@ public class AuthenticationService {
                     existing.refreshProfile(identity.email(), identity.givenName(), now);
                     return existing;
                 })
-                .orElseGet(() -> users.save(User.register(identity.subject(), identity.email(), identity.givenName(), now)));
+                .orElseGet(() -> register(identity, now));
         LOG.info("Connexion réussie de l'utilisateur {}", user.getId());
         return issueTokens(user, now);
+    }
+
+    /** Inscrit un nouvel utilisateur et prépare ses données de départ. */
+    private User register(GoogleIdentity identity, Instant now) {
+        var user = users.save(User.register(identity.subject(), identity.email(), identity.givenName(), now));
+        newUserInitializers.forEach(initializer -> initializer.initialize(user.getId()));
+        return user;
     }
 
     /**
