@@ -3,7 +3,7 @@
  * et progression.
  *
  * <p>Implémente {@link com.scope.workitems.WorkItemHandler} pour le type
- * {@code PROJECT}. L'API REST arrive avec la migration de la page Projets.</p>
+ * {@code PROJECT} et expose l'API REST {@code /api/v1/projects}.</p>
  */
 @ApplicationModule(displayName = "Projects")
 package com.scope.projects;

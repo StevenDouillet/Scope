@@ -22,8 +22,8 @@ function readCollapsed(): boolean {
  * - la préférence « barre latérale repliée », lue par la barre, le raccourci
  *   clavier `B` et le contenu ; enregistrée dans le `localStorage` de l'appareil,
  *   non synchronisée avec le backend ;
- * - la demande de focus du champ « Nouvelle tâche… » (raccourci `T`), consommée
- *   par le formulaire quand il est affiché.
+ * - la demande de focus du champ « Nouvelle tâche… » (raccourci `T`) et de la
+ *   recherche (raccourci `/`), consommées par le champ quand il est affiché.
  */
 export const useLayoutStore = defineStore('layout', () => {
   const sidebarCollapsed = ref(readCollapsed());
@@ -45,5 +45,19 @@ export const useLayoutStore = defineStore('layout', () => {
     taskInputFocusPending.value = true;
   }
 
-  return { sidebarCollapsed, toggleSidebar, taskInputFocusPending, requestTaskInputFocus };
+  /** Vrai tant que la barre de recherche n'a pas pris le focus demandé. */
+  const searchFocusPending = ref(false);
+
+  function requestSearchFocus(): void {
+    searchFocusPending.value = true;
+  }
+
+  return {
+    sidebarCollapsed,
+    toggleSidebar,
+    taskInputFocusPending,
+    requestTaskInputFocus,
+    searchFocusPending,
+    requestSearchFocus,
+  };
 });

@@ -4,10 +4,13 @@ spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
 spring-modulith = "2.2.0"
 springdoc = "3.3.0"
+wiremock = "3.13.1"
 
 [libraries]
 spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-bom", version.ref = "spring-modulith" }
 springdoc-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+# Faux serveurs HTTP pour tester les appels sortants (aucun appel réel en test).
+wiremock = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

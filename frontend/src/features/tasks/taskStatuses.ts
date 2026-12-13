@@ -51,3 +51,10 @@ export function changesOf(task: Task): TaskChanges {
     deadline: task.deadline,
   };
 }
+
+/** Bouton de statut de la vue d'ensemble : à faire → en cours → en attente → à faire. */
+export const nextTaskStatus = (status: TaskStatus): TaskStatus =>
+  status === 'TODO' ? 'DOING' : status === 'DOING' ? 'WAITING' : 'TODO';
+
+export const taskStatusLabel = (status: TaskStatus): string =>
+  TASK_STATUSES.find((entry) => entry.value === status)?.label ?? status;

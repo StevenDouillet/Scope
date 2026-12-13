@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /** Projet ou idée, avec ses sous-tâches ordonnées. Clos quand il est fini. */
 @Entity
@@ -128,6 +129,35 @@ class Project extends WorkItemEntity {
             subtasks.get(i).moveTo(i);
         }
         touch(now);
+    }
+
+    /**
+     * Remplace les sous-tâches par la liste envoyée par l'interface, dans cet
+     * ordre. Une sous-tâche connue (même identifiant) est mise à jour, une
+     * sous-tâche sans identifiant connu est créée, une sous-tâche absente est
+     * supprimée.
+     *
+     * @param drafts état voulu des sous-tâches
+     * @param now instant de la modification
+     */
+    void replaceSubtasks(List<SubtaskDraft> drafts, Instant now) {
+        List<Subtask> next = new ArrayList<>();
+        for (var draft : drafts) {
+            var title = requireText(draft.title(), MAX_TITLE_LENGTH);
+            var existing = draft.id() == null ? null : findSubtask(draft.id());
+            var subtask = existing != null && !next.contains(existing) ? existing : new Subtask(title, next.size());
+            subtask.rename(title);
+            subtask.markDone(draft.done());
+            subtask.moveTo(next.size());
+            next.add(subtask);
+        }
+        subtasks.clear();
+        subtasks.addAll(next);
+        touch(now);
+    }
+
+    private @Nullable Subtask findSubtask(UUID subtaskId) {
+        return subtasks.stream().filter(subtask -> subtask.getId().equals(subtaskId)).findFirst().orElse(null);
     }
 
     private Subtask subtask(UUID subtaskId) {

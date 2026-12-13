@@ -1,6 +1,7 @@
 package com.scope.projects.internal;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 @DisplayName("Projet")
 class ProjectTest {
@@ -98,6 +100,52 @@ class ProjectTest {
             assertThat(project.isClosed()).isFalse();
             project.changeStatus(ProjectStatus.DONE, NOW);
             assertThat(project.isClosed()).isTrue();
+        }
+    }
+
+    @Nested
+    @DisplayName("Remplacement des sous-tâches")
+    class ReplaceSubtasks {
+
+        @Test
+        @DisplayName("Met à jour les connues, crée les nouvelles, supprime les absentes, dans l'ordre envoyé")
+        void shouldReconcileWithDrafts() {
+            // Given
+            var keep = project.addSubtask("Revoir le design", NOW);
+            project.addSubtask("Supprimée", NOW);
+
+            // When
+            project.replaceSubtasks(List.of(
+                    new SubtaskDraft(null, "Nouvelle", false),
+                    new SubtaskDraft(keep.getId(), "Revoir le design v2", true)), NOW.plusSeconds(5));
+
+            // Then
+            assertThat(project.getSubtasks())
+                    .extracting(Subtask::getTitle, Subtask::isDone, Subtask::getPosition)
+                    .containsExactly(tuple("Nouvelle", false, 0), tuple("Revoir le design v2", true, 1));
+            assertThat(project.getSubtasks().get(1).getId()).isEqualTo(keep.getId());
+            assertThat(project.getUpdatedAt()).isEqualTo(NOW.plusSeconds(5));
+        }
+
+        @Test
+        @DisplayName("Crée une sous-tâche si l'identifiant envoyé est inconnu du projet")
+        void shouldCreateWhenIdUnknown() {
+            // Given
+            var foreignId = UUID.randomUUID();
+
+            // When
+            project.replaceSubtasks(List.of(new SubtaskDraft(foreignId, "a", false)), NOW);
+
+            // Then
+            assertThat(project.getSubtasks()).singleElement()
+                    .satisfies(subtask -> assertThat(subtask.getId()).isNotEqualTo(foreignId));
+        }
+
+        @Test
+        @DisplayName("Refuse un libellé vide")
+        void shouldRejectBlankTitle() {
+            assertThatThrownBy(() -> project.replaceSubtasks(List.of(new SubtaskDraft(null, " ", false)), NOW))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
 }

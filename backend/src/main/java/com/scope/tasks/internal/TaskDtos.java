@@ -1,5 +1,6 @@
 package com.scope.tasks.internal;
 
+import com.scope.workitems.ItemTag;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -35,10 +36,6 @@ final class TaskDtos {
             @Schema(description = "Échéance AAAA-MM-JJ ; null pour la retirer") @Nullable LocalDate deadline) {
     }
 
-    @Schema(description = "Étiquette d'un élément")
-    record TagResponse(@Schema(description = "Clé normalisée, sert au filtre") String key, String label) {
-    }
-
     @Schema(description = "Tâche")
     record TaskResponse(
             UUID id,
@@ -47,7 +44,7 @@ final class TaskDtos {
             boolean priority,
             @Nullable LocalDate deadline,
             @Schema(description = "Vrai si la tâche est terminée") boolean closed,
-            @Schema(description = "Étiquettes automatiques du titre") List<TagResponse> tags,
+            @Schema(description = "Étiquettes automatiques du titre") List<ItemTag> tags,
             Instant createdAt,
             Instant updatedAt) {
     }

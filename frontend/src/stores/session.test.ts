@@ -19,6 +19,8 @@ function fakePlatform(initialRefreshToken: string | null = null) {
     target: 'web',
     googleRedirectUri: 'http://localhost:5173/',
     openGoogleSignIn: vi.fn(() => Promise.resolve(null)),
+    faviconUrl: () => '',
+    localCache: { get: () => Promise.resolve(null), set: () => Promise.resolve() },
     refreshTokenStore: {
       get: () => Promise.resolve(stored),
       set: (token) => {

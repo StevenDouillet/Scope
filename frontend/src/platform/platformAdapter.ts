@@ -6,6 +6,15 @@ export interface RefreshTokenStore {
 }
 
 /**
+ * Petit stockage local à cette machine (non synchronisé). Réservé au cache
+ * météo, seule exception au « zéro cache » (ADR 0003).
+ */
+export interface LocalCache {
+  get(key: string): Promise<unknown>;
+  set(key: string, value: unknown): Promise<void>;
+}
+
+/**
  * Différences entre le site web et l'extension Chrome (ADR 0005).
  *
  * Le reste de l'application ne connaît que cette interface ; l'implémentation
@@ -25,6 +34,14 @@ export interface PlatformAdapter {
    */
   openGoogleSignIn(url: string): Promise<string | null>;
   readonly refreshTokenStore: RefreshTokenStore;
+  /**
+   * Icône d'un site pour les raccourcis. L'extension passe par l'API interne
+   * de Chrome (permission `favicon`, sans requête externe) ; le site web
+   * demande `/favicon.ico` au site lui-même. En cas d'échec, l'initiale est affichée.
+   */
+  faviconUrl(pageUrl: string): string;
+  /** `localStorage` (site) ou `chrome.storage.local` (extension). */
+  readonly localCache: LocalCache;
 }
 
 const REFRESH_TOKEN_KEY = 'scope.refresh-token';
@@ -49,6 +66,27 @@ export function createWebPlatform(): PlatformAdapter {
         return Promise.resolve();
       },
     },
+    faviconUrl(pageUrl) {
+      try {
+        return new URL('/favicon.ico', pageUrl).toString();
+      } catch {
+        return '';
+      }
+    },
+    localCache: {
+      get(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return Promise.resolve(raw === null ? null : (JSON.parse(raw) as unknown));
+        } catch {
+          return Promise.resolve(null);
+        }
+      },
+      set(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+        return Promise.resolve();
+      },
+    },
   };
 }
 
@@ -69,6 +107,19 @@ export function createExtensionPlatform(): PlatformAdapter {
       },
       set: (token) => chrome.storage.local.set({ [REFRESH_TOKEN_KEY]: token }),
       clear: () => chrome.storage.local.remove(REFRESH_TOKEN_KEY),
+    },
+    faviconUrl(pageUrl) {
+      const url = new URL(`chrome-extension://${chrome.runtime.id}/_favicon/`);
+      url.searchParams.set('pageUrl', pageUrl);
+      url.searchParams.set('size', '32');
+      return url.toString();
+    },
+    localCache: {
+      async get(key) {
+        const items = await chrome.storage.local.get(key);
+        return items[key] ?? null;
+      },
+      set: (key, value) => chrome.storage.local.set({ [key]: value }),
     },
   };
 }

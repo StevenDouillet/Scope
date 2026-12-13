@@ -27,7 +27,7 @@ class ModularityTest {
         @DisplayName("Les modules attendus sont détectés")
         void shouldDetectExpectedModules() {
             assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-                    .contains("identity", "jobsearch", "projects", "shared", "system", "tasks", "workitems");
+                    .contains("identity", "jobsearch", "projects", "shared", "shortcuts", "system", "tasks", "weather", "workitems");
         }
     }
 

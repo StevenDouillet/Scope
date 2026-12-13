@@ -80,7 +80,7 @@ Opérations **réellement communes** aux trois domaines, chacune déléguée au 
 public interface WorkItemHandler {
     WorkItemType getSupportedType();
 
-    /** Éléments de l'utilisateur (pour l'index d'étiquettes et le dashboard). */
+    /** Éléments de l'utilisateur (pour l'index d'étiquettes). */
     List<WorkItemSnapshot> findAll(UUID ownerId);
 
     /** Éléments non clos ayant une deadline au plus tard le {@code until}. */
@@ -103,9 +103,11 @@ Services transverses dans `workitems` qui l'utilisent :
 
 ```text
 tasks ──────────┐
-projects ───────┼──► workitems ◄── dashboard
+projects ───────┼──► workitems
 jobsearch ──────┘
 ```
+
+Il n'y a pas de module `dashboard` : la vue d'ensemble est composée côté client à partir des listes des modules (voir FEATURE_MATRIX F-10, F-11, F-14).
 
 `workitems` ne dépend d'aucun des trois modules : il ne connaît que l'interface `WorkItemHandler`. Vérifié par `ApplicationModules.of(...).verify()`.
 

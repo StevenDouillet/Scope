@@ -1,6 +1,6 @@
 /**
  * Sous-ensemble des API Chrome utilisées par l'extension (évite une dépendance
- * à `@types/chrome` pour trois fonctions).
+ * à `@types/chrome` pour quelques fonctions).
  */
 declare namespace chrome {
   namespace identity {
@@ -9,6 +9,9 @@ declare namespace chrome {
       url: string;
       interactive: boolean;
     }): Promise<string | undefined>;
+  }
+  namespace runtime {
+    const id: string;
   }
   namespace storage {
     interface StorageArea {

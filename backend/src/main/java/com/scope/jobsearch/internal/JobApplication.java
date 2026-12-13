@@ -1,5 +1,6 @@
 package com.scope.jobsearch.internal;
 
+import com.scope.shared.WebUrls;
 import com.scope.workitems.WorkItemEntity;
 import com.scope.workitems.WorkItemType;
 import jakarta.persistence.Column;
@@ -11,7 +12,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,7 +35,6 @@ class JobApplication extends WorkItemEntity {
     static final int MAX_URL_LENGTH = 2048;
     static final int MAX_NOTES_LENGTH = 10_000;
 
-    private static final Pattern HAS_SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z\\d+.-]*://.*");
 
     @Column(name = "company", nullable = false)
     private String company;
@@ -93,13 +92,9 @@ class JobApplication extends WorkItemEntity {
                 normalizeUrl(url), status, now);
     }
 
-    /** Ajoute {@code https://} si aucun schéma n'est présent ; une URL vide reste vide. */
+    /** Ajoute {@code https://} si aucun schéma n'est présent ; une URL vide reste vide ; http(s) seulement. */
     static String normalizeUrl(String input) {
-        var trimmed = optionalText(input, MAX_URL_LENGTH);
-        if (trimmed.isEmpty() || HAS_SCHEME.matcher(trimmed).matches()) {
-            return trimmed;
-        }
-        return "https://" + trimmed;
+        return WebUrls.normalize(optionalText(input, MAX_URL_LENGTH));
     }
 
     private static String optionalText(String value, int maxLength) {

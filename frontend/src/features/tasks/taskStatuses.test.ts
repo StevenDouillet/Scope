@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from '@/services/api/tasksApi';
-import { sortTasks, TASK_COLUMNS } from './taskStatuses';
+import { nextTaskStatus, sortTasks, TASK_COLUMNS, taskStatusLabel } from './taskStatuses';
 
 const task = (id: string, status: Task['status'], priority: boolean, createdAt: string): Task => ({
   id,
@@ -33,5 +33,14 @@ describe('statuts des tâches', () => {
       task('en cours', 'DOING', false, '2026-10-01T10:00:00Z'),
     ]);
     expect(sorted.map((t) => t.id)).toEqual(['en cours', 'prio', 'récente', 'vieille', 'finie']);
+  });
+});
+
+describe('bouton de statut', () => {
+  it('fait tourner à faire → en cours → en attente → à faire', () => {
+    expect(nextTaskStatus('TODO')).toBe('DOING');
+    expect(nextTaskStatus('DOING')).toBe('WAITING');
+    expect(nextTaskStatus('WAITING')).toBe('TODO');
+    expect(taskStatusLabel('WAITING')).toBe('En attente');
   });
 });

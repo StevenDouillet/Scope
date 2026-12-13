@@ -2,16 +2,18 @@
 
 Légende du statut : ⬜ à migrer · 🟨 en cours · ✅ migré et validé (parité fonctionnelle + visuelle).
 
+Parité visuelle : `npm run test:visual` compare au pixel près les six pages (Vue d'ensemble, Météo, Tâches, Projets, Emploi, Raccourcis) à l'ancienne extension, avec les mêmes données.
+
 Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** = feature Vue.
 
 ## Navigation et coque
 
 | ID | Fonctionnalité existante | Source Svelte | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-01 | Barre latérale avec logo et menu à glyphes | `layout/Sidebar`, `NavMenu` | — | `components/layout/AppSidebar.vue` | 🟨 (coque migrée ; compteurs du menu avec les tâches et les candidatures) |
+| F-01 | Barre latérale avec logo et menu à glyphes, compteurs (tâches à traiter, candidatures à relancer) | `layout/Sidebar`, `NavMenu` | lecture de `GET /tasks` et `GET /job-applications` au démarrage | `AppSidebar.vue`, `NavMenu.vue`, store `counters` (deux nombres seulement, mis à jour par les pages) | ✅ |
 | F-02 | Barre repliable, mémorisée par appareil (`localStorage`), touche `B` | `stores/ui`, `App.svelte` | — | `stores/useLayoutStore` (Pinia) | ✅ |
 | F-03 | Routage par hash : `#/`, `#/meteo`, `#/taches`, `#/projets`, `#/emploi`, `#/raccourcis` | `stores/router` | — | Vue Router, `createWebHashHistory`, chemins anglais (`/weather`, `/tasks`…) avec **redirections** depuis les anciens chemins | ✅ |
-| F-04 | Raccourcis clavier : `Alt+1..9` (raccourcis), `/` (recherche), `t` (saisie tâche), `b` (barre) — désactivés pendant la saisie ou une modale | `App.svelte` | — | `composables/useKeyboardShortcuts.ts` | 🟨 (`B` et `T` migrés) |
+| F-04 | Raccourcis clavier : `Alt+1..9` (raccourcis), `/` (recherche), `t` (saisie tâche), `b` (barre) — désactivés pendant la saisie ou une modale (sauf `Alt+1..9`, comme l'existant) | `App.svelte` | `Alt+1..9` lit `GET /shortcuts` au moment de l'appui | `composables/useKeyboardShortcuts.ts` | ✅ |
 | F-05 | Toast de confirmation | `ui/Toast`, `stores/ui` | — | `components/ui/AppToast.vue` + `useToast` | ✅ |
 | F-06 | Transition d'entrée de page (`pagein 0.25s`) | `App.svelte` | — | `<Transition>` | ✅ |
 
@@ -20,13 +22,13 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
 | F-07 | Titre « {Bonjour/Bon après-midi/Bonsoir} Steven » | `OverviewPage`, `domain/…greeting` | `GET /api/v1/me` (prénom issu du compte Google) | `features/dashboard` | ✅ |
-| F-08 | Bandeau de raccourcis colorés (teinte stable par hôte, favicon ou initiale, « ＋ ») | `shortcuts/ShortcutStrip` | `GET /shortcuts` | `ShortcutStrip.vue` | ⬜ |
-| F-09 | Recherche Google (focus `/`) | `search/SearchBar` | — | `SearchBar.vue` | ⬜ |
-| F-10 | Indicateurs (tâches ouvertes, projets en cours, candidatures actives…) | `overview/MetricsRow` | `GET /dashboard` (agrégat) | `MetricsRow.vue` | ⬜ |
-| F-11 | « Deadlines du mois » : tâches/projets/candidatures à ≤ 31 j, retards d'abord, exclusions (terminés, refusés), clic → édition | `overview/DeadlinesCard`, `domain/deadlines` | `dashboard` via contrat `workitems` (`GET /api/v1/work-items/deadlines`) | `DeadlinesCard.vue` | 🟨 (backend prêt : `GET /api/v1/work-items/deadlines`) |
-| F-12 | Carte météo pleine largeur | `weather/WeatherCard` | voir F-24 | réutilise F-24 | ⬜ |
-| F-13 | Aperçu des tâches (liste, statut cliquable, édition double-clic) | `tasks/TasksCard`, `TaskItem` | `tasks` | `TaskListCard.vue` | ⬜ |
-| F-14 | Projets actifs + résumé candidatures | `projects/ActiveProjectsCard`, `jobs/JobsSummaryCard` | `dashboard` | cartes dédiées | ⬜ |
+| F-08 | Bandeau de raccourcis colorés (teinte stable par hôte, favicon ou initiale, « ＋ ») | `shortcuts/ShortcutStrip` | `GET /shortcuts` | `features/dashboard/ShortcutStrip.vue` ; icône via `PlatformAdapter.faviconUrl` (API `_favicon` de Chrome dans l'extension, `/favicon.ico` du site sur le web) | ✅ |
+| F-09 | Recherche Google ou ouverture d'une adresse (focus `/`) | `search/SearchBar` | — | `features/dashboard/SearchBar.vue` | ✅ |
+| F-10 | Indicateurs : température, tâches à traiter, projets en cours, semaine et % de la journée | `overview/MetricsRow` | pas d'agrégat `/dashboard` : calculés à partir des listes déjà chargées par la vue d'ensemble | `MetricsRow.vue` | ✅ |
+| F-11 | « Deadlines du mois » : tâches/projets/candidatures à ≤ 31 j, retards d'abord, exclusions (terminés, refusés), clic → édition | `overview/DeadlinesCard`, `domain/deadlines` | calcul **côté client** sur les listes chargées (`utils/deadlines.upcomingDeadlines`), pour suivre les modifications instantanées ; `GET /api/v1/work-items/deadlines` reste disponible mais n'est pas appelé | `DeadlinesCard.vue` + fenêtres d'édition des trois types | ✅ |
+| F-12 | Carte météo pleine largeur | `weather/WeatherCard` | voir F-24 | `features/weather/WeatherCard.vue` (partagée avec la page Météo) | ✅ |
+| F-13 | Aperçu des tâches (liste, statut cliquable, édition double-clic, filtre par étiquette) | `tasks/TasksCard`, `TaskItem` | `tasks` | `TaskListCard.vue`, `TaskListItem.vue` | ✅ |
+| F-14 | Projets actifs + résumé candidatures | `projects/ActiveProjectsCard`, `jobs/JobsSummaryCard` | `projects`, `jobsearch` (pas de module `dashboard`) | `ActiveProjectsCard.vue`, `JobsSummaryCard.vue` | ✅ |
 
 ## Tâches
 
@@ -41,37 +43,37 @@ Colonnes cibles : **Backend** = module Spring Modulith et endpoint ; **Front** =
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-19 | Kanban 4 colonnes (Idée / En cours / En pause / Fini) | `ProjectsBoard` | module `projects` | `features/projects` | ⬜ |
-| F-20 | Sous-tâches (ajout, cochage, renommage, suppression) + barre de progression | `ProjectCard`, `domain/projects` | `POST/PATCH/DELETE /projects/{id}/subtasks/{subtaskId}` ; progression calculée côté serveur | idem | ⬜ |
-| F-21 | Suppression avec confirmation | `ProjectCard` (`confirm()`) | `DELETE /projects/{id}` | conserver le `confirm()` (parité) | ⬜ |
+| F-19 | Kanban 4 colonnes (Idée / En cours / En pause / Fini) | `ProjectsBoard` | module `projects` : `GET/POST /projects`, `PUT /projects/{id}`, `DELETE /projects/{id}` | `features/projects` | ✅ |
+| F-20 | Sous-tâches (ajout, cochage, renommage, suppression) + barre de progression | `ProjectCard`, `domain/projects` | état complet envoyé par `PUT /projects/{id}` (sous-tâches comprises : identifiants connus mis à jour, nouveaux créés, absents supprimés) ; progression calculée côté serveur | idem | ✅ |
+| F-21 | Suppression avec confirmation | `ProjectCard` (`confirm()`) | `DELETE /projects/{id}` | `confirm()` conservé (parité) | ✅ |
 
 ## Candidatures (« Emploi »)
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-22 | Kanban 5 colonnes (À postuler / Postulé / Entretien / Offre / Refusé) ; date de candidature posée au premier passage hors « À postuler » | `JobsBoard`, `domain/jobs.withStatus` | module `jobsearch` | `features/jobsearch` | ⬜ |
-| F-23 | Relance conseillée après 7 jours sans mouvement (postulé/entretien), action « relancé », statistiques (envoyées, actives, entretiens, offres, relances, taux de réponse) | `domain/jobs`, `JobStats` | règles dans `jobsearch` ; `GET /job-applications/stats` | `JobStats.vue` | ⬜ |
+| F-22 | Kanban 5 colonnes (À postuler / Postulé / Entretien / Offre / Refusé) ; date de candidature posée au premier passage hors « À postuler » | `JobsBoard`, `domain/jobs.withStatus` | module `jobsearch` : `GET/POST /job-applications`, `PUT /job-applications/{id}`, `DELETE` | `features/jobsearch` | ✅ |
+| F-23 | Relance conseillée après 7 jours sans mouvement (postulé/entretien), action « relancé », statistiques (envoyées, actives, entretiens, offres, relances, taux de réponse) | `domain/jobs`, `JobStats` | règles dans `jobsearch` ; `POST /job-applications/{id}/follow-ups` ; statistiques calculées côté client sur la liste | `JobStats.vue` | ✅ |
 
 ## Édition et deadlines (communs)
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-24b | Modale d'édition (✎) par type : tâche (titre, statut, deadline, prioritaire), projet (titre, statut, deadline), candidature (entreprise, poste, lien, statut, deadline, notes) ; Échap / clic extérieur ferme | `edit/EditDialog`, `ui/Modal` | `PATCH` spécifiques à chaque module | `WorkItemEditDialog.vue` + 3 sous-formulaires spécifiques | ⬜ |
-| F-25 | Badge deadline rouge avec horloge (« Demain », « J-3 », « En retard de 2 j »), plein si dépassé, barré si terminé ; bordure rouge de carte | `ui/DeadlineBadge`, `domain/deadlines` | libellé **calculé côté client** (dépend de la date locale) ; date `LocalDate` côté serveur | `DeadlineBadge.vue` | ⬜ |
+| F-24b | Modale d'édition (✎) par type : tâche (titre, statut, deadline, prioritaire), projet (titre, statut, deadline), candidature (entreprise, poste, lien, statut, deadline, notes) ; Échap / clic extérieur ferme | `edit/EditDialog`, `ui/Modal` | `PUT` de l'état complet dans chaque module | `WorkItemEditDialog.vue` + `TaskEditDialog`, `ProjectEditDialog`, `JobEditDialog` | ✅ |
+| F-25 | Badge deadline rouge avec horloge (« Demain », « J-3 », « En retard de 2 j »), plein si dépassé, barré si terminé ; bordure rouge de carte | `ui/DeadlineBadge`, `domain/deadlines` | libellé **calculé côté client** (dépend de la date locale) ; date `LocalDate` côté serveur | `DeadlineBadge.vue` | ✅ |
 
 ## Météo
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-24 | Conditions actuelles, graphique 24 h, liste 7 jours, avis de pluie, bascule 24 h / 7 j | `weather/*`, `services/weather` | module `integrations` : `GET /weather?lat=&lon=` (Open-Meteo via `RestClient`, timeouts) | `features/weather` | ⬜ |
-| F-26 | Position : géolocalisation navigateur → repli IP (GeoJS → ipwho.is) ; nom de ville (BigDataCloud) ; mention « approximatif » | `services/location`, `ip-location`, `geocoding` | géocodage inverse côté backend ; géoloc + IP restent client | `composables/useLocation.ts` | ⬜ |
-| F-27 | Cache météo 20 min + affichage immédiat du dernier relevé | `stores/weather` | aucun cache serveur | **conservé côté client**, 20 min (ADR 0003) | ⬜ |
+| F-24 | Conditions actuelles, graphique 24 h, liste 7 jours, avis de pluie, bascule 24 h / 7 j | `weather/*`, `services/weather` | module `weather` : `GET /api/v1/weather?lat=&lon=` (Open-Meteo via `RestClient`, délais 3 s / 8 s, 502 `ProblemDetail` si indisponible, testé avec WireMock) | `features/weather` | ✅ |
+| F-26 | Position : géolocalisation navigateur → repli IP (GeoJS → ipwho.is) ; nom de ville (BigDataCloud) ; mention « approximatif » | `services/location`, `ip-location`, `geocoding` | — : le nom de ville **reste côté client** (l'offre gratuite `reverse-geocode-client` de BigDataCloud est réservée aux appels depuis le navigateur) | `features/weather/location.ts` (appels via `getExternalJson` de `httpClient.ts`, sans cookie ni référent) | ✅ |
+| F-27 | Cache météo 20 min + affichage immédiat du dernier relevé | `stores/weather` | aucun cache serveur | `useWeather` : `localStorage` (site) ou `chrome.storage.local` (extension) via `PlatformAdapter.localCache` (ADR 0003) | ✅ |
 
 ## Raccourcis
 
 | ID | Fonctionnalité | Source | Backend | Front | Statut |
 |---|---|---|---|---|---|
-| F-28 | Page Raccourcis : ajout, suppression, réordonnancement par glisser-déposer, raccourcis par défaut | `ShortcutsPage`, `ShortcutsCard`, `domain/shortcuts` | module `shortcuts` : CRUD + `PUT /shortcuts/order` | `features/shortcuts` | ⬜ |
+| F-28 | Page Raccourcis : ajout, suppression, réordonnancement par glisser-déposer, raccourcis par défaut | `ShortcutsPage`, `ShortcutsCard`, `domain/shortcuts` | module `shortcuts` : `GET/POST /shortcuts`, `PUT /shortcuts/order`, `DELETE /shortcuts/{id}` ; 8 raccourcis créés à la première connexion | `features/shortcuts` | ✅ |
 
 ## Données et transverse
 

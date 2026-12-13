@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { installFakeTasksApi } from './fakeTasksApi';
+import { installFakeApi } from './fakeApi';
 import { signIn } from './session';
 
 const column = (page: Page, name: string) => page.getByRole('region', { name });
@@ -8,7 +8,7 @@ const card = (page: Page, title: string) => page.locator('.task', { hasText: tit
 test.describe('page Tâches', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page);
-    await installFakeTasksApi(page);
+    await installFakeApi(page);
     await page.goto('/#/tasks');
   });
 

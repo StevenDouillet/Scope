@@ -102,6 +102,16 @@ public final class TagIndex {
         return found;
     }
 
+    /**
+     * Étiquettes d'un texte avec leur libellé, prêtes à être renvoyées au client.
+     *
+     * @param text libellé d'un élément
+     * @return étiquettes dans leur ordre d'apparition
+     */
+    public List<ItemTag> labelledTagsOf(String text) {
+        return tagsOf(text).stream().map(key -> new ItemTag(key, labels.getOrDefault(key, key))).toList();
+    }
+
     /** Clé normalisée → libellé affiché. */
     public Map<String, String> labels() {
         return Collections.unmodifiableMap(labels);

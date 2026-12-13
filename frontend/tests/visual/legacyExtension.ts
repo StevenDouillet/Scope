@@ -26,42 +26,46 @@ const CONTENT_TYPES: Record<string, string> = {
 /**
  * Ouvre l'ancienne extension comme une page web : ses fichiers sont servis
  * depuis le disque et l'API `chrome.storage` est remplacée par un stockage en
- * mémoire prérempli avec `syncData`. Le navigateur headless de Playwright ne
+ * mémoire prérempli avec `syncData` (et `localData` pour `chrome.storage.local`). Le navigateur headless de Playwright ne
  * charge pas les extensions ; seul le rendu nous intéresse ici.
  */
 export async function openLegacy(
   page: Page,
   syncData: Record<string, unknown>,
   hash: string,
+  localData: Record<string, unknown> = {},
 ): Promise<void> {
-  await page.addInitScript((initial) => {
-    const sync = new Map<string, unknown>(Object.entries(initial));
-    const local = new Map<string, unknown>();
-    const area = (store: Map<string, unknown>) => ({
-      get(keys: string | string[] | null) {
-        const list = keys === null ? [...store.keys()] : Array.isArray(keys) ? keys : [keys];
-        const result: Record<string, unknown> = {};
-        for (const key of list) if (store.has(key)) result[key] = store.get(key);
-        return Promise.resolve(result);
-      },
-      set(items: Record<string, unknown>) {
-        for (const [key, value] of Object.entries(items)) store.set(key, value);
-        return Promise.resolve();
-      },
-      remove(keys: string | string[]) {
-        for (const key of Array.isArray(keys) ? keys : [keys]) store.delete(key);
-        return Promise.resolve();
-      },
-    });
-    (globalThis as unknown as { chrome: unknown }).chrome = {
-      runtime: { id: 'homebase-visual-test' },
-      storage: {
-        sync: area(sync),
-        local: area(local),
-        onChanged: { addListener: () => undefined, removeListener: () => undefined },
-      },
-    };
-  }, syncData);
+  await page.addInitScript(
+    ([initialSync, initialLocal]) => {
+      const sync = new Map<string, unknown>(Object.entries(initialSync));
+      const local = new Map<string, unknown>(Object.entries(initialLocal));
+      const area = (store: Map<string, unknown>) => ({
+        get(keys: string | string[] | null) {
+          const list = keys === null ? [...store.keys()] : Array.isArray(keys) ? keys : [keys];
+          const result: Record<string, unknown> = {};
+          for (const key of list) if (store.has(key)) result[key] = store.get(key);
+          return Promise.resolve(result);
+        },
+        set(items: Record<string, unknown>) {
+          for (const [key, value] of Object.entries(items)) store.set(key, value);
+          return Promise.resolve();
+        },
+        remove(keys: string | string[]) {
+          for (const key of Array.isArray(keys) ? keys : [keys]) store.delete(key);
+          return Promise.resolve();
+        },
+      });
+      (globalThis as unknown as { chrome: unknown }).chrome = {
+        runtime: { id: 'homebase-visual-test' },
+        storage: {
+          sync: area(sync),
+          local: area(local),
+          onChanged: { addListener: () => undefined, removeListener: () => undefined },
+        },
+      };
+    },
+    [syncData, localData] as const,
+  );
 
   await page.route(`${LEGACY_ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname.replace(/^\//, '') || 'newtab.html';

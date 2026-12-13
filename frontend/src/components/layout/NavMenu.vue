@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import { navigationItems } from '@/router/routes';
+import { useCountersStore } from '@/stores/counters';
+
+const { openTasks, jobFollowUps } = storeToRefs(useCountersStore());
 
 defineProps<{
   /** Barre repliée : seuls les glyphes sont visibles, le libellé passe en infobulle. */
@@ -21,6 +25,13 @@ defineProps<{
       :title="collapsed ? item.label : undefined"
     >
       <i>{{ item.glyph }}</i><span class="nav__label">{{ item.label }}</span>
+      <span v-if="item.name === 'tasks' && openTasks" class="nav__count">{{ openTasks }}</span>
+      <span
+        v-if="item.name === 'job-search' && jobFollowUps"
+        class="nav__count nav__count--warn"
+        title="Candidatures à relancer"
+        >{{ jobFollowUps }}</span
+      >
     </RouterLink>
   </nav>
 </template>
@@ -62,6 +73,38 @@ defineProps<{
     i {
       width: auto;
     }
+  }
+}
+
+.nav__count {
+  margin-left: auto;
+  font-size: $font-size-11;
+  padding: 1px 7px;
+  border-radius: $radius-xs;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-tag);
+
+  &--warn {
+    background: var(--color-warning-subtle);
+    color: var(--color-warning);
+  }
+
+  // Barre repliée : petite pastille en coin.
+  .nav--collapsed & {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    margin: 0;
+    padding: 0 4px;
+    font-size: $font-size-9;
+    line-height: 14px;
+    min-width: 14px;
+    text-align: center;
+  }
+
+  .nav--collapsed &--warn {
+    top: auto;
+    bottom: 2px;
   }
 }
 

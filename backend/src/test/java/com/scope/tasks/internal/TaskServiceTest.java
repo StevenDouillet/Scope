@@ -1,9 +1,9 @@
 package com.scope.tasks.internal;
 
 import com.scope.tasks.internal.TaskDtos.CreateTaskRequest;
-import com.scope.tasks.internal.TaskDtos.TagResponse;
 import com.scope.tasks.internal.TaskDtos.TaskResponse;
 import com.scope.tasks.internal.TaskDtos.UpdateTaskRequest;
+import com.scope.workitems.ItemTag;
 import com.scope.workitems.TagIndex;
 import com.scope.workitems.TagIndexService;
 import com.scope.workitems.WorkItemNotFoundException;
@@ -90,7 +90,7 @@ class TaskServiceTest {
             var tasks = service.list(OWNER);
 
             // Then
-            assertThat(tasks.getFirst().tags()).containsExactly(new TagResponse("tt", "TT"));
+            assertThat(tasks.getFirst().tags()).containsExactly(new ItemTag("tt", "TT"));
         }
     }
 
@@ -136,7 +136,7 @@ class TaskServiceTest {
             assertThat(updated.priority()).isTrue();
             assertThat(updated.deadline()).isEqualTo(LocalDate.parse("2026-12-20"));
             assertThat(updated.updatedAt()).isEqualTo(NOW);
-            assertThat(updated.tags()).extracting(TagResponse::key).containsExactly("tt");
+            assertThat(updated.tags()).extracting(ItemTag::key).containsExactly("tt");
         }
 
         @Test

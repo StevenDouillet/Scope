@@ -1,0 +1,81 @@
+import type { KanbanColumn } from '@/components/ui/kanban';
+import type { Project, ProjectPayload, ProjectStatus, Subtask } from '@/services/api/projectsApi';
+
+/** Statuts et libellés (sélecteur de la carte, fenêtre d'édition). */
+export const PROJECT_STATUSES: readonly { value: ProjectStatus; label: string }[] = [
+  { value: 'IDEA', label: 'Idée' },
+  { value: 'ACTIVE', label: 'En cours' },
+  { value: 'PAUSED', label: 'En pause' },
+  { value: 'DONE', label: 'Fini' },
+];
+
+const COLUMN_LABELS: Record<ProjectStatus, string> = {
+  IDEA: 'Idées',
+  ACTIVE: 'En cours',
+  PAUSED: 'En pause',
+  DONE: 'Finis',
+};
+
+const COLUMN_COLORS: Record<ProjectStatus, string> = {
+  IDEA: 'var(--color-text-muted)',
+  ACTIVE: 'var(--color-primary)',
+  PAUSED: 'var(--color-warning)',
+  DONE: 'var(--color-success)',
+};
+
+/** Colonnes du kanban, titres au pluriel comme l'application existante. */
+export const PROJECT_COLUMNS: readonly KanbanColumn<ProjectStatus>[] = PROJECT_STATUSES.map(
+  (status) => ({
+    value: status.value,
+    label: COLUMN_LABELS[status.value],
+    color: COLUMN_COLORS[status.value],
+  }),
+);
+
+/** Longueurs maximales saisies (comme l'application existante). */
+export const PROJECT_TITLE_MAX_LENGTH = 140;
+export const SUBTASK_TITLE_MAX_LENGTH = 120;
+
+/** Préfixe des sous-tâches ajoutées à l'écran et pas encore enregistrées. */
+const LOCAL_ID_PREFIX = 'local-';
+let localSequence = 0;
+
+/** Sous-tâche créée à l'écran, en attente de son identifiant serveur. */
+export function localSubtask(title: string): Subtask {
+  localSequence += 1;
+  return { id: `${LOCAL_ID_PREFIX}${String(localSequence)}`, title, done: false };
+}
+
+const STATUS_ORDER: Record<ProjectStatus, number> = { ACTIVE: 0, IDEA: 1, PAUSED: 2, DONE: 3 };
+
+/**
+ * En cours, idées, en pause, finis ; à statut égal, ordre de création.
+ * Même ordre que le backend, pour garder l'affichage stable avant sa réponse.
+ */
+export function sortProjects(projects: readonly Project[]): Project[] {
+  return [...projects].sort(
+    (a, b) =>
+      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.createdAt.localeCompare(b.createdAt),
+  );
+}
+
+/** Avancement d'après les sous-tâches. */
+export function progressOf(subtasks: readonly Subtask[]): Project['progress'] {
+  const total = subtasks.length;
+  const done = subtasks.filter((subtask) => subtask.done).length;
+  return { done, total, percent: total ? (done / total) * 100 : 0 };
+}
+
+/** État complet d'un projet à envoyer à l'API. */
+export function payloadOf(project: Project): ProjectPayload {
+  return {
+    title: project.title,
+    status: project.status,
+    deadline: project.deadline,
+    subtasks: project.subtasks.map((subtask) => ({
+      id: subtask.id.startsWith(LOCAL_ID_PREFIX) ? null : subtask.id,
+      title: subtask.title,
+      done: subtask.done,
+    })),
+  };
+}

@@ -1,7 +1,6 @@
 package com.scope.tasks.internal;
 
 import com.scope.tasks.internal.TaskDtos.CreateTaskRequest;
-import com.scope.tasks.internal.TaskDtos.TagResponse;
 import com.scope.tasks.internal.TaskDtos.TaskResponse;
 import com.scope.tasks.internal.TaskDtos.UpdateTaskRequest;
 import com.scope.workitems.TagIndex;
@@ -83,10 +82,8 @@ class TaskService {
     }
 
     private static TaskResponse toResponse(Task task, TagIndex index) {
-        var tags = index.tagsOf(task.getTitle()).stream()
-                .map(key -> new TagResponse(key, index.labels().getOrDefault(key, key)))
-                .toList();
         return new TaskResponse(task.getId(), task.getTitle(), task.getStatus(), task.isPriority(),
-                task.getDeadline().orElse(null), task.isClosed(), tags, task.getCreatedAt(), task.getUpdatedAt());
+                task.getDeadline().orElse(null), task.isClosed(), index.labelledTagsOf(task.getTitle()),
+                task.getCreatedAt(), task.getUpdatedAt());
     }
 }

@@ -2,11 +2,11 @@ import { computed, ref } from 'vue';
 import type { TagCount } from '@/features/workitems/tags';
 import { tasksApi, type Task, type TaskChanges, type TaskStatus } from '@/services/api/tasksApi';
 import { workItemsApi } from '@/services/api/workItemsApi';
-import { useToastStore } from '@/stores/toast';
+import { useServerSync } from '@/features/workitems/useServerSync';
+import { useCountersStore } from '@/stores/counters';
 import { changesOf, sortTasks } from './taskStatuses';
 
-/** Message affiché quand une modification n'a pas pu être enregistrée. */
-export const SAVE_ERROR_MESSAGE = "La modification n'a pas pu être enregistrée.";
+export { SAVE_ERROR_MESSAGE } from '@/features/workitems/useServerSync';
 
 /**
  * Tâches de la page et actions associées.
@@ -19,7 +19,7 @@ export const SAVE_ERROR_MESSAGE = "La modification n'a pas pu être enregistrée
  * est affiché.
  */
 export function useTasks() {
-  const toast = useToastStore();
+  const counters = useCountersStore();
   const tasks = ref<Task[]>([]);
   const tags = ref<TagCount[]>([]);
   const loaded = ref(false);
@@ -32,6 +32,7 @@ export function useTasks() {
     const [nextTasks, nextTags] = await Promise.all([tasksApi.list(), workItemsApi.tags()]);
     tasks.value = nextTasks;
     tags.value = nextTags;
+    counters.openTasks = openCount.value;
   }
 
   /** Premier chargement de la page. */
@@ -46,17 +47,7 @@ export function useTasks() {
     }
   }
 
-  async function persist(call: () => Promise<unknown>): Promise<boolean> {
-    let saved = true;
-    try {
-      await call();
-    } catch {
-      saved = false;
-      toast.notify(SAVE_ERROR_MESSAGE);
-    }
-    await reload().catch(() => undefined);
-    return saved;
-  }
+  const { persist } = useServerSync(reload);
 
   function find(id: string): Task | undefined {
     return tasks.value.find((task) => task.id === id);
