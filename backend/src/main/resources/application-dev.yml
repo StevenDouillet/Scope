@@ -4,6 +4,10 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/scope}
     username: ${DATABASE_USERNAME:scope}
     password: ${DATABASE_PASSWORD:scope}
+  # Mailpit (docker-compose) : garde les e-mails sans les distribuer, visibles sur http://localhost:8025.
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
 
 springdoc:
   api-docs:
@@ -16,10 +20,12 @@ scope:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,chrome-extension://bfpfnohmenamiidjnhlagnbcpfifkppm}
   auth:
     google-client-ids: ${GOOGLE_CLIENT_IDS:}
-    allowed-emails: ${AUTH_ALLOWED_EMAILS:}
     jwt:
       # Sans clés fournies, une paire éphémère est générée au démarrage.
       allow-ephemeral-keys: true
+  accounts:
+    public-url: ${APP_PUBLIC_URL:http://localhost:5173}
+    mail-from: ${MAIL_FROM:Scope <no-reply@scope.localhost>}
 
 logging:
   level:

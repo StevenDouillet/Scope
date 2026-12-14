@@ -1,7 +1,13 @@
-/** Stockage persistant du refresh token, propre à chaque plateforme. */
+/** Stockage du refresh token, propre à chaque plateforme. */
 export interface RefreshTokenStore {
   get(): Promise<string | null>;
-  set(token: string): Promise<void>;
+  /**
+   * @param token - Refresh token à garder.
+   * @param persistent - `false` : oublié à la fermeture du navigateur (« Se souvenir de moi »
+   *   décoché, site seulement). Sans valeur : le jeton reste là où était le précédent,
+   *   pour qu'un renouvellement garde le choix fait à la connexion.
+   */
+  set(token: string, persistent?: boolean): Promise<void>;
   clear(): Promise<void>;
 }
 
@@ -46,7 +52,10 @@ export interface PlatformAdapter {
 
 const REFRESH_TOKEN_KEY = 'scope.refresh-token';
 
-/** Site web : redirection pleine page, refresh token en `localStorage` (risque XSS accepté, ADR 0004). */
+/**
+ * Site web : redirection pleine page, refresh token en `localStorage` (risque XSS accepté,
+ * ADR 0004), ou en `sessionStorage` si l'utilisateur ne veut pas rester connecté.
+ */
 export function createWebPlatform(): PlatformAdapter {
   return {
     target: 'web',
@@ -56,13 +65,19 @@ export function createWebPlatform(): PlatformAdapter {
       return Promise.resolve(null);
     },
     refreshTokenStore: {
-      get: () => Promise.resolve(localStorage.getItem(REFRESH_TOKEN_KEY)),
-      set(token) {
-        localStorage.setItem(REFRESH_TOKEN_KEY, token);
+      get: () =>
+        Promise.resolve(
+          sessionStorage.getItem(REFRESH_TOKEN_KEY) ?? localStorage.getItem(REFRESH_TOKEN_KEY),
+        ),
+      set(token, persistent) {
+        const keep = persistent ?? sessionStorage.getItem(REFRESH_TOKEN_KEY) === null;
+        (keep ? sessionStorage : localStorage).removeItem(REFRESH_TOKEN_KEY);
+        (keep ? localStorage : sessionStorage).setItem(REFRESH_TOKEN_KEY, token);
         return Promise.resolve();
       },
       clear() {
         localStorage.removeItem(REFRESH_TOKEN_KEY);
+        sessionStorage.removeItem(REFRESH_TOKEN_KEY);
         return Promise.resolve();
       },
     },
@@ -90,7 +105,10 @@ export function createWebPlatform(): PlatformAdapter {
   };
 }
 
-/** Extension Chrome : fenêtre `chrome.identity`, refresh token en `chrome.storage.local`. */
+/**
+ * Extension Chrome : fenêtre `chrome.identity`, refresh token en `chrome.storage.local`.
+ * La page Nouvel onglet reste toujours connectée : `persistent` est ignoré.
+ */
 export function createExtensionPlatform(): PlatformAdapter {
   return {
     target: 'extension',

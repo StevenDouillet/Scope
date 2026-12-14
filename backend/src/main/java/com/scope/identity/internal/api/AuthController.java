@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Connexion Google, renouvellement et déconnexion. Routes publiques. */
+/** Connexion Google, renouvellement et déconnexion. Routes publiques. Comptes par e-mail : {@link AccountController}. */
 @RestController
 @RequestMapping("/api/v1/auth")
 @Tag(name = "Authentification", description = "Connexion Google SSO et jetons de Scope (ADR 0004)")
@@ -28,8 +28,9 @@ class AuthController {
 
     @PostMapping("/google")
     @Operation(summary = "Se connecter avec Google",
-            description = "Vérifie l'ID token Google et le nonce, contrôle la liste blanche, puis délivre les jetons. "
-                    + "401 si le jeton est invalide, 403 si le compte n'est pas autorisé.")
+            description = "Vérifie l'ID token Google et le nonce, puis délivre les jetons. Crée le compte à la "
+                    + "première connexion, ou rattache le compte Google à un compte de même adresse. "
+                    + "401 si le jeton est invalide.")
     TokenResponse loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request) {
         return TokenResponse.from(authenticationService.loginWithGoogle(request.idToken(), request.nonce()));
     }

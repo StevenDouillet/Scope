@@ -75,7 +75,7 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
  * @param method - Méthode HTTP.
  * @param path - Chemin relatif à `/api/v1`, commençant par `/`.
  * @param options - Corps, paramètres et signal d'annulation.
- * @returns Le corps JSON typé, ou `undefined` pour une réponse 204.
+ * @returns Le corps JSON typé, ou `undefined` pour une réponse 204 ou 202 (sans corps).
  * @throws ApiError Si la réponse n'est pas un succès ou si le serveur est injoignable.
  *   Une annulation via `signal` propage l'`AbortError` d'origine.
  */
@@ -90,7 +90,7 @@ export async function request<T>(
   }
 
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
+  if (response.status === 204 || response.status === 202) return undefined as T;
   return (await response.json()) as T;
 }
 

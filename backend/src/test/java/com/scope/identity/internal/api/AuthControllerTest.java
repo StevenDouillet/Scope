@@ -4,7 +4,6 @@ import com.scope.identity.internal.application.AuthenticationService;
 import com.scope.identity.internal.application.InvalidGoogleTokenException;
 import com.scope.identity.internal.application.InvalidRefreshTokenException;
 import com.scope.identity.internal.application.TokenPair;
-import com.scope.identity.internal.application.UserNotAllowedException;
 import com.scope.identity.internal.application.UserProfile;
 import com.scope.identity.internal.security.SecurityTestConfiguration;
 import java.time.Instant;
@@ -94,22 +93,6 @@ class AuthControllerTest {
             assertThat(result).bodyText().doesNotContain("Audience");
         }
 
-        @Test
-        @DisplayName("Répond 403 pour un compte non autorisé")
-        void shouldRejectNotAllowedAccount() {
-            // Given
-            given(authenticationService.loginWithGoogle("id-token", "nonce")).willThrow(new UserNotAllowedException());
-
-            // When
-            var result = mvc.post().uri("/api/v1/auth/google")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"idToken\":\"id-token\",\"nonce\":\"nonce\"}")
-                    .exchange();
-
-            // Then
-            assertThat(result).hasStatus(403);
-            assertThat(result).bodyJson().extractingPath("$.title").isEqualTo("Compte non autorisé");
-        }
     }
 
     @Nested

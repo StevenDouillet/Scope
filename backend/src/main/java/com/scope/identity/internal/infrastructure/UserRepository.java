@@ -13,4 +13,10 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      * @return l'utilisateur rattaché à ce compte, s'il existe
      */
     Optional<User> findByGoogleSubject(String googleSubject);
+
+    /**
+     * @param email adresse déjà normalisée ({@link User#normalizeEmail})
+     * @return l'utilisateur qui porte cette adresse, s'il existe
+     */
+    Optional<User> findByEmail(String email);
 }

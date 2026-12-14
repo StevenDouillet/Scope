@@ -26,7 +26,6 @@ Le même ID client sert au site et à l'extension.
 |---|---|---|
 | `VITE_GOOGLE_CLIENT_ID` | `frontend/.env.local` (dev), build du frontend (prod) | l'ID client — public, il finit dans le bundle |
 | `GOOGLE_CLIENT_IDS` | backend | le même ID client (liste séparée par des virgules si besoin) |
-| `AUTH_ALLOWED_EMAILS` | backend | les adresses autorisées, séparées par des virgules. Vide = personne ne peut se connecter |
 | `JWT_PRIVATE_KEY` / `JWT_PUBLIC_KEY` | backend, prod uniquement | sortie de `./infrastructure/scripts/generate-jwt-keys.sh` |
 
 En développement (profil `dev`), si les clés JWT sont absentes, une paire éphémère est générée au démarrage : les sessions sont alors perdues à chaque redémarrage du backend, ce qui est sans conséquence en local.
@@ -35,7 +34,7 @@ Exemple de lancement local :
 
 ```bash
 docker compose up -d postgres
-cd backend && GOOGLE_CLIENT_IDS=<id> AUTH_ALLOWED_EMAILS=<adresse> ./gradlew bootRun --args='--spring.profiles.active=dev'
+cd backend && GOOGLE_CLIENT_IDS=<id> ./gradlew bootRun --args='--spring.profiles.active=dev'
 cd frontend && echo "VITE_GOOGLE_CLIENT_ID=<id>" > .env.local && npm run dev
 ```
 
@@ -46,8 +45,9 @@ Côté backend, à chaque connexion :
 - signature de l'ID token avec les clés publiques de Google ;
 - émetteur `accounts.google.com`, audience parmi `GOOGLE_CLIENT_IDS`, dates de validité ;
 - `email_verified = true` ;
-- `nonce` identique à celui généré par le client avant la redirection (anti-rejeu) ;
-- adresse présente dans `AUTH_ALLOWED_EMAILS` (sinon 403 « Compte non autorisé »).
+- `nonce` identique à celui généré par le client avant la redirection (anti-rejeu).
+
+Tout compte Google peut se connecter (ADR 0010). Si un compte Scope existe déjà avec la même adresse (créé par e-mail), le compte Google lui est rattaché.
 
 Côté client, le paramètre `state` est comparé à celui mémorisé avant la redirection (anti-CSRF).
 

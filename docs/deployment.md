@@ -12,7 +12,8 @@
    - un `POSTGRES_PASSWORD` long et aléatoire ;
    - `PUBLIC_DOMAIN` = le domaine ;
    - `CORS_ALLOWED_ORIGINS=https://<domaine>,chrome-extension://bfpfnohmenamiidjnhlagnbcpfifkppm` ;
-   - `GOOGLE_CLIENT_IDS`, `AUTH_ALLOWED_EMAILS` et `VITE_GOOGLE_CLIENT_ID` (voir [google-sign-in.md](google-sign-in.md)) ;
+   - `GOOGLE_CLIENT_IDS` et `VITE_GOOGLE_CLIENT_ID` (voir [google-sign-in.md](google-sign-in.md)) ;
+   - `APP_PUBLIC_URL=https://<domaine>`, `MAIL_FROM` et les accès SMTP `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` d'un service d'envoi d'e-mails (ADR 0010). L'adresse de `MAIL_FROM` doit appartenir à un domaine autorisé chez ce service (SPF et DKIM configurés), sinon les e-mails finissent en indésirables ;
    - `JWT_PRIVATE_KEY` et `JWT_PUBLIC_KEY`, générées par `./infrastructure/scripts/generate-jwt-keys.sh`.
 5. `chmod 600 .env.prod`.
 

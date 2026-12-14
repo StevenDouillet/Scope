@@ -73,9 +73,9 @@ export const useSessionStore = defineStore('session', () => {
   setAccessTokenProvider(() => accessToken);
   setUnauthorizedHandler(() => refreshAccessToken());
 
-  async function applyTokens(tokens: TokenResponse): Promise<void> {
+  async function applyTokens(tokens: TokenResponse, persistent?: boolean): Promise<void> {
     accessToken = tokens.accessToken;
-    await platform().refreshTokenStore.set(tokens.refreshToken);
+    await platform().refreshTokenStore.set(tokens.refreshToken, persistent);
   }
 
   async function loadProfile(): Promise<void> {
@@ -148,7 +148,7 @@ export const useSessionStore = defineStore('session', () => {
       return;
     }
     try {
-      await applyTokens(await authApi.loginWithGoogle(result.idToken, pending.nonce));
+      await applyTokens(await authApi.loginWithGoogle(result.idToken, pending.nonce), true);
       await loadProfile();
     } catch (e) {
       await clearSession();
@@ -199,6 +199,34 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   /**
+   * Ouvre la session avec des jetons obtenus hors de Google : connexion par mot de
+   * passe, lien de confirmation ou de réinitialisation reçu par e-mail.
+   *
+   * @param tokens - Jetons délivrés par le backend.
+   * @param persistent - `false` pour oublier la session à la fermeture du navigateur.
+   */
+  async function startSession(tokens: TokenResponse, persistent = true): Promise<void> {
+    sessionGeneration += 1;
+    error.value = null;
+    await applyTokens(tokens, persistent);
+    await loadProfile();
+  }
+
+  /**
+   * Connexion par e-mail et mot de passe. L'erreur du backend (identifiants
+   * invalides, adresse non confirmée, compte bloqué…) est propagée à la page.
+   *
+   * @param remember - « Se souvenir de moi » : garder la session après fermeture du navigateur.
+   */
+  async function signInWithPassword(
+    email: string,
+    password: string,
+    remember: boolean,
+  ): Promise<void> {
+    await startSession(await authApi.loginWithPassword(email.trim(), password), remember);
+  }
+
+  /**
    * Enregistre les réglages sur le compte puis les applique (langue comprise).
    * L'erreur éventuelle est propagée à la page Réglages.
    */
@@ -223,6 +251,8 @@ export const useSessionStore = defineStore('session', () => {
     isGoogleConfigured,
     initialize,
     signInWithGoogle,
+    signInWithPassword,
+    startSession,
     completeSignIn,
     refreshAccessToken,
     updateSettings,

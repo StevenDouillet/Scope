@@ -31,6 +31,11 @@ export interface ProblemDetail {
 export class ApiError extends Error {
   readonly status: number;
   readonly title: string;
+  /**
+   * Type stable du problème (`urn:scope:problem:…`) quand le backend en fournit un :
+   * l'interface s'en sert pour afficher son propre texte, traduit.
+   */
+  readonly type: string | null;
   readonly fieldErrors: readonly FieldError[];
 
   constructor(problem: ProblemDetail) {
@@ -38,6 +43,7 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.status = problem.status;
     this.title = problem.title;
+    this.type = problem.type && problem.type !== 'about:blank' ? problem.type : null;
     this.fieldErrors = problem.errors ?? [];
   }
 

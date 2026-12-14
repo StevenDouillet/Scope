@@ -1,6 +1,9 @@
 # Environnement LOCAL de Scope.
-#   docker compose up -d postgres            → base seule (backend et front lancés à la main)
-#   docker compose --profile full up -d      → base + backend conteneurisé
+#   docker compose up -d postgres mailpit    → base et boîte mail locale (backend et front lancés à la main)
+#   docker compose --profile full up -d      → base, boîte mail et backend conteneurisé
+#
+# Mailpit reçoit les e-mails de Scope (confirmation, mot de passe oublié) sans les
+# distribuer : ils sont lisibles sur http://localhost:8025.
 services:
   postgres:
     image: postgres:18-alpine
@@ -19,6 +22,13 @@ services:
       timeout: 3s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: scope-mailpit
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # interface web
+
   backend:
     profiles: [full]
     build:
@@ -30,11 +40,15 @@ services:
       DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-scope}
       DATABASE_USERNAME: ${POSTGRES_USER:-scope}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-scope}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
     ports:
       - '127.0.0.1:8080:8080'
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
 volumes:
   postgres-data:

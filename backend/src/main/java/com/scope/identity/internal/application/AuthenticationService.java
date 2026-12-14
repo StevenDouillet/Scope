@@ -1,15 +1,10 @@
 package com.scope.identity.internal.application;
 
-import com.scope.identity.NewUserInitializer;
-import com.scope.identity.internal.domain.RefreshToken;
 import com.scope.identity.internal.domain.User;
 import com.scope.identity.internal.infrastructure.GoogleIdTokenVerifier;
 import com.scope.identity.internal.infrastructure.RefreshTokenRepository;
 import com.scope.identity.internal.infrastructure.UserRepository;
-import com.scope.identity.internal.security.AuthProperties;
 import java.time.Clock;
-import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,14 +12,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service applicatif de connexion, de renouvellement et de déconnexion (ADR 0004).
+ * Service applicatif de connexion Google, de renouvellement et de déconnexion
+ * (ADR 0004). Les comptes par e-mail et mot de passe sont gérés par {@link AccountService}.
  *
  * <p>Parcours :</p>
  * <ol>
- *   <li><strong>Connexion</strong> : le client transmet l'ID token obtenu auprès de Google.
- *       Il est vérifié, l'adresse est comparée à la liste blanche, l'utilisateur est
- *       créé (avec ses données de départ, voir {@link NewUserInitializer}) ou mis à jour,
- *       puis une paire de jetons Scope est émise.</li>
+ *   <li><strong>Connexion Google</strong> : l'ID token est vérifié, puis l'utilisateur
+ *       est retrouvé par son identifiant Google, sinon par son adresse (le compte Google
+ *       est alors rattaché au compte existant), sinon créé avec ses données de départ.
+ *       Une paire de jetons Scope est émise. Tout compte Google peut se connecter.</li>
  *   <li><strong>Renouvellement</strong> : un refresh token valide est échangé contre une
  *       nouvelle paire ; l'ancien est révoqué (rotation). Un jeton déjà révoqué qui
  *       revient signale un vol : tous les jetons de l'utilisateur sont révoqués.</li>
@@ -42,66 +38,58 @@ public class AuthenticationService {
     private final GoogleIdTokenVerifier googleVerifier;
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
-    private final AccessTokenIssuer accessTokenIssuer;
     private final RefreshTokenGenerator refreshTokenGenerator;
-    private final AuthProperties properties;
-    private final List<NewUserInitializer> newUserInitializers;
+    private final SessionIssuer sessions;
+    private final UserRegistration registration;
     private final Clock clock;
 
     public AuthenticationService(
             GoogleIdTokenVerifier googleVerifier,
             UserRepository users,
             RefreshTokenRepository refreshTokens,
-            AccessTokenIssuer accessTokenIssuer,
             RefreshTokenGenerator refreshTokenGenerator,
-            AuthProperties properties,
-            List<NewUserInitializer> newUserInitializers,
+            SessionIssuer sessions,
+            UserRegistration registration,
             Clock clock) {
         this.googleVerifier = googleVerifier;
         this.users = users;
         this.refreshTokens = refreshTokens;
-        this.accessTokenIssuer = accessTokenIssuer;
         this.refreshTokenGenerator = refreshTokenGenerator;
-        this.properties = properties;
-        this.newUserInitializers = List.copyOf(newUserInitializers);
+        this.sessions = sessions;
+        this.registration = registration;
         this.clock = clock;
     }
 
     /**
      * Connecte un utilisateur à partir d'un ID token Google.
      *
-     * <p>Transaction : création ou mise à jour de l'utilisateur et enregistrement du
-     * refresh token sont atomiques.</p>
+     * <p>Transaction : création, rattachement ou mise à jour de l'utilisateur et
+     * enregistrement du refresh token sont atomiques.</p>
      *
      * @param idToken ID token Google
      * @param nonce nonce généré par le client avant la redirection vers Google
      * @return paire de jetons Scope
      * @throws InvalidGoogleTokenException si l'ID token est invalide
-     * @throws UserNotAllowedException si l'adresse n'est pas dans la liste blanche
      */
     @Transactional
     public TokenPair loginWithGoogle(String idToken, String nonce) {
         var identity = googleVerifier.verify(idToken, nonce);
-        if (!properties.isAllowed(identity.email())) {
-            LOG.info("Connexion refusée : compte hors liste blanche");
-            throw new UserNotAllowedException();
-        }
         var now = clock.instant();
         var user = users.findByGoogleSubject(identity.subject())
                 .map(existing -> {
                     existing.refreshProfile(identity.email(), identity.givenName(), now);
                     return existing;
                 })
-                .orElseGet(() -> register(identity, now));
-        LOG.info("Connexion réussie de l'utilisateur {}", user.getId());
-        return issueTokens(user, now);
-    }
-
-    /** Inscrit un nouvel utilisateur et prépare ses données de départ. */
-    private User register(GoogleIdentity identity, Instant now) {
-        var user = users.save(User.register(identity.subject(), identity.email(), identity.givenName(), now));
-        newUserInitializers.forEach(initializer -> initializer.initialize(user.getId()));
-        return user;
+                .or(() -> users.findByEmail(User.normalizeEmail(identity.email()))
+                        .map(existing -> {
+                            existing.linkGoogleAccount(identity.subject(), identity.givenName(), now);
+                            LOG.info("Compte Google rattaché à l'utilisateur {}", existing.getId());
+                            return existing;
+                        }))
+                .orElseGet(() -> registration.register(
+                        User.register(identity.subject(), identity.email(), identity.givenName(), now)));
+        LOG.info("Connexion Google réussie de l'utilisateur {}", user.getId());
+        return sessions.open(user, now);
     }
 
     /**
@@ -129,7 +117,7 @@ public class AuthenticationService {
         stored.revoke(now);
         var user = users.findById(stored.getUserId())
                 .orElseThrow(() -> new UnknownUserException());
-        return issueTokens(user, now);
+        return sessions.open(user, now);
     }
 
     /**
@@ -174,13 +162,5 @@ public class AuthenticationService {
     private static UserProfile toProfile(User user) {
         return new UserProfile(user.getId(), user.getEmail(), user.getFirstName(),
                 user.getDisplayName(), user.getLanguage());
-    }
-
-    private TokenPair issueTokens(User user, Instant now) {
-        var access = accessTokenIssuer.issue(user, now);
-        var refreshValue = refreshTokenGenerator.newToken();
-        var refreshExpiresAt = now.plus(properties.refreshTokenTtl());
-        refreshTokens.save(RefreshToken.issue(user.getId(), refreshTokenGenerator.hash(refreshValue), now, refreshExpiresAt));
-        return new TokenPair(access.value(), access.expiresAt(), refreshValue, refreshExpiresAt);
     }
 }

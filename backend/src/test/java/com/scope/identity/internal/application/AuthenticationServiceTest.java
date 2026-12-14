@@ -54,10 +54,12 @@ class AuthenticationServiceTest {
 
     @BeforeEach
     void setUp() {
-        var properties = new AuthProperties(List.of("client"), List.of("steven@example.com"), "scope",
+        var properties = new AuthProperties(List.of("client"), "scope",
                 Duration.ofMinutes(15), Duration.ofDays(30), new AuthProperties.Jwt(null, null, false));
-        service = new AuthenticationService(googleVerifier, users, refreshTokens, accessTokenIssuer, generator,
-                properties, List.of(newUserInitializer), Clock.fixed(NOW, ZoneOffset.UTC));
+        var sessions = new SessionIssuer(accessTokenIssuer, generator, refreshTokens, properties);
+        var registration = new UserRegistration(users, List.of(newUserInitializer));
+        service = new AuthenticationService(googleVerifier, users, refreshTokens, generator, sessions, registration,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private void givenAccessTokenIssued() {
@@ -75,6 +77,7 @@ class AuthenticationServiceTest {
             // Given
             given(googleVerifier.verify("id-token", "nonce")).willReturn(STEVEN);
             given(users.findByGoogleSubject("google-sub")).willReturn(Optional.empty());
+            given(users.findByEmail("steven@example.com")).willReturn(Optional.empty());
             given(users.save(any(User.class))).willAnswer(invocation -> invocation.getArgument(0));
             givenAccessTokenIssued();
 
@@ -85,6 +88,8 @@ class AuthenticationServiceTest {
             var saved = ArgumentCaptor.forClass(User.class);
             verify(users).save(saved.capture());
             assertThat(saved.getValue().getFirstName()).isEqualTo("Steven");
+            assertThat(saved.getValue().getEmail()).isEqualTo("steven@example.com");
+            assertThat(saved.getValue().isEmailVerified()).isTrue();
             verify(newUserInitializer).initialize(saved.getValue().getId());
             assertThat(tokens.accessToken()).isEqualTo("access");
             assertThat(tokens.refreshTokenExpiresAt()).isEqualTo(NOW.plus(Duration.ofDays(30)));
@@ -123,23 +128,67 @@ class AuthenticationServiceTest {
             service.loginWithGoogle("id-token", "nonce");
 
             // Then
-            assertThat(existing.getEmail()).isEqualTo("Steven@Example.com");
+            assertThat(existing.getEmail()).isEqualTo("steven@example.com");
             assertThat(existing.getFirstName()).isEqualTo("Steven");
             verify(users, never()).save(any());
             verifyNoInteractions(newUserInitializer);
         }
 
         @Test
-        @DisplayName("Refuse un compte hors liste blanche sans rien enregistrer")
-        void shouldRejectAccountOutsideAllowList() {
+        @DisplayName("Accepte tout compte Google, sans liste d'adresses autorisées")
+        void shouldAcceptAnyGoogleAccount() {
             // Given
             given(googleVerifier.verify("id-token", "nonce"))
-                    .willReturn(new GoogleIdentity("other", "intrus@example.com", null));
+                    .willReturn(new GoogleIdentity("other", "quelquun@example.org", null));
+            given(users.findByGoogleSubject("other")).willReturn(Optional.empty());
+            given(users.findByEmail("quelquun@example.org")).willReturn(Optional.empty());
+            given(users.save(any(User.class))).willAnswer(invocation -> invocation.getArgument(0));
+            givenAccessTokenIssued();
 
-            // When / Then
-            assertThatThrownBy(() -> service.loginWithGoogle("id-token", "nonce"))
-                    .isInstanceOf(UserNotAllowedException.class);
-            verifyNoInteractions(users, refreshTokens, accessTokenIssuer);
+            // When
+            var tokens = service.loginWithGoogle("id-token", "nonce");
+
+            // Then
+            assertThat(tokens.accessToken()).isEqualTo("access");
+        }
+
+        @Test
+        @DisplayName("Rattache le compte Google à un compte e-mail confirmé de même adresse, mot de passe gardé")
+        void shouldLinkGoogleToVerifiedEmailAccount() {
+            // Given
+            var existing = User.registerWithPassword("steven@example.com", "{bcrypt}hash", "fr", NOW.minusSeconds(60));
+            existing.confirmEmail(NOW.minusSeconds(30));
+            given(googleVerifier.verify("id-token", "nonce")).willReturn(STEVEN);
+            given(users.findByGoogleSubject("google-sub")).willReturn(Optional.empty());
+            given(users.findByEmail("steven@example.com")).willReturn(Optional.of(existing));
+            givenAccessTokenIssued();
+
+            // When
+            service.loginWithGoogle("id-token", "nonce");
+
+            // Then
+            assertThat(existing.getGoogleSubject()).isEqualTo("google-sub");
+            assertThat(existing.getPasswordHash()).isEqualTo("{bcrypt}hash");
+            verify(users, never()).save(any());
+            verifyNoInteractions(newUserInitializer);
+        }
+
+        @Test
+        @DisplayName("Efface le mot de passe d'un compte jamais confirmé qu'il rattache")
+        void shouldDropPasswordOfUnverifiedAccountWhenLinking() {
+            // Given
+            var existing = User.registerWithPassword("steven@example.com", "{bcrypt}intrus", "fr", NOW.minusSeconds(60));
+            given(googleVerifier.verify("id-token", "nonce")).willReturn(STEVEN);
+            given(users.findByGoogleSubject("google-sub")).willReturn(Optional.empty());
+            given(users.findByEmail("steven@example.com")).willReturn(Optional.of(existing));
+            givenAccessTokenIssued();
+
+            // When
+            service.loginWithGoogle("id-token", "nonce");
+
+            // Then
+            assertThat(existing.hasPassword()).isFalse();
+            assertThat(existing.isEmailVerified()).isTrue();
         }
 
         @Test

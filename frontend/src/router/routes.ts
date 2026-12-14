@@ -14,8 +14,10 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** Entrée du menu latéral ; absente pour les pages hors navigation. */
     page?: PageMeta;
-    /** Page accessible sans être connecté (seulement `/login`). */
+    /** Page accessible sans être connecté (connexion, inscription, liens reçus par e-mail). */
     public?: boolean;
+    /** Page réservée aux visiteurs non connectés : une session ouverte renvoie vers l'application. */
+    guestOnly?: boolean;
   }
 }
 
@@ -29,6 +31,31 @@ export const routes: RouteRecordRaw[] = [
     path: '/login',
     name: 'login',
     component: () => import('@/features/auth/LoginPage.vue'),
+    meta: { public: true, guestOnly: true },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/features/auth/RegisterPage.vue'),
+    meta: { public: true, guestOnly: true },
+  },
+  {
+    path: '/forgot-password',
+    name: 'forgot-password',
+    component: () => import('@/features/auth/ForgotPasswordPage.vue'),
+    meta: { public: true, guestOnly: true },
+  },
+  {
+    // Liens reçus par e-mail : ils ouvrent une nouvelle session, même si une autre est ouverte.
+    path: '/reset-password',
+    name: 'reset-password',
+    component: () => import('@/features/auth/ResetPasswordPage.vue'),
+    meta: { public: true },
+  },
+  {
+    path: '/verify-email',
+    name: 'verify-email',
+    component: () => import('@/features/auth/VerifyEmailPage.vue'),
     meta: { public: true },
   },
   {

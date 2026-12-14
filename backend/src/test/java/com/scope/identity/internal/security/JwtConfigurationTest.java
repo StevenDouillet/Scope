@@ -23,7 +23,7 @@ class JwtConfigurationTest {
 
     private final JwtConfiguration configuration = new JwtConfiguration();
     private final AuthProperties properties = new AuthProperties(
-            List.of(), List.of(), "scope", Duration.ofMinutes(15), Duration.ofDays(30),
+            List.of(), "scope", Duration.ofMinutes(15), Duration.ofDays(30),
             new AuthProperties.Jwt(null, null, true));
     private final JwtConfiguration.SigningKeys keys = configuration.signingKeys(properties);
     private final AccessTokenIssuer issuer = new AccessTokenIssuer(configuration.jwtEncoder(keys), properties);
@@ -86,7 +86,7 @@ class JwtConfigurationTest {
         @DisplayName("Exige des clés quand les clés éphémères ne sont pas autorisées")
         void shouldRequireKeysOutsideDev() {
             // Given
-            var prod = new AuthProperties(List.of(), List.of(), "scope", Duration.ofMinutes(15), Duration.ofDays(30),
+            var prod = new AuthProperties(List.of(), "scope", Duration.ofMinutes(15), Duration.ofDays(30),
                     new AuthProperties.Jwt("", "", false));
 
             // When / Then

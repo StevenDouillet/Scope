@@ -1,7 +1,7 @@
 import type { Locale } from '@/i18n';
 import { http } from './httpClient';
 
-/** Jetons délivrés par le backend (`POST /auth/google` et `/auth/refresh`). */
+/** Jetons délivrés par le backend (connexion, liens reçus par e-mail, renouvellement). */
 export interface TokenResponse {
   accessToken: string;
   tokenType: 'Bearer';
@@ -39,6 +39,31 @@ export const authApi = {
   /** Échange un ID token Google (et son nonce) contre les jetons de Scope. */
   loginWithGoogle: (idToken: string, nonce: string) =>
     http.post<TokenResponse>('/auth/google', { idToken, nonce }),
+
+  /**
+   * Crée un compte avec un e-mail et un mot de passe ; un lien de confirmation est
+   * envoyé. Réponse identique que l'adresse ait déjà un compte ou non.
+   */
+  register: (email: string, password: string, language: Locale) =>
+    http.post<undefined>('/auth/register', { email, password, language }),
+
+  /** Connexion par e-mail et mot de passe. */
+  loginWithPassword: (email: string, password: string) =>
+    http.post<TokenResponse>('/auth/login', { email, password }),
+
+  /** Confirme l'adresse avec le jeton du lien reçu et ouvre une session. */
+  verifyEmail: (token: string) => http.post<TokenResponse>('/auth/verify-email', { token }),
+
+  /** Renvoie le lien de confirmation (sans dire si l'adresse a un compte). */
+  resendVerification: (email: string) =>
+    http.post<undefined>('/auth/resend-verification', { email }),
+
+  /** Envoie un lien de réinitialisation (sans dire si l'adresse a un compte). */
+  forgotPassword: (email: string) => http.post<undefined>('/auth/forgot-password', { email }),
+
+  /** Choisit un nouveau mot de passe avec le jeton du lien reçu et ouvre une session. */
+  resetPassword: (token: string, password: string) =>
+    http.post<TokenResponse>('/auth/reset-password', { token, password }),
 
   /** Renouvelle la paire de jetons ; l'ancien refresh token devient inutilisable. */
   refresh: (refreshToken: string) => http.post<TokenResponse>('/auth/refresh', { refreshToken }),

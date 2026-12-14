@@ -38,14 +38,6 @@ test.describe('authentification', () => {
     ).toBe(false);
   });
 
-  test('prépare la connexion par e-mail sans l’activer', async ({ page }) => {
-    await page.goto('/#/login');
-
-    await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
-
-    await expect(page.getByRole('status')).toContainText('arrive bientôt');
-  });
-
   test('restaure la session et salue par le prénom', async ({ page }) => {
     await signIn(page);
     await page.goto('/');

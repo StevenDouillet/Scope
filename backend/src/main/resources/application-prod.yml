@@ -1,4 +1,11 @@
 # Profil production : toutes les valeurs viennent des variables d'environnement.
+spring:
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+
 server:
   forward-headers-strategy: framework
 

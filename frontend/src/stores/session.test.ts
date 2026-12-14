@@ -16,6 +16,7 @@ const tokens = (suffix: string): TokenResponse => ({
 
 function fakePlatform(initialRefreshToken: string | null = null) {
   let stored = initialRefreshToken;
+  let persistent: boolean | undefined;
   const adapter: PlatformAdapter = {
     target: 'web',
     googleRedirectUri: 'http://localhost:5173/',
@@ -24,8 +25,9 @@ function fakePlatform(initialRefreshToken: string | null = null) {
     localCache: { get: () => Promise.resolve(null), set: () => Promise.resolve() },
     refreshTokenStore: {
       get: () => Promise.resolve(stored),
-      set: (token) => {
+      set: (token, keep) => {
         stored = token;
+        persistent = keep;
         return Promise.resolve();
       },
       clear: () => {
@@ -34,7 +36,7 @@ function fakePlatform(initialRefreshToken: string | null = null) {
       },
     },
   };
-  return { adapter, stored: () => stored };
+  return { adapter, stored: () => stored, persistent: () => persistent };
 }
 
 describe('session', () => {
@@ -189,6 +191,32 @@ describe('session', () => {
       await session.initialize('#id_token=jeton&state=s');
 
       expect(session.error).toBe("Ce compte Google n'a pas accès à Scope.");
+    });
+  });
+
+  describe('connexion par mot de passe', () => {
+    it('ouvre la session et respecte « Se souvenir de moi »', async () => {
+      const platform = fakePlatform();
+      setPlatformForTesting(platform.adapter);
+      const login = vi.spyOn(authApi, 'loginWithPassword').mockResolvedValue(tokens('mdp'));
+      const session = useSessionStore();
+
+      await session.signInWithPassword(' steven@example.com ', 'un mot de passe', false);
+
+      expect(login).toHaveBeenCalledWith('steven@example.com', 'un mot de passe');
+      expect(session.status).toBe('authenticated');
+      expect(platform.stored()).toBe('refresh-mdp');
+      expect(platform.persistent()).toBe(false);
+    });
+
+    it('propage le refus du serveur sans ouvrir de session', async () => {
+      setPlatformForTesting(fakePlatform().adapter);
+      const refused = new ApiError({ status: 401, title: 'Connexion impossible' });
+      vi.spyOn(authApi, 'loginWithPassword').mockRejectedValue(refused);
+      const session = useSessionStore();
+
+      await expect(session.signInWithPassword('a@example.com', 'x', true)).rejects.toBe(refused);
+      expect(session.status).not.toBe('authenticated');
     });
   });
 

@@ -23,7 +23,7 @@ Conventions : [AGENTS.md](AGENTS.md). Décisions : [docs/adr](docs/adr/README.md
 
 ```bash
 cp .env.example .env                 # puis ajuster les valeurs
-docker compose up -d postgres        # base PostgreSQL locale
+docker compose up -d postgres mailpit   # base PostgreSQL et boîte mail locale
 
 cd backend
 ./gradlew bootRun --args='--spring.profiles.active=dev'   # API sur http://localhost:8080
@@ -34,6 +34,7 @@ npm run dev                          # site sur http://localhost:5173
 ```
 
 - Documentation de l'API (profil `dev`) : http://localhost:8080/api/v1/docs
+- E-mails envoyés (confirmation d'adresse, mot de passe oublié) : http://localhost:8025 (Mailpit)
 - Santé : `GET http://localhost:8080/api/v1/health`
 
 ### Extension Chrome

@@ -3,6 +3,7 @@ package com.scope.identity.internal.api;
 import com.scope.identity.internal.application.TokenPair;
 import com.scope.identity.internal.application.UserProfile;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -22,6 +23,37 @@ final class AuthDtos {
             @NotBlank @Size(max = 8192) String idToken,
             @Schema(description = "Nonce généré par le client avant la redirection vers Google")
             @NotBlank @Size(max = 256) String nonce) {
+    }
+
+    @Schema(description = "Inscription avec un e-mail et un mot de passe")
+    record RegisterRequest(
+            @Schema(description = "Adresse e-mail, à confirmer par le lien reçu")
+            @NotBlank @Email @Size(max = 320) String email,
+            @Schema(description = "Mot de passe : au moins 10 caractères, 72 octets UTF-8 au plus")
+            @NotBlank @Size(max = 200) String password,
+            @Schema(description = "Langue de l'interface, aussi utilisée pour les e-mails", allowableValues = {"fr", "en"})
+            @NotNull @Pattern(regexp = "fr|en") String language) {
+    }
+
+    @Schema(description = "Connexion avec un e-mail et un mot de passe")
+    record PasswordLoginRequest(
+            @NotBlank @Size(max = 320) String email,
+            @NotBlank @Size(max = 200) String password) {
+    }
+
+    @Schema(description = "Adresse à qui envoyer un lien")
+    record EmailRequest(@NotBlank @Email @Size(max = 320) String email) {
+    }
+
+    @Schema(description = "Jeton reçu dans un lien par e-mail")
+    record EmailTokenRequest(@NotBlank @Size(max = 256) String token) {
+    }
+
+    @Schema(description = "Nouveau mot de passe choisi grâce au lien reçu par e-mail")
+    record ResetPasswordRequest(
+            @NotBlank @Size(max = 256) String token,
+            @Schema(description = "Mot de passe : au moins 10 caractères, 72 octets UTF-8 au plus")
+            @NotBlank @Size(max = 200) String password) {
     }
 
     @Schema(description = "Refresh token à échanger ou à révoquer")

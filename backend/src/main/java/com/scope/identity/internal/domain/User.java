@@ -5,18 +5,26 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Utilisateur de Scope, identifié par son compte Google.
+ * Utilisateur de Scope.
  *
- * <p>L'identifiant Google ({@code sub}) est la clé de rapprochement : l'adresse
- * e-mail et le prénom sont recopiés à chaque connexion pour suivre les
- * changements faits côté Google.</p>
+ * <p>Deux façons de se connecter, cumulables sur un même compte (ADR 0010) :</p>
+ * <ul>
+ *   <li><strong>Google</strong> : l'identifiant Google ({@code sub}) rattache le compte ;
+ *       l'adresse et le prénom sont recopiés à chaque connexion ;</li>
+ *   <li><strong>e-mail et mot de passe</strong> : utilisable une fois l'adresse
+ *       confirmée par le lien reçu par e-mail.</li>
+ * </ul>
  *
- * <p>L'{@link #getId() identifiant Scope} est celui placé dans le claim {@code sub}
+ * <p>L'adresse e-mail est unique et stockée en minuscules ({@link #normalizeEmail}).
+ * L'{@link #getId() identifiant Scope} est celui placé dans le claim {@code sub}
  * des jetons d'accès et utilisé comme {@code owner_id} des données métier.</p>
  */
 @Entity
@@ -27,7 +35,7 @@ public class User {
     public static final String DEFAULT_LANGUAGE = "fr";
 
     /** Langues proposées par l'interface (codes ISO 639-1). */
-    public static final java.util.Set<String> SUPPORTED_LANGUAGES = java.util.Set.of("fr", "en");
+    public static final Set<String> SUPPORTED_LANGUAGES = Set.of("fr", "en");
 
     /** Longueur maximale du nom affiché. */
     public static final int MAX_DISPLAY_NAME_LENGTH = 100;
@@ -35,7 +43,8 @@ public class User {
     @Id
     private UUID id;
 
-    @Column(name = "google_subject", nullable = false, updatable = false)
+    /** Identifiant du compte Google rattaché ; {@code null} pour un compte e-mail seul. */
+    @Column(name = "google_subject")
     private String googleSubject;
 
     @Column(nullable = false)
@@ -52,6 +61,20 @@ public class User {
     @Column(name = "language", nullable = false)
     private String language = DEFAULT_LANGUAGE;
 
+    /** Hachage du mot de passe ; {@code null} si le compte n'en a pas. */
+    @Column(name = "password_hash")
+    private String passwordHash;
+
+    /** Instant de confirmation de l'adresse ; {@code null} tant qu'elle n'est pas confirmée. */
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    @Column(name = "failed_login_attempts", nullable = false)
+    private int failedLoginAttempts;
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -65,17 +88,28 @@ public class User {
     protected User() {
     }
 
-    private User(UUID id, String googleSubject, String email, String firstName, Instant now) {
-        this.id = id;
+    private User(String googleSubject, String email, String firstName, Instant now) {
+        this.id = UUID.randomUUID();
         this.googleSubject = googleSubject;
-        this.email = email;
+        this.email = normalizeEmail(email);
         this.firstName = firstName;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     /**
-     * Crée un utilisateur lors de sa première connexion.
+     * Met une adresse sous la forme stockée : sans espaces autour, en minuscules.
+     *
+     * @param email adresse saisie ou fournie par Google
+     * @return adresse normalisée
+     */
+    public static String normalizeEmail(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Crée un utilisateur lors de sa première connexion Google. L'adresse, vérifiée
+     * par Google, est considérée comme confirmée.
      *
      * @param googleSubject identifiant stable du compte Google
      * @param email adresse e-mail vérifiée par Google
@@ -84,7 +118,27 @@ public class User {
      * @return nouvel utilisateur, non encore persisté
      */
     public static User register(String googleSubject, String email, String firstName, Instant now) {
-        return new User(UUID.randomUUID(), googleSubject, email, firstName, now);
+        var user = new User(Objects.requireNonNull(googleSubject), email, firstName, now);
+        user.emailVerifiedAt = now;
+        return user;
+    }
+
+    /**
+     * Crée un compte avec un e-mail et un mot de passe. L'adresse reste à confirmer.
+     *
+     * @param email adresse saisie
+     * @param passwordHash mot de passe déjà haché
+     * @param language langue de l'interface au moment de l'inscription
+     * @param now instant de création (UTC)
+     * @return nouvel utilisateur, non encore persisté
+     * @throws IllegalArgumentException si la langue n'est pas proposée
+     */
+    public static User registerWithPassword(String email, String passwordHash, String language, Instant now) {
+        requireSupportedLanguage(language);
+        var user = new User(null, email, null, now);
+        user.passwordHash = Objects.requireNonNull(passwordHash);
+        user.language = language;
+        return user;
     }
 
     /**
@@ -95,11 +149,100 @@ public class User {
      * @param now instant de la connexion (UTC)
      */
     public void refreshProfile(String email, String firstName, Instant now) {
-        if (!Objects.equals(this.email, email) || !Objects.equals(this.firstName, firstName)) {
-            this.email = email;
+        var normalized = normalizeEmail(email);
+        if (!Objects.equals(this.email, normalized) || !Objects.equals(this.firstName, firstName)) {
+            this.email = normalized;
             this.firstName = firstName;
             this.updatedAt = now;
         }
+    }
+
+    /**
+     * Rattache un compte Google à ce compte, trouvé par son adresse.
+     *
+     * <p>Google garantit que la personne possède l'adresse : elle est donc confirmée.
+     * Si elle ne l'était pas encore, le mot de passe est effacé, car il a pu être
+     * choisi par quelqu'un d'autre lors d'une inscription jamais confirmée.</p>
+     *
+     * @param subject identifiant stable du compte Google
+     * @param firstName prénom fourni par Google
+     * @param now instant de la connexion (UTC)
+     */
+    public void linkGoogleAccount(String subject, String firstName, Instant now) {
+        if (!isEmailVerified()) {
+            passwordHash = null;
+            emailVerifiedAt = now;
+        }
+        googleSubject = Objects.requireNonNull(subject);
+        this.firstName = firstName;
+        updatedAt = now;
+    }
+
+    /**
+     * Confirme l'adresse e-mail. Sans effet si elle l'est déjà.
+     *
+     * @param now instant de la confirmation (UTC)
+     */
+    public void confirmEmail(Instant now) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = now;
+            updatedAt = now;
+        }
+    }
+
+    /**
+     * Remplace le mot de passe après une réinitialisation par e-mail : l'adresse est
+     * ainsi prouvée, donc confirmée, et un éventuel blocage est levé.
+     *
+     * @param newPasswordHash nouveau mot de passe déjà haché
+     * @param now instant de la modification (UTC)
+     */
+    public void resetPassword(String newPasswordHash, Instant now) {
+        passwordHash = Objects.requireNonNull(newPasswordHash);
+        confirmEmail(now);
+        failedLoginAttempts = 0;
+        lockedUntil = null;
+        updatedAt = now;
+    }
+
+    /**
+     * Compte un échec de connexion ; au-delà du seuil, bloque la connexion par mot
+     * de passe pendant la durée donnée et repart de zéro.
+     *
+     * @param maxAttempts nombre d'échecs consécutifs tolérés
+     * @param lockDuration durée du blocage
+     * @param now instant de l'échec (UTC)
+     */
+    public void recordFailedLogin(int maxAttempts, Duration lockDuration, Instant now) {
+        failedLoginAttempts += 1;
+        if (failedLoginAttempts >= maxAttempts) {
+            lockedUntil = now.plus(lockDuration);
+            failedLoginAttempts = 0;
+        }
+    }
+
+    /** Remet le compteur d'échecs à zéro après une connexion réussie. */
+    public void recordSuccessfulLogin() {
+        failedLoginAttempts = 0;
+        lockedUntil = null;
+    }
+
+    /**
+     * @param now instant de référence
+     * @return vrai si la connexion par mot de passe est bloquée à cet instant
+     */
+    public boolean isLockedAt(Instant now) {
+        return lockedUntil != null && now.isBefore(lockedUntil);
+    }
+
+    /** @return vrai si l'adresse e-mail est confirmée */
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    /** @return vrai si le compte peut se connecter avec un mot de passe */
+    public boolean hasPassword() {
+        return passwordHash != null;
     }
 
     /**
@@ -111,9 +254,7 @@ public class User {
      * @throws IllegalArgumentException si la langue n'est pas proposée ou si le nom est trop long
      */
     public void changeSettings(String displayName, String language, Instant now) {
-        if (!SUPPORTED_LANGUAGES.contains(language)) {
-            throw new IllegalArgumentException("Langue non prise en charge : " + language);
-        }
+        requireSupportedLanguage(language);
         var name = displayName == null || displayName.isBlank() ? null : displayName.strip();
         if (name != null && name.length() > MAX_DISPLAY_NAME_LENGTH) {
             throw new IllegalArgumentException("Nom trop long");
@@ -122,6 +263,12 @@ public class User {
             this.displayName = name;
             this.language = language;
             this.updatedAt = now;
+        }
+    }
+
+    private static void requireSupportedLanguage(String language) {
+        if (!SUPPORTED_LANGUAGES.contains(language)) {
+            throw new IllegalArgumentException("Langue non prise en charge : " + language);
         }
     }
 
@@ -147,6 +294,22 @@ public class User {
 
     public String getFirstName() {
         return firstName;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public Instant getEmailVerifiedAt() {
+        return emailVerifiedAt;
+    }
+
+    public int getFailedLoginAttempts() {
+        return failedLoginAttempts;
+    }
+
+    public Instant getLockedUntil() {
+        return lockedUntil;
     }
 
     public Instant getCreatedAt() {

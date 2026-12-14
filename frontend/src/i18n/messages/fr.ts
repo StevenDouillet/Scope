@@ -7,6 +7,7 @@
  */
 export const fr = {
   auth: {
+    back: 'Retour à la connexion',
     email: {
       address: 'Adresse e-mail',
       forgot: 'Mot de passe oublié ?',
@@ -14,21 +15,69 @@ export const fr = {
       password: 'Mot de passe',
       remember: 'Se souvenir de moi',
       showPassword: 'Afficher le mot de passe',
-      soon: 'La connexion par e-mail arrive bientôt. Utilise Google pour le moment.',
       submit: 'Se connecter',
+      submitting: 'Connexion…',
+    },
+    errors: {
+      accountLocked:
+        'Trop de tentatives. Réessaie dans 15 minutes ou réinitialise ton mot de passe.',
+      emailNotVerified: "Ton adresse n'est pas encore confirmée. Ouvre le lien reçu par e-mail.",
+      invalidCredentials: 'E-mail ou mot de passe incorrect.',
+      invalidEmail: 'Saisis une adresse e-mail valide.',
+      invalidLink: "Ce lien n'est plus valide. Demande-en un nouveau.",
+      mailUnavailable: "L'e-mail n'a pas pu être envoyé. Réessaie dans quelques minutes.",
+      required: 'Saisis ton adresse et ton mot de passe.',
+      weakPassword: "Choisis un mot de passe d'au moins 10 caractères.",
     },
     expired: 'La connexion a expiré, recommence.',
     failed: 'La connexion a échoué.',
+    forgot: {
+      sentText: 'Si un compte existe pour {email}, tu vas recevoir un lien valable 1 heure.',
+      sentTitle: 'Vérifie ta boîte mail',
+      submit: 'Envoyer le lien',
+      tagline: 'Indique ton adresse : tu recevras un lien pour choisir un nouveau mot de passe.',
+      title: 'Mot de passe oublié',
+    },
     google: 'Se connecter avec Google',
     googleFailed: 'La connexion Google a échoué.',
     googleNotConfigured: 'Connexion Google non configurée (VITE_GOOGLE_CLIENT_ID).',
+    newLink: 'Demander un nouveau lien',
     or: 'ou',
+    register: {
+      google: "S'inscrire avec Google",
+      passwordHint: 'Au moins 10 caractères.',
+      sentText: 'Un lien de confirmation a été envoyé à {email}. Ouvre-le pour activer ton compte.',
+      sentTitle: 'Vérifie ta boîte mail',
+      submit: 'Créer mon compte',
+      submitting: 'Création du compte…',
+      tagline: 'Quelques secondes pour retrouver tes tâches, projets et candidatures.',
+      title: 'Créer un compte',
+    },
+    reset: {
+      password: 'Nouveau mot de passe',
+      submit: 'Enregistrer et me connecter',
+      tagline: 'Choisis un nouveau mot de passe pour ton compte.',
+      title: 'Nouveau mot de passe',
+    },
+    signin: {
+      action: 'Se connecter',
+      question: 'Déjà un compte ?',
+    },
     signup: {
       action: "S'inscrire",
       question: 'Pas encore de compte ?',
     },
     tagline: "Ton espace de travail : tâches, projets, recherche d'emploi.",
     title: 'Connexion',
+    verify: {
+      failedText:
+        "Ce lien de confirmation n'est plus valide. Indique ton adresse pour en recevoir un nouveau.",
+      failedTitle: 'Lien expiré',
+      pending: 'Un instant, on vérifie le lien…',
+      resend: 'Renvoyer le lien',
+      resent: 'Si cette adresse attend une confirmation, un nouveau lien vient de partir.',
+      title: 'Confirmation de ton adresse',
+    },
   },
   common: {
     add: 'Ajouter',

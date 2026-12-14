@@ -1,9 +1,24 @@
-import type { Router } from 'vue-router';
+import type { LocationQueryValue, Router } from 'vue-router';
 import { useSessionStore } from '@/stores/session';
 
 /**
+ * Page où revenir après la connexion : le paramètre `redirect` s'il désigne une
+ * page de l'application, la vue d'ensemble sinon (jamais un autre site).
+ *
+ * @param redirect - Valeur de `route.query.redirect`.
+ */
+export function redirectTarget(
+  redirect: LocationQueryValue | LocationQueryValue[] | undefined,
+): string {
+  return typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+    ? redirect
+    : '/';
+}
+
+/**
  * Protège les pages : sans session, redirection vers `/login` en mémorisant la
- * page demandée ; une fois connecté, `/login` renvoie vers la page demandée.
+ * page demandée ; une fois connecté, les pages réservées aux visiteurs (connexion,
+ * inscription, mot de passe oublié) renvoient vers la page demandée.
  *
  * Chaque navigation attend que la session initiale soit connue, pour ne pas
  * afficher la page de connexion pendant la restauration silencieuse.
@@ -20,9 +35,8 @@ export function installAuthGuard(router: Router): void {
     if (!authenticated && !to.meta.public) {
       return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } };
     }
-    if (authenticated && to.name === 'login') {
-      const redirect = typeof to.query.redirect === 'string' ? to.query.redirect : '/';
-      return redirect.startsWith('/') ? redirect : '/';
+    if (authenticated && to.meta.guestOnly) {
+      return redirectTarget(to.query.redirect);
     }
     return true;
   });
