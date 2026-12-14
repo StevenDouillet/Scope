@@ -12,8 +12,8 @@ export { saveErrorMessage } from '@/features/workitems/useServerSync';
  * Tâches de la page et actions associées.
  *
  * L'état appartient à la page (pas de store global) et vient toujours du
- * serveur : chaque action applique d'abord le changement à l'écran pour garder
- * la réactivité de l'application existante, l'envoie à l'API, puis recharge
+ * serveur : chaque action applique d'abord le changement à l'écran pour rester
+ * réactive, l'envoie à l'API, puis recharge
  * tâches et étiquettes (un renommage peut changer les étiquettes des autres
  * cartes). En cas d'échec, le rechargement rétablit l'état réel et un message
  * est affiché.

@@ -22,9 +22,7 @@ declare module 'vue-router' {
 /**
  * Pages de l'application, dans l'ordre du menu.
  *
- * Les chemins sont en anglais (convention de nommage) ; les anciens chemins
- * français de l'extension Homebase (`#/meteo`, `#/taches`…) sont redirigés
- * pour ne pas casser les favoris existants.
+ * Un chemin inconnu ramène à la vue d'ensemble.
  */
 export const routes: RouteRecordRaw[] = [
   {
@@ -75,11 +73,6 @@ export const routes: RouteRecordRaw[] = [
     name: 'settings',
     component: () => import('@/features/settings/SettingsPage.vue'),
   },
-  { path: '/meteo', redirect: '/weather' },
-  { path: '/taches', redirect: '/tasks' },
-  { path: '/projets', redirect: '/projects' },
-  { path: '/emploi', redirect: '/job-search' },
-  { path: '/raccourcis', redirect: '/shortcuts' },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];
 

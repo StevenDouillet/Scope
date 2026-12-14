@@ -66,7 +66,7 @@ export function useJobApplications() {
     return persist(() => jobApplicationsApi.update(id, changes));
   }
 
-  /** Ajoute une candidature et confirme par un message, comme l'existant. */
+  /** Ajoute une candidature et confirme par un message. */
   async function add(input: NewJobApplication): Promise<void> {
     const company = input.company.trim();
     if (!company) return;

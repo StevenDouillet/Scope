@@ -26,7 +26,7 @@ export const TASK_COLUMNS: readonly KanbanColumn<TaskStatus>[] = TASK_STATUSES.m
   color: COLUMN_COLORS[status.value],
 }));
 
-/** Longueur maximale d'un titre saisi (comme l'application existante). */
+/** Longueur maximale d'un titre saisi. */
 export const TASK_TITLE_MAX_LENGTH = 140;
 
 const STATUS_ORDER: Record<TaskStatus, number> = { DOING: 0, TODO: 1, WAITING: 2, DONE: 3 };

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-/** Durée d'affichage d'un message, identique à l'application existante. */
+/** Durée d'affichage d'un message. */
 export const TOAST_DURATION_MS = 2600;
 
 /**

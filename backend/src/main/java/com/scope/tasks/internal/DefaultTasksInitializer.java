@@ -7,8 +7,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Tâches d'exemple créées à la première connexion (F-18), qui expliquent
- * comment utiliser le kanban. Mêmes libellés que l'application existante.
+ * Tâches d'exemple créées à la première connexion, qui expliquent
+ * comment utiliser le kanban.
  */
 @Component
 class DefaultTasksInitializer implements NewUserInitializer {

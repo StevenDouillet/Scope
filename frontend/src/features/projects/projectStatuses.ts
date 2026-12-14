@@ -24,7 +24,7 @@ const COLUMN_COLORS: Record<ProjectStatus, string> = {
   DONE: 'var(--color-success)',
 };
 
-/** Colonnes du kanban, titres au pluriel comme l'application existante. */
+/** Colonnes du kanban, titres au pluriel. */
 export const PROJECT_COLUMNS: readonly KanbanColumn<ProjectStatus>[] = PROJECT_STATUSES.map(
   (status) => ({
     value: status.value,
@@ -35,7 +35,7 @@ export const PROJECT_COLUMNS: readonly KanbanColumn<ProjectStatus>[] = PROJECT_S
   }),
 );
 
-/** Longueurs maximales saisies (comme l'application existante). */
+/** Longueurs maximales saisies. */
 export const PROJECT_TITLE_MAX_LENGTH = 140;
 export const SUBTASK_TITLE_MAX_LENGTH = 120;
 

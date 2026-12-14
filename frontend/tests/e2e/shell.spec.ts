@@ -37,13 +37,6 @@ test.describe("coque de l'application", () => {
     await expect(page.locator('.board')).toBeVisible();
   });
 
-  test('redirige les anciens liens Homebase', async ({ page }) => {
-    await page.goto('/#/emploi');
-
-    await expect(page).toHaveURL(/#\/job-search$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Recherche d'emploi");
-  });
-
   test('replie la barre avec la touche B et mémorise le choix', async ({ page }) => {
     await page.goto('/');
     const sidebar = page.locator('.sidebar');

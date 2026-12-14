@@ -9,7 +9,7 @@ import {
 import { aProject } from './testing';
 
 describe('statuts des projets', () => {
-  it('intitule les colonnes au pluriel comme l’existant', () => {
+  it('intitule les colonnes au pluriel', () => {
     expect(PROJECT_COLUMNS.map((column) => column.label)).toEqual([
       'Idées',
       'En cours',

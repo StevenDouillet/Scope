@@ -13,8 +13,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Étiquettes déduites automatiquement des libellés, sans configuration
- * (port fidèle de {@code domain/tags.ts}) :
+ * Étiquettes déduites automatiquement des libellés, sans configuration :
  * <ul>
  *   <li>{@code #mot} explicite n'importe où dans le texte ;</li>
  *   <li>premier mot partagé par au moins deux éléments (« Site … », « TT … ») ;</li>

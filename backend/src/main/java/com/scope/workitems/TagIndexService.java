@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * Étiquettes automatiques d'un utilisateur.
  *
- * <p>Comme dans l'application existante, l'index est calculé sur les libellés des
+ * <p>L'index est calculé sur les libellés des
  * <strong>tâches et des projets</strong> ({@link #TAGGED_TYPES}) : une étiquette
  * « TT » relie les deux pages. Les candidatures n'en font pas partie.</p>
  */

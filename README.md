@@ -2,8 +2,6 @@
 
 Espace de travail personnel : tâches, projets, recherche d'emploi, météo et raccourcis, accessible depuis un site web et depuis la page « Nouvel onglet » de Chrome.
 
-Scope remplace l'extension Chrome « Homebase » (conservée dans `legacy/` jusqu'à la bascule).
-
 ## Architecture
 
 ```text
@@ -11,7 +9,7 @@ Site web / extension Chrome (Vue 3)  ──HTTPS / REST──►  Backend Spring
                                                               └──►  API externes (météo, géocodage)
 ```
 
-Conventions : [AGENTS.md](AGENTS.md). Décisions : [docs/adr](docs/adr/README.md). Audit et plan de migration : [docs/migration](docs/migration/AUDIT.md).
+Conventions : [AGENTS.md](AGENTS.md). Décisions : [docs/adr](docs/adr/README.md). Documentation : [docs](docs/README.md).
 
 ## Prérequis
 
@@ -53,7 +51,6 @@ Puis `chrome://extensions` → « Charger l'extension non empaquetée » → `fr
 cd backend && ./gradlew check        # tests JUnit, test de modularité, couverture JaCoCo
 cd frontend && npm run verify        # types, lint, tests unitaires, builds web + extension
 cd frontend && npm run test:e2e      # tests Playwright
-cd frontend && npm run test:visual   # comparaison visuelle avec l'ancienne extension (build legacy requis)
 ```
 
 Les tests de persistance (Testcontainers) sont ignorés si Docker n'est pas disponible ; ils tournent toujours en CI.

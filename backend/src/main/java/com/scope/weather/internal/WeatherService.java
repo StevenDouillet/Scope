@@ -62,7 +62,7 @@ class WeatherService {
         }
     }
 
-    /** Conversion fidèle à {@code toForecast} de l'application existante (valeurs manquantes → 0). */
+    /** Conversion de la réponse Open-Meteo (valeurs manquantes → 0). */
     static ForecastResponse toForecast(OpenMeteoResponse raw) {
         var c = raw.current();
         var current = new Current(c.time(), c.temperature(), c.apparentTemperature(), c.humidity(), c.windSpeed(),

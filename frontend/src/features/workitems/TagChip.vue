@@ -36,7 +36,7 @@ const hue = computed(() => tagHue(props.tag.key));
 <style scoped lang="scss">
 @use '@/styles/abstracts' as *;
 
-// Couleurs dérivées de la teinte de l'étiquette (formules de l'application existante).
+// Couleurs dérivées de la teinte de l'étiquette.
 .chip {
   font-size: $font-size-11;
   font-weight: $font-weight-semibold;

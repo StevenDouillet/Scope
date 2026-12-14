@@ -14,7 +14,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * Agrège les échéances des trois handlers (port de {@code upcomingDeadlines}).
+ * Agrège les échéances des trois handlers.
  * Les éléments clos (terminés, refusés) sont exclus par les handlers.
  */
 @Service

@@ -1,6 +1,5 @@
 /**
- * Jeu de tâches commun aux tests e2e et à la comparaison visuelle avec
- * l'application existante. Les échéances sont relatives au jour du test pour
+ * Jeu de tâches des tests e2e. Les échéances sont relatives au jour du test pour
  * que les libellés (« Demain », « En retard de 3 j ») soient stables.
  */
 export interface SampleTask {

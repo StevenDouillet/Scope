@@ -5,7 +5,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Prévision renvoyée au client, au format du modèle de l'application existante.
+ * Prévision renvoyée au client.
  * Les heures sont locales au lieu demandé ({@code timezone=auto}).
  */
 @Schema(description = "Prévision météo : maintenant, heure par heure, jour par jour")

@@ -44,7 +44,7 @@ export interface DailyForecast {
   uvIndexMax: number | null;
 }
 
-/** Prévision Open-Meteo, au format de l'application existante. */
+/** Prévision Open-Meteo, telle que renvoyée par le backend. */
 export interface Forecast {
   current: CurrentWeather;
   hourly: HourlyPoint[];

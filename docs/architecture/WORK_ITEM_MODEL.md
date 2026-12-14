@@ -1,22 +1,8 @@
 # Modèle commun `WorkItem` — tâches, projets, candidatures
 
-> Issu de l'audit des modèles existants (`src/lib/models/index.ts`, `src/lib/domain/*`). Décisions liées : [ADR 0001](../adr/0001-no-workspaces.md) (pas de workspace), [ADR 0002](../adr/0002-job-search-domain.md) (module `jobsearch`).
+> Décisions liées : [ADR 0001](../adr/0001-no-workspaces.md) (pas de workspace), [ADR 0002](../adr/0002-job-search-domain.md) (module `jobsearch`).
 
-## 1. Les trois modèles actuels
-
-| Propriété (Svelte) | Task | Project | JobApplication |
-|---|---|---|---|
-| `id` | ✓ | ✓ | ✓ |
-| titre | `text` | `text` | *aucun* : `company` + `role` (affiché « Entreprise · Poste ») |
-| `status` | `todo / doing / waiting / done` | `idea / active / paused / done` | `wishlist / applied / interview / offer / rejected` |
-| `created` | ✓ | ✓ | ✓ |
-| `deadline` (AAAA-MM-JJ, facultative) | ✓ | ✓ | ✓ |
-| `prio` | ✓ | — | — |
-| `subtasks` + progression | — | ✓ | — |
-| `url`, `notes` | — | — | ✓ |
-| `appliedAt`, `updated` (relance) | — | — | ✓ |
-
-## 2. Propriétés réellement communes
+## 1. Propriétés réellement communes
 
 Retenues car elles ont **la même signification métier** pour les trois types :
 
@@ -28,7 +14,7 @@ Retenues car elles ont **la même signification métier** pour les trois types :
 | `deadline` (`LocalDate`, facultative) | même règle d'affichage et même carte « Deadlines du mois » pour les trois |
 | `createdAt`, `updatedAt` (`Instant`, UTC) | techniques |
 | **état « clos »** | notion commune *derrière* des statuts différents : tâche `done`, projet `done`, candidature `rejected`. Sert à exclure des deadlines et à barrer le badge. |
-| étiquettes | calculées sur `title`. Comme dans l'application existante, l'index porte sur les **tâches et les projets** (`TagIndexService.TAGGED_TYPES`) ; les candidatures n'en font pas partie (choix validé le 14/12/2026) |
+| étiquettes | calculées sur `title`. L'index porte sur les **tâches et les projets** (`TagIndexService.TAGGED_TYPES`) ; les candidatures n'en font pas partie (choix validé le 14/12/2026) |
 
 **Non mutualisées** :
 - le **statut** : trois enums distincts, avec des transitions propres (la candidature date `appliedAt` au premier passage hors `WISHLIST` ; le badge de tâche cycle `todo → doing → waiting → todo`). Le contrat commun expose seulement `boolean isClosed()` ;
@@ -36,7 +22,7 @@ Retenues car elles ont **la même signification métier** pour les trois types :
 - l'archivage : **n'existe pas** dans l'application → pas d'opération `archive` (le cahier des charges l'illustrait, mais il dit de ne garder que les opérations réellement communes) ;
 - description, couleur, dates de début : n'existent pas.
 
-## 3. Contrat backend
+## 2. Contrat backend
 
 ```java
 package com.scope.workitems;
@@ -101,9 +87,9 @@ Implémentations : `TaskWorkItemHandler` (module `tasks`), `ProjectWorkItemHandl
 Services transverses dans `workitems` qui l'utilisent :
 - `UpcomingDeadlineService` : agrège les trois handlers, trie (retards d'abord, puis libellé), fenêtre de 31 jours. La date du jour est celle **de l'utilisateur** : `GET /api/v1/work-items/deadlines?today=AAAA-MM-JJ` (date UTC du serveur par défaut), car l'échéance est une date sans heure ;
 - `WorkItemStatsService` : par type, nombre d'éléments, éléments ouverts et décompte par statut (zéros compris), pour les indicateurs de la vue d'ensemble : `GET /api/v1/work-items/stats` ;
-- `TagIndexService` : port Java de `domain/tags.ts` (classe `TagIndex`) (premier mot partagé par ≥ 2 éléments, `#tag` explicite, liste de verbes ignorés), appliqué aux titres des tâches et des projets. `GET /api/v1/work-items/tags` renvoie les étiquettes et leur nombre d'éléments (barre de filtre).
+- `TagIndexService` : classe `TagIndex` (premier mot partagé par ≥ 2 éléments, `#tag` explicite, liste de verbes ignorés), appliqué aux titres des tâches et des projets. `GET /api/v1/work-items/tags` renvoie les étiquettes et leur nombre d'éléments (barre de filtre).
 
-## 4. Dépendances Spring Modulith
+## 3. Dépendances Spring Modulith
 
 ```text
 tasks ──────────┐
@@ -111,11 +97,11 @@ projects ───────┼──► workitems
 jobsearch ──────┘
 ```
 
-Il n'y a pas de module `dashboard` : la vue d'ensemble est composée par le front, qui appelle les endpoints des modules ; les « Deadlines du mois » et les indicateurs viennent de `GET /api/v1/work-items/deadlines` et `GET /api/v1/work-items/stats` (voir FEATURE_MATRIX F-10, F-11, F-14).
+Il n'y a pas de module `dashboard` : la vue d'ensemble est composée par le front, qui appelle les endpoints des modules ; les « Deadlines du mois » et les indicateurs viennent de `GET /api/v1/work-items/deadlines` et `GET /api/v1/work-items/stats`.
 
 `workitems` ne dépend d'aucun des trois modules : il ne connaît que l'interface `WorkItemHandler`. Vérifié par `ApplicationModules.of(...).verify()`.
 
-## 5. Persistance
+## 4. Persistance
 
 **Trois tables indépendantes**, pas d'héritage JPA, pas de table unique :
 
@@ -125,7 +111,7 @@ Il n'y a pas de module `dashboard` : la vue d'ensemble est composée par le fron
 
 Colonnes techniques partagées via une `@MappedSuperclass` `WorkItemEntity` (`id`, `owner_id`, `deadline`, `created_at`, `updated_at`, `version` pour le verrouillage optimiste). Statuts stockés en `varchar` + contrainte `CHECK`.
 
-## 6. Frontend
+## 5. Frontend
 
 ```typescript
 export type WorkItemType = 'TASK' | 'PROJECT' | 'JOB_APPLICATION'
@@ -150,20 +136,20 @@ export type WorkItem = Task | Project | JobApplication
 
 Types générés depuis OpenAPI. Composants communs : `KanbanBoard` (générique sur le statut), `DeadlineBadge`, `TagChip`/`TagBar`, `WorkItemEditDialog` (coque commune : titre de modale, deadline, boutons) avec trois formulaires spécifiques injectés par slot. Les cartes restent spécifiques (`TaskCard`, `ProjectCard`, `JobApplicationCard`).
 
-## 7. Tests prévus
+## 6. Tests prévus
 
 - Registre : résolution des 3 types, type manquant, doublon, type non pris en charge.
 - Chaque handler : délégation et respect des règles du type (ex. candidature `REJECTED` = close).
-- `UpcomingDeadlineService` : reprise des cas de `deadlines.test.ts`.
-- `TagIndexService` : reprise des cas de `tags.test.ts` avec la vraie liste de l'utilisateur.
+- `UpcomingDeadlineService` : tri, fenêtre de 31 jours et exclusion des éléments clos.
+- `TagIndexService` : étiquettes calculées sur la vraie liste de l'utilisateur.
 - Isolation : un élément d'un autre utilisateur est introuvable (404, pas 403, pour ne pas révéler son existence).
 - `ModularityTest`.
 
-## 8. Données de départ
+## 7. Données de départ
 
-À la création d'un utilisateur, `identity` appelle les `NewUserInitializer` (interface publique d'`identity`, implémentée par les modules métier) dans la même transaction. Le module `tasks` y crée les deux tâches d'exemple de l'application existante. Le sens des dépendances reste module métier → `identity`.
+À la création d'un utilisateur, `identity` appelle les `NewUserInitializer` (interface publique d'`identity`, implémentée par les modules métier) dans la même transaction. Le module `tasks` y crée deux tâches d'exemple. Le sens des dépendances reste module métier → `identity`.
 
-## 9. Conventions d'API validées (phase 3)
+## 8. Conventions d'API validées (phase 3)
 
 - **Modification par `PUT`** : la modification d'un élément (tâche, projet, candidature) envoie son état complet par `PUT /{type}/{id}`, quelle que soit l'action à l'écran (statut, priorité, renommage, deadline). Pas de `PATCH` champ par champ : un seul chemin à tester, et le retrait d'une deadline (`null`) reste sans ambiguïté.
 - **Échec d'enregistrement** : l'interface applique la modification tout de suite, l'envoie au serveur, puis recharge l'état du serveur. En cas d'échec, l'élément revient à son état réel et le message « La modification n'a pas pu être enregistrée. » s'affiche à l'emplacement du toast habituel.

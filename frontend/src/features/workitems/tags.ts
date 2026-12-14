@@ -14,8 +14,7 @@ export interface TagCount extends Tag {
 const TAG_HUES = [262, 210, 32, 150, 330, 190, 0, 95] as const;
 
 /**
- * Teinte stable d'une étiquette : la même couleur partout et sur tous les appareils
- * (port de `tagHue` de l'application existante).
+ * Teinte stable d'une étiquette : la même couleur partout et sur tous les appareils.
  */
 export function tagHue(key: string): number {
   let hash = 0;

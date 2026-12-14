@@ -17,7 +17,7 @@ class WebUrlsTest {
     class Normalize {
 
         @Test
-        @DisplayName("Complète le schéma manquant comme l'application existante")
+        @DisplayName("Complète le schéma manquant")
         void shouldAddHttps() {
             assertThat(WebUrls.normalize(" acme.fr/jobs ")).isEqualTo("https://acme.fr/jobs");
             assertThat(WebUrls.normalize("http://acme.fr")).isEqualTo("http://acme.fr");

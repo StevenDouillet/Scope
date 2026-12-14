@@ -9,7 +9,7 @@ export interface WeatherCondition {
   icon: WeatherIconKind;
 }
 
-/** Code WMO renvoyé par Open-Meteo → libellé (langue courante) et pictogramme (repris de l'existant). */
+/** Code WMO renvoyé par Open-Meteo → libellé (langue courante) et pictogramme. */
 export function weatherCondition(code: number, isDay = true): WeatherCondition {
   if (code === 0)
     return isDay

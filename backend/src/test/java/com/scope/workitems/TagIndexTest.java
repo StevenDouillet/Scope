@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Étiquettes automatiques")
 class TagIndexTest {
 
-    /** Libellés réels de l'utilisateur (repris de {@code domain/__fixtures__.ts}, sans les sous-tâches). */
+    /** Libellés réels de l'utilisateur, sans les sous-tâches. */
     private static final List<String> SAMPLE_TITLES = Arrays.stream("""
             Site TireBreakerz
             Site SweetDanses

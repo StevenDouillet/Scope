@@ -25,7 +25,7 @@ class DefaultUpcomingDeadlineServiceTest {
         @Test
         @DisplayName("Liste les échéances ouvertes à moins d'un mois, retards en tête")
         void shouldListOpenDeadlinesWithinWindow() {
-            // Given : cas repris de deadlines.test.ts
+            // Given
             var tasks = new FakeWorkItemHandler(WorkItemType.TASK, List.of(
                     item(WorkItemType.TASK, "loin", "2027-02-01", false),
                     item(WorkItemType.TASK, "bientot", "2026-12-20", false),

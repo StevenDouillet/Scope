@@ -1,16 +1,12 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-/** Clé de stockage de la préférence (propre à l'appareil, ADR / audit D8). */
+/** Clé de stockage de la préférence (propre à l'appareil). */
 export const SIDEBAR_STORAGE_KEY = 'scope.sidebar-collapsed';
-/** Clé utilisée par l'ancienne extension Homebase, lue une seule fois pour reprendre la préférence. */
-export const LEGACY_SIDEBAR_STORAGE_KEY = 'hb_sidebar_collapsed';
 
 function readCollapsed(): boolean {
   try {
-    const value =
-      localStorage.getItem(SIDEBAR_STORAGE_KEY) ?? localStorage.getItem(LEGACY_SIDEBAR_STORAGE_KEY);
-    return value === '1';
+    return localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
   } catch {
     return false;
   }

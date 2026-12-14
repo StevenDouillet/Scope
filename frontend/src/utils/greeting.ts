@@ -1,7 +1,7 @@
 import { t } from '@/i18n';
 
 /**
- * Formule d'accueil selon l'heure locale, reprise de l'application existante.
+ * Formule d'accueil selon l'heure locale.
  *
  * - avant 5 h : « Bonne nuit » ;
  * - avant 12 h : « Bonjour » ;

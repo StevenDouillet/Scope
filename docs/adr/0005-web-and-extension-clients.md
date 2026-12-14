@@ -11,4 +11,4 @@
 - L'URL de l'API vient de `VITE_API_BASE_URL`.
 
 ## Conséquences
-L'extension Svelte actuelle (« Homebase ») reste installée jusqu'à la bascule (phase 7). La nouvelle extension, nommée **Scope** dans le manifest, garde le même ID : elle la remplacera sur place sans perdre l'accès aux données `hb_*` à importer.
+L'extension s'appelle **Scope** dans le manifest. Sa clé publique fixe lui garde le même ID sur toutes les installations : l'URI de redirection de la connexion Google (`https://<id>.chromiumapp.org/`) en dépend.

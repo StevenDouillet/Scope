@@ -310,7 +310,7 @@ h3 {
   font-weight: $font-weight-strong;
 }
 
-// Largeur native du champ, comme l'application existante.
+// Largeur native du champ.
 .project__new-subtask {
   padding: $space-6 $space-10;
   font-size: $font-size-13;

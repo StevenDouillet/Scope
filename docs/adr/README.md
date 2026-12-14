@@ -17,4 +17,3 @@ Format : contexte, décision, conséquences. Une décision remplacée n'est pas 
 ## Conventions de nom
 
 - Produit : **Scope**. Packages Java `com.scope.*`, artefact Gradle `scope-backend`, paquet npm `scope-frontend`, conteneurs `scope-*`, base PostgreSQL `scope`.
-- « Homebase » ne désigne que l'ancienne extension (`legacy/`) et ses clés de stockage `hb_*`, lues une seule fois lors de l'import des données.

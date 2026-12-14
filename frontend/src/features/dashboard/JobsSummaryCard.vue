@@ -46,7 +46,7 @@ const statusLabel = (job: JobApplication): string =>
 
     <div v-for="job in highlights" :key="job.id" class="line jobs-summary__line">
       <span>
-        <!-- Pas d’espace avant « · » : rendu identique à l’existant. -->
+        <!-- Pas d’espace avant « · » : rendu voulu. -->
         <b>{{ job.company }}</b><small v-if="job.role">· {{ job.role }}</small>
       </span>
       <span v-if="needsFollowUp(job, now)" class="tag warn">{{

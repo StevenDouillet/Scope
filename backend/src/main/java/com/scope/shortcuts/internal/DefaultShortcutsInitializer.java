@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/** Raccourcis par défaut d'un nouvel utilisateur, identiques à l'application existante. */
+/** Raccourcis par défaut d'un nouvel utilisateur. */
 @Component
 class DefaultShortcutsInitializer implements NewUserInitializer {
 

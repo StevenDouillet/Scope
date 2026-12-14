@@ -16,7 +16,7 @@ export const router = createRouter({
 
 installAuthGuard(router);
 
-// Chaque changement de page repart en haut, comme dans l'application existante.
+// Chaque changement de page repart en haut.
 router.afterEach((to, from) => {
   if (to.path !== from.path) window.scrollTo(0, 0);
 });

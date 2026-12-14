@@ -8,7 +8,7 @@ describe('dates', () => {
     expect(isoWeek(new Date(2027, 0, 4))).toBe(1);
   });
 
-  it('formate comme l’existant', () => {
+  it('formate dates, heures et progression du jour', () => {
     expect(longDate(new Date(2026, 11, 14))).toBe('Lundi 14 décembre 2026');
     expect(isoTime('2026-12-14T09:05')).toBe('09:05');
     expect(isoTime(undefined)).toBe('--:--');

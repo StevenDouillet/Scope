@@ -3,7 +3,7 @@ import { onScopeDispose, shallowRef, type ShallowRef } from 'vue';
 /**
  * Heure courante, rafraîchie à intervalle régulier tant que le composant vit.
  *
- * @param intervalMs - Période de rafraîchissement (1 s par défaut, comme l'horloge existante).
+ * @param intervalMs - Période de rafraîchissement (1 s par défaut).
  */
 export function useNow(intervalMs = 1000): ShallowRef<Date> {
   const now = shallowRef(new Date());

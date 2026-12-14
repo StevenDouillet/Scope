@@ -1,6 +1,6 @@
 import type { Shortcut } from '@/services/api/shortcutsApi';
 
-/** Longueur maximale d'un nom saisi (comme l'application existante). */
+/** Longueur maximale d'un nom saisi. */
 export const SHORTCUT_NAME_MAX_LENGTH = 30;
 
 /** Déplace le raccourci `fromId` à la position qu'occupe `toId`. */

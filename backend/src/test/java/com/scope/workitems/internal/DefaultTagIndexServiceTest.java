@@ -36,7 +36,7 @@ class DefaultTagIndexServiceTest {
         }
 
         @Test
-        @DisplayName("Ignore les candidatures, comme l'application existante")
+        @DisplayName("Ignore les candidatures")
         void shouldIgnoreJobApplications() {
             // Given
             var service = new DefaultTagIndexService(new WorkItemHandlerRegistry(List.of(

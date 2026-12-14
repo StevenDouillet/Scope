@@ -31,7 +31,7 @@ export function useShortcuts() {
     }
   }
 
-  /** Ajoute un raccourci et confirme par un message, comme l'existant. */
+  /** Ajoute un raccourci et confirme par un message. */
   async function add(name: string, url: string): Promise<boolean> {
     const trimmedName = name.trim();
     if (!trimmedName || !url.trim()) return false;

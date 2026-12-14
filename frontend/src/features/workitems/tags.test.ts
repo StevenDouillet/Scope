@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { filterByTag, tagHue } from './tags';
 
 describe('étiquettes', () => {
-  it('donne une teinte stable, identique à l’application existante', () => {
+  it('donne une teinte stable, prise dans la palette', () => {
     expect(tagHue('tt')).toBe(tagHue('tt'));
     // Valeur calculée par la fonction d'origine (charCodeAt) pour une clé ASCII.
     let h = 0;

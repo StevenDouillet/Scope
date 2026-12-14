@@ -35,7 +35,7 @@ describe('prévision', () => {
     expect(nextRain(forecastWith([0, 0, 10, 20]))).toBeNull();
   });
 
-  it('traduit les codes WMO comme l’existant', () => {
+  it('traduit les codes WMO', () => {
     expect(weatherCondition(0)).toEqual({ label: 'Ensoleillé', icon: 'sun' });
     expect(weatherCondition(0, false)).toEqual({ label: 'Ciel dégagé', icon: 'moon' });
     expect(weatherCondition(65).label).toBe('Forte pluie');

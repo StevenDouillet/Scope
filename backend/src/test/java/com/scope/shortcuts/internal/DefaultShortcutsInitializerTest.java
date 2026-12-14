@@ -29,7 +29,7 @@ class DefaultShortcutsInitializerTest {
     class Initialize {
 
         @Test
-        @DisplayName("Crée les huit raccourcis de l'application existante, dans l'ordre")
+        @DisplayName("Crée les huit raccourcis par défaut, dans l'ordre")
         @SuppressWarnings("unchecked")
         void shouldCreateDefaultShortcuts() {
             // Given

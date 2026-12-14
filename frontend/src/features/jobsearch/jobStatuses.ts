@@ -33,7 +33,7 @@ export const JOB_COLUMNS: readonly KanbanColumn<JobApplicationStatus>[] = JOB_ST
   }),
 );
 
-/** Longueurs maximales saisies (comme l'application existante). */
+/** Longueurs maximales saisies. */
 export const COMPANY_MAX_LENGTH = 60;
 export const ROLE_MAX_LENGTH = 80;
 export const NOTES_MAX_LENGTH = 500;

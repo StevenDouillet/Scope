@@ -12,7 +12,7 @@ describe('échéances', () => {
     expect(daysUntil('n/a', NOW)).toBeNull();
   });
 
-  it('formate comme l’application existante', () => {
+  it('libelle les échéances relatives', () => {
     expect(deadlineLabel('2026-12-14', NOW)).toBe("Aujourd'hui");
     expect(deadlineLabel('2026-12-15', NOW)).toBe('Demain');
     expect(deadlineLabel('2026-12-13', NOW)).toBe('Hier');

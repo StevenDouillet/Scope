@@ -5,8 +5,7 @@ Ce fichier s'adresse à toute personne ou agent qui modifie le dépôt. Il résu
 ## Produit
 
 - **Scope** : espace de travail personnel (tâches, projets, recherche d'emploi, météo, raccourcis).
-- « Homebase » désigne uniquement l'ancienne extension dans `legacy/`. Ne pas modifier `legacy/` sauf pour l'export des données avant la bascule.
-- La migration est **technique** : design, fonctionnalités et parcours restent identiques. Tout écart visuel ou fonctionnel doit être validé.
+- Le design et les parcours actuels font référence : tout changement visuel ou fonctionnel doit être validé.
 
 ## Structure
 
@@ -14,8 +13,7 @@ Ce fichier s'adresse à toute personne ou agent qui modifie le dépôt. Il résu
 backend/          Spring Boot 4 + Spring Modulith, Gradle (Kotlin DSL), Java 25
 frontend/         Vue 3 + Vite + TypeScript strict + SCSS (site web et extension Chrome)
 infrastructure/   Dockerfiles, Caddy, scripts de sauvegarde
-docs/             audit, matrice de migration, architecture, ADR (en français)
-legacy/           ancienne application, conservée jusqu'à la bascule
+docs/             architecture, ADR, connexion Google, déploiement (en français)
 mobile/           réservé
 ```
 
@@ -23,7 +21,7 @@ mobile/           réservé
 
 - **Tous les identifiants techniques en anglais** : classes, méthodes, variables, fichiers, dossiers, tables, colonnes, endpoints, propriétés JSON, variables d'environnement, noms de méthodes de test.
 - **Toute la documentation en français** : Javadoc, JSDoc, commentaires, README, ADR, descriptions OpenAPI, `@DisplayName`.
-- Les textes visibles par l'utilisateur gardent les formulations de l'application existante.
+- Les textes visibles par l'utilisateur gardent les formulations actuelles de l'interface.
 - Javadoc / JSDoc détaillées sur les contrats métier, services publics, composables et fonctions non triviales. Pas de documentation qui répète le nom de la méthode.
 
 ## Backend

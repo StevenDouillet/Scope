@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Candidature à une offre d'emploi. Close quand elle est refusée.
  *
- * <p>Règles reprises de {@code domain/jobs.ts} :</p>
+ * <p>Règles :</p>
  * <ul>
  *   <li>la date de candidature est posée au premier passage hors « À postuler »
  *       et n'est jamais modifiée ensuite ;</li>
