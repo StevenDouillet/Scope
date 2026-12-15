@@ -10,6 +10,8 @@
 
 	# Site : fichiers statiques, l'application gère ses routes (hash).
 	handle {
+		# Manifeste de l'application installable (PWA) : type explicite.
+		header /manifest.webmanifest Content-Type "application/manifest+json"
 		root * /srv
 		try_files {path} /index.html
 		file_server

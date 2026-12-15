@@ -1,6 +1,34 @@
 import { fileURLToPath, URL } from 'node:url';
 import vue from '@vitejs/plugin-vue';
-import { defineConfig } from 'vite';
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
+
+/**
+ * Balises de l'application installable (PWA), ajoutées au site seulement : l'extension
+ * n'a ni manifeste web ni icône d'écran d'accueil.
+ */
+function installableApp(): Plugin {
+  const link = (rel: string, href: string): HtmlTagDescriptor => ({
+    tag: 'link',
+    attrs: { rel, href },
+    injectTo: 'head',
+  });
+  const meta = (name: string, content: string): HtmlTagDescriptor => ({
+    tag: 'meta',
+    attrs: { name, content },
+    injectTo: 'head',
+  });
+  return {
+    name: 'scope-installable-app',
+    transformIndexHtml: () => [
+      link('manifest', '/manifest.webmanifest'),
+      link('apple-touch-icon', '/icons/apple-touch-icon.png'),
+      meta('mobile-web-app-capable', 'yes'),
+      meta('apple-mobile-web-app-capable', 'yes'),
+      meta('apple-mobile-web-app-title', 'Scope'),
+      meta('apple-mobile-web-app-status-bar-style', 'black-translucent'),
+    ],
+  };
+}
 
 /**
  * Deux cibles à partir du même code (ADR 0005) :
@@ -10,7 +38,7 @@ import { defineConfig } from 'vite';
 export default defineConfig(({ mode }) => {
   const isExtension = mode === 'extension';
   return {
-    plugins: [vue()],
+    plugins: isExtension ? [vue()] : [vue(), installableApp()],
     base: isExtension ? './' : '/',
     publicDir: isExtension ? 'extension' : 'public',
     resolve: {

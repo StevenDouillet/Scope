@@ -338,6 +338,22 @@ h3 {
   opacity: 1;
 }
 
+// Écran tactile : pas de survol, les actions restent visibles et plus grandes.
+@include touch {
+  .project__subtasks input[type='checkbox'] {
+    width: $checkbox-size + 4px;
+    height: $checkbox-size + 4px;
+  }
+
+  .project__tools button,
+  .project__subtask-remove {
+    opacity: 1;
+    min-width: $touch-target-size - 8px;
+    min-height: $touch-target-size - 8px;
+    font-size: $font-size-13;
+  }
+}
+
 .project__add-steps {
   align-self: flex-start;
   padding: $space-4 $space-9;

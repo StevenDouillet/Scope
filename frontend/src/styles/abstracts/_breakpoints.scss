@@ -11,3 +11,11 @@ $breakpoint-wide: 1300px;
     @content;
   }
 }
+
+/// Appareil tactile sans survol (téléphone, tablette) : les commandes qui n'apparaissent
+/// qu'au survol doivent y rester visibles, et les zones tactiles être plus grandes.
+@mixin touch {
+  @media (hover: none) and (pointer: coarse) {
+    @content;
+  }
+}

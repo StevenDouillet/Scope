@@ -51,8 +51,9 @@ main {
   max-width: $content-max-width;
   margin: auto;
 
+  // Mobile : place pour la barre d'onglets fixée en bas.
   @include below($breakpoint-mobile) {
-    padding: $space-16;
+    padding: $space-16 $space-16 calc(#{$tab-bar-height} + #{$safe-area-bottom} + #{$space-24});
   }
 }
 

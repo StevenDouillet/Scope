@@ -228,7 +228,10 @@ export const fr = {
     },
   },
   kanban: {
+    columns: 'Colonnes',
     dropHere: 'Glisse une carte ici',
+    moveTo: 'Déplacer vers',
+    noCards: "Rien ici pour l'instant",
   },
   nav: {
     collapse: 'Replier la barre latérale',
@@ -238,6 +241,7 @@ export const fr = {
     home: "Scope — vue d'ensemble",
     jobs: 'Emploi',
     overview: "Vue d'ensemble",
+    overviewShort: 'Accueil',
     projects: 'Projets',
     section: 'ESPACE',
     settings: 'Réglages',

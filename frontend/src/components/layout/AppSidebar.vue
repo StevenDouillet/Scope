@@ -48,7 +48,7 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
     </RouterLink>
     <button
       type="button"
-      class="sidebar__toggle"
+      class="sidebar__toggle sidebar__signout"
       :title="t('nav.signOut')"
       :aria-label="t('nav.signOut')"
       @click="signOut()"
@@ -100,15 +100,22 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
     }
   }
 
+  // Mobile : barre de titre compacte (logo, Réglages, déconnexion) ; le menu devient
+  // la barre d'onglets du bas (NavMenu).
   @include below($breakpoint-mobile) {
     &,
-    &.sidebar--collapsed {
-      position: static;
+    &.sidebar--collapsed,
+    &:not(.sidebar--collapsed) {
+      z-index: 20;
       height: auto;
       width: auto;
-      padding: $space-12;
+      flex-direction: row;
+      align-items: center;
+      gap: $space-4;
+      padding: calc(#{$space-8} + #{$safe-area-top}) $space-12 $space-8 $space-16;
       border-right: 0;
       border-bottom: $border-width solid var(--color-border);
+      overflow: visible;
     }
   }
 }
@@ -137,7 +144,7 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
   }
 
   @include below($breakpoint-mobile) {
-    margin: 0 0 $space-10;
+    margin: 0 auto 0 0;
   }
 }
 
@@ -150,6 +157,13 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
 
     @include below($breakpoint-mobile) {
       display: inline;
+    }
+  }
+
+  // Boutons de la barre de titre mobile : icône seule.
+  .sidebar__toggle & {
+    @include below($breakpoint-mobile) {
+      display: none;
     }
   }
 }
@@ -191,9 +205,17 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
 // Le premier bouton du bas pousse le groupe Réglages / déconnexion / repli en pied de barre.
 .sidebar__settings {
   margin-top: auto;
+}
 
+.sidebar__settings,
+.sidebar__signout {
   @include below($breakpoint-mobile) {
     display: flex;
+    justify-content: center;
+    width: $touch-target-size;
+    height: $touch-target-size;
+    margin: 0;
+    padding: 0;
   }
 }
 </style>

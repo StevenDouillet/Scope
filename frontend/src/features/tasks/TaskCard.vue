@@ -204,6 +204,19 @@ function commit(): void {
   }
 }
 
+// Écran tactile : pas de survol, les actions restent visibles et plus grandes.
+@include touch {
+  .task__buttons {
+    opacity: 1;
+
+    button {
+      min-width: $touch-target-size - 8px;
+      min-height: $touch-target-size - 8px;
+      font-size: $font-size-13;
+    }
+  }
+}
+
 .task__priority {
   font-weight: $font-weight-heavy;
 }

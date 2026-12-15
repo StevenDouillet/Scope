@@ -104,3 +104,20 @@ input[type='checkbox'] {
 input[type='date'] {
   color-scheme: dark;
 }
+
+// Mobile : 16 px minimum dans les champs, sinon iOS zoome la page à la saisie.
+@include below($breakpoint-mobile) {
+  input,
+  select,
+  textarea {
+    font-size: max(1em, #{$font-size-16});
+  }
+}
+
+// Écran tactile : cases à cocher plus faciles à atteindre au doigt.
+@include touch {
+  input[type='checkbox'] {
+    width: $checkbox-size + 4px;
+    height: $checkbox-size + 4px;
+  }
+}

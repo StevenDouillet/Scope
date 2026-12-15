@@ -28,7 +28,8 @@ defineProps<{
     >
       <AppIcon :name="item.icon" class="nav__icon" /><span class="nav__label">{{
         t(item.label)
-      }}</span>
+      }}</span
+      ><span class="nav__short" aria-hidden="true">{{ t(item.shortLabel ?? item.label) }}</span>
       <span v-if="item.name === 'tasks' && openTasks" class="nav__count">{{ openTasks }}</span>
       <span
         v-if="item.name === 'job-search' && jobFollowUps"
@@ -134,39 +135,77 @@ defineProps<{
   }
 }
 
+.nav__short {
+  display: none;
+}
+
+// Mobile : barre d'onglets fixée en bas de l'écran, icône au-dessus d'un libellé court.
 @include below($breakpoint-mobile) {
   .nav,
   .nav--collapsed {
-    display: flex;
-    overflow: auto;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    min-height: calc(#{$tab-bar-height} + #{$safe-area-bottom});
+    padding: $space-4 $space-4 calc(#{$space-4} + #{$safe-area-bottom});
+    background: var(--sidebar-background);
+    border-top: $border-width solid var(--color-border);
   }
 
   .nav__section,
+  .nav__label,
   .nav--collapsed .nav__section {
     display: none;
   }
 
   .nav__item,
   .nav--collapsed .nav__item {
-    gap: $space-8;
-    padding: $space-9 $space-13;
+    flex-direction: column;
+    justify-content: center;
+    gap: $space-3;
+    margin: 0;
+    padding: $space-4 0;
+    min-width: 0;
+    font-size: $font-size-10;
+    color: var(--color-text-muted);
+    -webkit-tap-highlight-color: transparent;
   }
 
+  .nav__item--active,
+  .nav--collapsed .nav__item--active {
+    background: none;
+    color: var(--color-primary-light);
+  }
+
+  .nav__icon,
   .nav--collapsed .nav__icon {
-    margin-right: $space-10;
-    opacity: 0.85;
-
-    .nav__item--active & {
-      opacity: 1;
-    }
-
-    .nav--collapsed & {
-      margin-right: 0;
-    }
+    margin: 0;
   }
 
-  .nav__label {
-    display: inline;
+  .nav__short {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Compteur en pastille au-dessus de l'icône.
+  .nav__count,
+  .nav--collapsed .nav__count {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 6px);
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    padding: 0 4px;
+    font-size: $font-size-9;
+    line-height: 14px;
+    min-width: 14px;
+    text-align: center;
   }
 }
 </style>

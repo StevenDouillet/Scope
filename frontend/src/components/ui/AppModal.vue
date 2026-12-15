@@ -71,6 +71,30 @@ function onBackdropClick(event: MouseEvent): void {
   box-shadow: 0 20px 60px var(--modal-shadow-color);
 }
 
+// Mobile : panneau qui monte du bas de l'écran, à portée de pouce.
+@include below($breakpoint-mobile) {
+  .overlay {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: $radius-xl $radius-xl 0 0;
+    border-bottom: 0;
+    padding: $space-18 $space-16 calc(#{$space-18} + #{$safe-area-bottom});
+    animation: sheet-in $duration-page $easing-base;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
 .modal__header {
   display: flex;
   justify-content: space-between;

@@ -67,7 +67,13 @@ useFreshData(load);
   <template v-else-if="loaded">
     <TagBar v-model="activeTag" :tags="tags" />
     <div class="tasks-page__form"><TaskForm @add="add" /></div>
-    <KanbanBoard :columns="TASK_COLUMNS" :items="visible" :status-of="statusOf" @move="setStatus">
+    <KanbanBoard
+      :columns="TASK_COLUMNS"
+      :items="visible"
+      :status-of="statusOf"
+      move-picker
+      @move="setStatus"
+    >
       <template #card="{ item }">
         <TaskCard
           :task="item"

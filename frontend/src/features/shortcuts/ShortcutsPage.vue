@@ -82,6 +82,12 @@ useFreshData(load);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: $space-14;
+
+  // Mobile : deux tuiles par ligne.
+  @include below($breakpoint-mobile) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-10;
+  }
 }
 
 .shortcuts-page__add {

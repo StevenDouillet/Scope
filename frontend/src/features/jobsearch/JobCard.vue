@@ -355,4 +355,14 @@ textarea {
     }
   }
 }
+
+// Écran tactile : pas de survol, les actions restent visibles et plus grandes.
+@include touch {
+  .job__tools button {
+    opacity: 1;
+    min-width: $touch-target-size - 8px;
+    min-height: $touch-target-size - 8px;
+    font-size: $font-size-13;
+  }
+}
 </style>

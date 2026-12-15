@@ -217,7 +217,10 @@ export const en: Messages = {
     },
   },
   kanban: {
+    columns: 'Columns',
     dropHere: 'Drop a card here',
+    moveTo: 'Move to',
+    noCards: 'Nothing here yet',
   },
   nav: {
     collapse: 'Collapse sidebar',
@@ -227,6 +230,7 @@ export const en: Messages = {
     home: 'Scope — overview',
     jobs: 'Jobs',
     overview: 'Overview',
+    overviewShort: 'Home',
     projects: 'Projects',
     section: 'WORKSPACE',
     settings: 'Settings',

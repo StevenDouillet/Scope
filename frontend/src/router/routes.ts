@@ -6,6 +6,8 @@ import type { MessageKey } from '@/i18n';
 export interface PageMeta {
   /** Clé du libellé affiché dans le menu. */
   label: MessageKey;
+  /** Libellé court de la barre d'onglets mobile, quand `label` y est trop long. */
+  shortLabel?: MessageKey;
   /** Icône, seule visible en mode replié. */
   icon: IconName;
 }
@@ -64,7 +66,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'overview',
     component: () => import('@/features/dashboard/OverviewPage.vue'),
-    meta: { page: { label: 'nav.overview', icon: 'overview' } },
+    meta: { page: { label: 'nav.overview', shortLabel: 'nav.overviewShort', icon: 'overview' } },
   },
   {
     path: '/weather',

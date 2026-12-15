@@ -82,6 +82,19 @@ function rangeStyle(day: DailyForecast): Record<string, string> {
   padding: $space-13 0;
 }
 
+// Mobile : la condition en toutes lettres laisse la place à la barre des températures.
+@include below($breakpoint-mobile) {
+  .week--detailed .week__row {
+    grid-template-columns: minmax(0, 1.2fr) 24px 30px minmax(48px, 1fr) 30px 38px;
+    gap: $space-8;
+    padding: $space-11 0;
+  }
+
+  .week--detailed .week__condition {
+    display: none;
+  }
+}
+
 .week__icon {
   color: var(--color-primary);
   display: flex;
