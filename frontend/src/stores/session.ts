@@ -27,6 +27,23 @@ interface PendingSignIn {
   state: string;
 }
 
+/** Verrou partagé par tous les onglets d'une même origine (site, ou pages de l'extension). */
+const REFRESH_LOCK = 'scope.refresh-token';
+
+/**
+ * Exécute le renouvellement sous un verrou commun à tous les onglets.
+ *
+ * Un refresh token ne sert qu'une fois, et en présenter un déjà utilisé ferme toutes
+ * les sessions (vol présumé). Sans verrou, plusieurs onglets réveillés en même temps
+ * (sortie de veille, plusieurs Nouvel onglet ouverts) enverraient le même jeton. Sous
+ * le verrou, chaque onglet relit le jeton stocké, déjà remplacé par le précédent.
+ * Sans Web Locks (navigateur ancien, tests), la tâche s'exécute directement.
+ */
+async function withRefreshLock(task: () => Promise<boolean>): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !('locks' in navigator)) return task();
+  return await navigator.locks.request(REFRESH_LOCK, task);
+}
+
 /** Client OAuth Google, public par nature (intégré au bundle). */
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
 
@@ -94,12 +111,13 @@ export const useSessionStore = defineStore('session', () => {
 
   /**
    * Renouvelle le jeton d'accès avec le refresh token stocké.
-   * Un seul renouvellement à la fois ; les appels concurrents partagent son résultat.
+   * Un seul renouvellement à la fois dans l'onglet (les appels concurrents partagent son
+   * résultat) et entre onglets (verrou {@link withRefreshLock}).
    *
    * @returns `true` si un nouveau jeton est disponible, `false` si la session est perdue.
    */
   function refreshAccessToken(): Promise<boolean> {
-    refreshInFlight ??= (async () => {
+    refreshInFlight ??= withRefreshLock(async () => {
       try {
         const generation = sessionGeneration;
         const refreshToken = await platform().refreshTokenStore.get();
@@ -123,7 +141,7 @@ export const useSessionStore = defineStore('session', () => {
       } finally {
         refreshInFlight = null;
       }
-    })();
+    });
     return refreshInFlight;
   }
 

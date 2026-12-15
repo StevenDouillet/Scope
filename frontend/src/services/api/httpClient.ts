@@ -65,7 +65,7 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
  * Point d'entrée unique de toutes les communications HTTP du frontend :
  * - préfixe `/api/v1` et URL de base configurable ;
  * - sérialisation JSON du corps ;
- * - ajout du jeton `Authorization: Bearer` quand il existe ;
+ * - ajout du jeton `Authorization: Bearer` quand il existe, sauf sur `/auth/*` ;
  * - sur un 401 hors `/auth/*` : un seul renouvellement du jeton puis une seule
  *   nouvelle tentative ;
  * - normalisation de tout échec en {@link ApiError}.
@@ -96,7 +96,9 @@ export async function request<T>(
 
 async function send(method: HttpMethod, path: string, options: RequestOptions): Promise<Response> {
   const headers = new Headers({ Accept: 'application/json' });
-  const token = accessTokenProvider();
+  // Les routes d'authentification n'en ont pas besoin, et un jeton expiré y ferait
+  // refuser le renouvellement.
+  const token = isAuthPath(path) ? null : accessTokenProvider();
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
 

@@ -38,6 +38,15 @@ describe('client HTTP', () => {
     expect(headers.get('Content-Type')).toBe('application/json');
   });
 
+  it("n'envoie pas le jeton d'accès aux routes d'authentification", async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({}));
+    setAccessTokenProvider(() => 'jeton-expire');
+
+    await http.post('/auth/refresh', { refreshToken: 'r' });
+
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has('Authorization')).toBe(false);
+  });
+
   it('renvoie undefined pour une réponse 204', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
 

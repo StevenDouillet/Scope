@@ -231,6 +231,43 @@ describe('session', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
+  describe('plusieurs onglets', () => {
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, 'locks');
+    });
+
+    it('renouvelle chacun son tour avec le dernier refresh token stocké', async () => {
+      // Verrou Web Locks minimal : les tâches s'exécutent l'une après l'autre.
+      let queue: Promise<unknown> = Promise.resolve();
+      Object.defineProperty(navigator, 'locks', {
+        configurable: true,
+        value: {
+          request: (_name: string, task: () => Promise<unknown>) => {
+            const run = queue.then(task);
+            queue = run.catch(() => undefined);
+            return run;
+          },
+        },
+      });
+      const platform = fakePlatform('refresh-1');
+      setPlatformForTesting(platform.adapter);
+      const refresh = vi
+        .spyOn(authApi, 'refresh')
+        .mockImplementation((token) => Promise.resolve(tokens(token === 'refresh-1' ? '2' : '3')));
+      const firstTab = useSessionStore(createPinia());
+      const secondTab = useSessionStore(createPinia());
+
+      const results = await Promise.all([
+        firstTab.refreshAccessToken(),
+        secondTab.refreshAccessToken(),
+      ]);
+
+      expect(results).toEqual([true, true]);
+      expect(refresh.mock.calls.map(([token]) => token)).toEqual(['refresh-1', 'refresh-2']);
+      expect(platform.stored()).toBe('refresh-3');
+    });
+  });
+
   it('révoque le refresh token à la déconnexion', async () => {
     const platform = fakePlatform('refresh-1');
     setPlatformForTesting(platform.adapter);

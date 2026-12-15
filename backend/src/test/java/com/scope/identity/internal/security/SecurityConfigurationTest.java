@@ -84,6 +84,33 @@ class SecurityConfigurationTest {
         }
 
         @Test
+        @DisplayName("Ignore un jeton d'accès expiré ou invalide sur les routes d'authentification")
+        void shouldIgnoreBearerOnAuthRoutes() {
+            // Given
+            var staleBearer = "Bearer jeton.expire.invalide";
+
+            // When
+            var result = mvc.post().uri("/api/v1/auth/sample")
+                    .header(HttpHeaders.AUTHORIZATION, staleBearer)
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatus(204);
+        }
+
+        @Test
+        @DisplayName("Refuse toujours un jeton d'accès invalide sur une route protégée")
+        void shouldRejectInvalidBearerOnProtectedRoutes() {
+            // When
+            var result = mvc.get().uri("/api/v1/samples")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer jeton.expire.invalide")
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatus(401);
+        }
+
+        @Test
         @DisplayName("Ne crée aucune session HTTP")
         void shouldNotCreateSession() {
             // When

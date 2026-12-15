@@ -9,7 +9,10 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -27,6 +30,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  *   <li>Routes publiques : santé, documentation OpenAPI et {@code /api/v1/auth/**}
  *       (connexion, renouvellement, déconnexion). Tout le reste exige un jeton valide
  *       et répond 401 au format {@code ProblemDetail}.</li>
+ *   <li>Sur {@code /api/v1/auth/**}, l'en-tête {@code Authorization} est ignoré : un client
+ *       dont le jeton d'accès vient d'expirer doit pouvoir le renouveler même s'il le
+ *       renvoie encore.</li>
  * </ul>
  */
 @Configuration(proxyBeanMethods = false)
@@ -55,6 +61,7 @@ class SecurityConfiguration {
                 .logout(AbstractHttpConfigurer::disable)
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(entryPoint))
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        .bearerTokenResolver(bearerTokenResolver())
                         .jwt(Customizer.withDefaults())
                         .authenticationEntryPoint(entryPoint))
                 .authorizeHttpRequests(auth -> auth
@@ -62,6 +69,20 @@ class SecurityConfiguration {
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .build();
+    }
+
+    /**
+     * Lit le jeton d'accès dans {@code Authorization: Bearer}, sauf sur les routes
+     * d'authentification. Sans cela, un jeton expiré envoyé avec la demande de
+     * renouvellement ferait refuser cette demande (401) avant d'atteindre le contrôleur,
+     * et l'utilisateur serait déconnecté au lieu d'être reconnecté en silence.
+     *
+     * @return résolveur utilisé par le resource server
+     */
+    static BearerTokenResolver bearerTokenResolver() {
+        var authRoutes = PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/**");
+        var header = new DefaultBearerTokenResolver();
+        return request -> authRoutes.matches(request) ? null : header.resolve(request);
     }
 
     /**
