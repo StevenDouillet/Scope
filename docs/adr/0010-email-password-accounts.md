@@ -16,6 +16,7 @@ Jusqu'ici, seule la connexion Google existait, réservée aux adresses de la lis
 - **Blocage** : 5 échecs consécutifs bloquent la connexion par mot de passe pendant 15 minutes ; une réinitialisation lève le blocage. Une réinitialisation ferme aussi toutes les sessions ouvertes.
 - **Envoi des e-mails** : SMTP, synchrone, dans la requête (pas de file ni d'`@Async`, AGENTS.md). Un échec d'envoi annule l'opération (503). Textes en français et en anglais, selon la langue du compte. En local, Mailpit (docker-compose) reçoit les e-mails sans les distribuer.
 - **Erreurs** : `ProblemDetail` avec un `type` stable (`urn:scope:problem:invalid-credentials`, `email-not-verified`, `account-locked`, `invalid-link`, `weak-password`, `mail-unavailable`) que l'interface traduit.
+- **Réglage en base** (table `sign_in_settings`, migration V7, ajout du 15/12/2026) : les comptes par e-mail peuvent être fermés sans redéploiement. Fermés, toutes les routes ci-dessous répondent 403 `password-accounts-disabled` et l'interface ne propose que Google (`GET /api/v1/auth/options`). **Ils sont fermés au départ** : connexion Google seulement tant qu'aucun service SMTP n'est configuré. Pour les ouvrir : `UPDATE sign_in_settings SET password_accounts_enabled = TRUE, updated_at = now();`
 - **« Se souvenir de moi »** (site) : décoché, le refresh token est gardé en `sessionStorage` et disparaît à la fermeture du navigateur. L'extension reste toujours connectée.
 
 ## Conséquences

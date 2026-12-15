@@ -35,6 +35,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -63,6 +64,9 @@ class AccountServiceTest {
     private AccountMailer mailer;
     @Mock
     private NewUserInitializer newUserInitializer;
+    /** Ouvert par défaut : un simulacre ne lève rien. */
+    @Mock
+    private SignInOptions signInOptions;
 
     private final RefreshTokenGenerator generator = new RefreshTokenGenerator();
     private AccountService service;
@@ -75,7 +79,7 @@ class AccountServiceTest {
                 Duration.ofHours(24), Duration.ofHours(1), Duration.ofMinutes(1), 3, Duration.ofMinutes(15));
         var sessions = new SessionIssuer(accessTokenIssuer, generator, refreshTokens, authProperties);
         service = new AccountService(users, emailTokens, refreshTokens, generator, ENCODER, mailer, sessions,
-                new UserRegistration(users, List.of(newUserInitializer)), accountProperties,
+                new UserRegistration(users, List.of(newUserInitializer)), accountProperties, signInOptions,
                 Clock.fixed(NOW, ZoneOffset.UTC));
         given(users.save(any(User.class))).willAnswer(invocation -> invocation.getArgument(0));
         given(emailTokens.save(any(EmailToken.class))).willAnswer(invocation -> invocation.getArgument(0));
@@ -438,6 +442,53 @@ class AccountServiceTest {
             // When / Then
             assertThatThrownBy(() -> service.resetPassword("lien", "nouveau mot de passe"))
                     .isInstanceOf(InvalidEmailLinkException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Comptes par e-mail fermés")
+    class PasswordAccountsDisabled {
+
+        @BeforeEach
+        void closePasswordAccounts() {
+            willThrow(new PasswordAccountsDisabledException()).given(signInOptions).requirePasswordAccounts();
+        }
+
+        @Test
+        @DisplayName("Refuse l'inscription sans rien enregistrer ni envoyer")
+        void shouldRefuseRegistration() {
+            // When / Then
+            assertThatThrownBy(() -> service.register(EMAIL, PASSWORD, "fr"))
+                    .isInstanceOf(PasswordAccountsDisabledException.class);
+            verify(users, never()).save(any(User.class));
+            verifyNoInteractions(mailer);
+        }
+
+        @Test
+        @DisplayName("Refuse la connexion par mot de passe, même avec le bon mot de passe")
+        void shouldRefuseLogin() {
+            // Given
+            given(users.findByEmail(EMAIL)).willReturn(Optional.of(verifiedUser()));
+
+            // When / Then
+            assertThatThrownBy(() -> service.login(EMAIL, PASSWORD))
+                    .isInstanceOf(PasswordAccountsDisabledException.class);
+            verifyNoInteractions(refreshTokens);
+        }
+
+        @Test
+        @DisplayName("Refuse les demandes de lien et les liens reçus")
+        void shouldRefuseEmailLinks() {
+            // When / Then
+            assertThatThrownBy(() -> service.requestPasswordReset(EMAIL))
+                    .isInstanceOf(PasswordAccountsDisabledException.class);
+            assertThatThrownBy(() -> service.resendVerification(EMAIL))
+                    .isInstanceOf(PasswordAccountsDisabledException.class);
+            assertThatThrownBy(() -> service.confirmEmail("jeton"))
+                    .isInstanceOf(PasswordAccountsDisabledException.class);
+            assertThatThrownBy(() -> service.resetPassword("jeton", "nouveau mot de passe"))
+                    .isInstanceOf(PasswordAccountsDisabledException.class);
+            verifyNoInteractions(mailer, emailTokens);
         }
     }
 }

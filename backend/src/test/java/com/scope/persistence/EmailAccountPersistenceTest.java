@@ -3,7 +3,9 @@ package com.scope.persistence;
 import com.scope.identity.internal.domain.EmailToken;
 import com.scope.identity.internal.domain.EmailTokenPurpose;
 import com.scope.identity.internal.domain.User;
+import com.scope.identity.internal.domain.SignInSettings;
 import com.scope.identity.internal.infrastructure.EmailTokenRepository;
+import com.scope.identity.internal.infrastructure.SignInSettingsRepository;
 import com.scope.identity.internal.infrastructure.UserRepository;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
@@ -40,6 +42,8 @@ class EmailAccountPersistenceTest {
     private UserRepository users;
     @Autowired
     private EmailTokenRepository emailTokens;
+    @Autowired
+    private SignInSettingsRepository signInSettings;
     @Autowired
     private TestEntityManager entityManager;
     @Autowired
@@ -135,6 +139,29 @@ class EmailAccountPersistenceTest {
                     token -> assertThat(token.getUsedAt()).isEqualTo(NOW.plusSeconds(1)));
             assertThat(emailTokens.findById(reset.getId())).hasValueSatisfying(
                     token -> assertThat(token.getUsedAt()).isNull());
+        }
+    }
+
+    @Nested
+    @DisplayName("Réglages de connexion")
+    class SignInSettingsRow {
+
+        @Test
+        @DisplayName("Ferment les comptes par e-mail après la migration")
+        void shouldClosePasswordAccountsByDefault() {
+            // When
+            var settings = signInSettings.findById(SignInSettings.SINGLETON_ID);
+
+            // Then
+            assertThat(settings).hasValueSatisfying(s -> assertThat(s.isPasswordAccountsEnabled()).isFalse());
+        }
+
+        @Test
+        @DisplayName("N'acceptent qu'une seule ligne")
+        void shouldKeepSingleRow() {
+            assertThatThrownBy(() -> jdbcTemplate.update(
+                    "INSERT INTO sign_in_settings (id, password_accounts_enabled, updated_at) VALUES (2, TRUE, now())"))
+                    .isInstanceOf(DataIntegrityViolationException.class);
         }
     }
 }

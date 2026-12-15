@@ -126,4 +126,18 @@ test.describe('comptes par e-mail', () => {
     await expect(page.getByRole('status')).toBeVisible();
     expect(requests.resend).toEqual([{ email: 'steven@example.com' }]);
   });
+
+  test('ne propose que Google quand les comptes par e-mail sont fermés', async ({ page }) => {
+    await installAccountApi(page);
+    await page.route('**/api/v1/auth/options', (route) =>
+      route.fulfill({ json: { google: true, password: false } }),
+    );
+
+    await page.goto('/#/register');
+
+    await expect(page).toHaveURL(/#\/login$/);
+    await expect(page.getByRole('button', { name: 'Se connecter avec Google' })).toBeVisible();
+    await expect(page.getByLabel('Adresse e-mail')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: "S'inscrire" })).toHaveCount(0);
+  });
 });

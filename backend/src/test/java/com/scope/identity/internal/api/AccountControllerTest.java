@@ -2,6 +2,7 @@ package com.scope.identity.internal.api;
 
 import com.scope.identity.internal.application.AccountLockedException;
 import com.scope.identity.internal.application.AccountService;
+import com.scope.identity.internal.application.PasswordAccountsDisabledException;
 import com.scope.identity.internal.application.EmailNotVerifiedException;
 import com.scope.identity.internal.application.InvalidCredentialsException;
 import com.scope.identity.internal.application.InvalidEmailLinkException;
@@ -222,5 +223,20 @@ class AccountControllerTest {
             assertThat(result).hasStatus(202);
             verify(accountService).resendVerification("steven@example.com");
         }
+    }
+
+    @Test
+    @DisplayName("Répond 403 password-accounts-disabled quand les comptes par e-mail sont fermés")
+    void shouldRefuseWhenPasswordAccountsDisabled() {
+        // Given
+        willThrow(new PasswordAccountsDisabledException()).given(accountService).login("steven@example.com", "x");
+
+        // When
+        var result = post("/login", "{\"email\":\"steven@example.com\",\"password\":\"x\"}");
+
+        // Then
+        assertThat(result).hasStatus(403);
+        assertThat(result).bodyJson().extractingPath("$.type")
+                .isEqualTo("urn:scope:problem:password-accounts-disabled");
     }
 }

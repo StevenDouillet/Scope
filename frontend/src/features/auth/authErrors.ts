@@ -12,6 +12,7 @@ const MESSAGES: Partial<Record<string, MessageKey>> = {
   'invalid-link': 'auth.errors.invalidLink',
   'weak-password': 'auth.errors.weakPassword',
   'mail-unavailable': 'auth.errors.mailUnavailable',
+  'password-accounts-disabled': 'auth.errors.passwordAccountsDisabled',
 };
 
 /** Forme acceptée par l'API pour une adresse ; le serveur reste seul juge. */

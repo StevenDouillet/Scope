@@ -39,6 +39,9 @@ import org.springframework.transaction.annotation.Transactional;
  *       les autres sessions sont fermées et une nouvelle est ouverte.</li>
  * </ol>
  *
+ * <p>Toutes les opérations sont refusées ({@link PasswordAccountsDisabledException}) quand
+ * le réglage en base ferme les comptes par e-mail ({@link SignInOptions}).</p>
+ *
  * <p>Les liens sont à usage unique, de courte durée, et limités à un envoi par
  * {@link AccountProperties#resendInterval() intervalle} et par usage. Ni les jetons, ni
  * les mots de passe, ni les adresses ne sont journalisés.</p>
@@ -70,6 +73,7 @@ public class AccountService {
     private final SessionIssuer sessions;
     private final UserRegistration registration;
     private final AccountProperties properties;
+    private final SignInOptions signInOptions;
     private final Clock clock;
 
     public AccountService(
@@ -82,6 +86,7 @@ public class AccountService {
             SessionIssuer sessions,
             UserRegistration registration,
             AccountProperties properties,
+            SignInOptions signInOptions,
             Clock clock) {
         this.users = users;
         this.emailTokens = emailTokens;
@@ -92,6 +97,7 @@ public class AccountService {
         this.sessions = sessions;
         this.registration = registration;
         this.properties = properties;
+        this.signInOptions = signInOptions;
         this.clock = clock;
         this.timingDecoyHash = passwordEncoder.encode("scope-timing-decoy");
     }
@@ -107,6 +113,7 @@ public class AccountService {
      */
     @Transactional
     public void register(String email, String password, String language) {
+        signInOptions.requirePasswordAccounts();
         PasswordPolicy.check(password);
         var now = clock.instant();
         var existing = users.findByEmail(User.normalizeEmail(email));
@@ -140,6 +147,7 @@ public class AccountService {
      */
     @Transactional
     public void resendVerification(String email) {
+        signInOptions.requirePasswordAccounts();
         var now = clock.instant();
         users.findByEmail(User.normalizeEmail(email))
                 .filter(user -> !user.isEmailVerified())
@@ -156,6 +164,7 @@ public class AccountService {
      */
     @Transactional
     public TokenPair confirmEmail(String token) {
+        signInOptions.requirePasswordAccounts();
         var now = clock.instant();
         var user = consume(token, EmailTokenPurpose.VERIFY_EMAIL, now);
         user.confirmEmail(now);
@@ -176,6 +185,7 @@ public class AccountService {
      */
     @Transactional(noRollbackFor = {InvalidCredentialsException.class, AccountLockedException.class})
     public TokenPair login(String email, String password) {
+        signInOptions.requirePasswordAccounts();
         var now = clock.instant();
         var found = users.findByEmail(User.normalizeEmail(email)).filter(User::hasPassword);
         if (found.isEmpty()) {
@@ -207,6 +217,7 @@ public class AccountService {
      */
     @Transactional
     public void requestPasswordReset(String email) {
+        signInOptions.requirePasswordAccounts();
         var now = clock.instant();
         users.findByEmail(User.normalizeEmail(email))
                 .filter(user -> canSend(user, EmailTokenPurpose.RESET_PASSWORD, now))
@@ -230,6 +241,7 @@ public class AccountService {
      */
     @Transactional
     public TokenPair resetPassword(String token, String newPassword) {
+        signInOptions.requirePasswordAccounts();
         PasswordPolicy.check(newPassword);
         var now = clock.instant();
         var user = consume(token, EmailTokenPurpose.RESET_PASSWORD, now);

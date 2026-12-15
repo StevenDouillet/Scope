@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import { t } from '@/i18n';
@@ -12,6 +12,7 @@ import AuthLayout from './AuthLayout.vue';
 import { authErrorMessage, isPlausibleEmail, problemCode } from './authErrors';
 import GoogleMark from './GoogleMark.vue';
 import PasswordInput from './PasswordInput.vue';
+import { passwordAccountsEnabled } from './passwordAccounts';
 
 const session = useSessionStore();
 const { error: googleError, status } = storeToRefs(session);
@@ -27,6 +28,12 @@ const submitting = ref(false);
 const formError = ref<string | null>(null);
 const notVerified = ref(false);
 const resent = ref(false);
+/** Comptes par e-mail ouverts ? `null` tant que le backend n'a pas répondu (rien n'est affiché). */
+const passwordAccounts = ref<boolean | null>(null);
+
+onMounted(async () => {
+  passwordAccounts.value = await passwordAccountsEnabled();
+});
 
 const forgotLink = computed(() => ({
   name: 'forgot-password',
@@ -92,48 +99,50 @@ async function resendVerification(): Promise<void> {
       {{ googleError }}
     </p>
 
-    <div class="auth__divider">
-      <span>{{ t('auth.or') }}</span>
-    </div>
-
-    <form class="auth__form" autocomplete="on" novalidate @submit.prevent="submit">
-      <label class="auth__field">
-        <AppIcon name="mail" class="auth__field-icon" />
-        <input
-          v-model="email"
-          type="email"
-          autocomplete="email"
-          :placeholder="t('auth.email.address')"
-          :aria-label="t('auth.email.address')"
-        />
-      </label>
-      <PasswordInput
-        v-model="password"
-        :label="t('auth.email.password')"
-        autocomplete="current-password"
-      />
-      <div class="auth__options">
-        <label v-if="canChooseRemember" class="auth__remember">
-          <input v-model="remember" type="checkbox" />{{ t('auth.email.remember') }}
-        </label>
-        <RouterLink class="auth__link" :to="forgotLink">{{ t('auth.email.forgot') }}</RouterLink>
+    <template v-if="passwordAccounts">
+      <div class="auth__divider">
+        <span>{{ t('auth.or') }}</span>
       </div>
-      <p v-if="formError" class="auth__error" role="alert">{{ formError }}</p>
-      <button
-        v-if="notVerified && !resent"
-        type="button"
-        class="auth__link"
-        @click="resendVerification"
-      >
-        {{ t('auth.verify.resend') }}
-      </button>
-      <p v-if="resent" class="auth__notice" role="status">{{ t('auth.verify.resent') }}</p>
-      <button type="submit" class="auth__submit" :disabled="submitting">
-        {{ submitting ? t('auth.email.submitting') : t('auth.email.submit') }}
-      </button>
-    </form>
 
-    <template #footer>
+      <form class="auth__form" autocomplete="on" novalidate @submit.prevent="submit">
+        <label class="auth__field">
+          <AppIcon name="mail" class="auth__field-icon" />
+          <input
+            v-model="email"
+            type="email"
+            autocomplete="email"
+            :placeholder="t('auth.email.address')"
+            :aria-label="t('auth.email.address')"
+          />
+        </label>
+        <PasswordInput
+          v-model="password"
+          :label="t('auth.email.password')"
+          autocomplete="current-password"
+        />
+        <div class="auth__options">
+          <label v-if="canChooseRemember" class="auth__remember">
+            <input v-model="remember" type="checkbox" />{{ t('auth.email.remember') }}
+          </label>
+          <RouterLink class="auth__link" :to="forgotLink">{{ t('auth.email.forgot') }}</RouterLink>
+        </div>
+        <p v-if="formError" class="auth__error" role="alert">{{ formError }}</p>
+        <button
+          v-if="notVerified && !resent"
+          type="button"
+          class="auth__link"
+          @click="resendVerification"
+        >
+          {{ t('auth.verify.resend') }}
+        </button>
+        <p v-if="resent" class="auth__notice" role="status">{{ t('auth.verify.resent') }}</p>
+        <button type="submit" class="auth__submit" :disabled="submitting">
+          {{ submitting ? t('auth.email.submitting') : t('auth.email.submit') }}
+        </button>
+      </form>
+    </template>
+
+    <template v-if="passwordAccounts" #footer>
       {{ t('auth.signup.question') }}
       <RouterLink class="auth__link" :to="{ name: 'register' }">{{
         t('auth.signup.action')

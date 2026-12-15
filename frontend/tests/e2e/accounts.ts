@@ -34,6 +34,9 @@ export async function installAccountApi(page: Page): Promise<AccountRequests> {
     status,
     json: { type: `urn:scope:problem:${code}`, title: code, status },
   });
+  await page.route('**/api/v1/auth/options', (route) =>
+    route.fulfill({ json: { google: false, password: true } }),
+  );
   await page.route('**/api/v1/auth/register', async (route) => {
     requests.register.push(route.request().postDataJSON());
     await route.fulfill({ status: 202 });

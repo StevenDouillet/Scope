@@ -21,6 +21,7 @@ export const en: Messages = {
       invalidEmail: 'Enter a valid email address.',
       invalidLink: 'This link is no longer valid. Ask for a new one.',
       mailUnavailable: "The email couldn't be sent. Try again in a few minutes.",
+      passwordAccountsDisabled: "Email sign-in isn't open yet. Sign in with Google.",
       required: 'Enter your email and password.',
       weakPassword: 'Choose a password of at least 10 characters.',
     },

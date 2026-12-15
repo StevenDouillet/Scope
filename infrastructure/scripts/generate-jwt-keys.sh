@@ -15,5 +15,6 @@ one_line() {
   awk 'BEGIN { ORS = "\\n" } { print }' "$1"
 }
 
-echo "JWT_PRIVATE_KEY=\"$(one_line "$TMP/private.pem")\""
-echo "JWT_PUBLIC_KEY=\"$(one_line "$TMP/public.pem")\""
+# printf et non echo : le echo de dash (sh sur Debian/Ubuntu) changerait les \n en retours à la ligne.
+printf 'JWT_PRIVATE_KEY="%s"\n' "$(one_line "$TMP/private.pem")"
+printf 'JWT_PUBLIC_KEY="%s"\n' "$(one_line "$TMP/public.pem")"

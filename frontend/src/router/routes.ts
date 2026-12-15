@@ -18,6 +18,8 @@ declare module 'vue-router' {
     public?: boolean;
     /** Page réservée aux visiteurs non connectés : une session ouverte renvoie vers l'application. */
     guestOnly?: boolean;
+    /** Page des comptes par e-mail : renvoie vers la connexion quand ils sont fermés (réglage en base). */
+    passwordAccounts?: boolean;
   }
 }
 
@@ -37,26 +39,26 @@ export const routes: RouteRecordRaw[] = [
     path: '/register',
     name: 'register',
     component: () => import('@/features/auth/RegisterPage.vue'),
-    meta: { public: true, guestOnly: true },
+    meta: { public: true, passwordAccounts: true, guestOnly: true },
   },
   {
     path: '/forgot-password',
     name: 'forgot-password',
     component: () => import('@/features/auth/ForgotPasswordPage.vue'),
-    meta: { public: true, guestOnly: true },
+    meta: { public: true, passwordAccounts: true, guestOnly: true },
   },
   {
     // Liens reçus par e-mail : ils ouvrent une nouvelle session, même si une autre est ouverte.
     path: '/reset-password',
     name: 'reset-password',
     component: () => import('@/features/auth/ResetPasswordPage.vue'),
-    meta: { public: true },
+    meta: { public: true, passwordAccounts: true },
   },
   {
     path: '/verify-email',
     name: 'verify-email',
     component: () => import('@/features/auth/VerifyEmailPage.vue'),
-    meta: { public: true },
+    meta: { public: true, passwordAccounts: true },
   },
   {
     path: '/',

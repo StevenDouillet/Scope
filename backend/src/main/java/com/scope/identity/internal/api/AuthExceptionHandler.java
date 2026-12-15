@@ -7,6 +7,7 @@ import com.scope.identity.internal.application.InvalidEmailLinkException;
 import com.scope.identity.internal.application.InvalidGoogleTokenException;
 import com.scope.identity.internal.application.InvalidRefreshTokenException;
 import com.scope.identity.internal.application.MailDeliveryException;
+import com.scope.identity.internal.application.PasswordAccountsDisabledException;
 import com.scope.identity.internal.application.UnknownUserException;
 import com.scope.identity.internal.application.WeakPasswordException;
 import java.net.URI;
@@ -73,6 +74,12 @@ class AuthExceptionHandler {
     ProblemDetail weakPassword() {
         return problem(HttpStatus.BAD_REQUEST, "weak-password", "Mot de passe refusé",
                 "Choisis un mot de passe d'au moins 10 caractères.");
+    }
+
+    @ExceptionHandler(PasswordAccountsDisabledException.class)
+    ProblemDetail passwordAccountsDisabled() {
+        return problem(HttpStatus.FORBIDDEN, "password-accounts-disabled", "Connexion par e-mail fermée",
+                "La connexion par e-mail n'est pas ouverte. Connecte-toi avec Google.");
     }
 
     @ExceptionHandler(MailDeliveryException.class)

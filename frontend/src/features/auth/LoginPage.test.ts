@@ -10,6 +10,7 @@ import LoginPage from './LoginPage.vue';
 describe('page de connexion', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+    vi.spyOn(authApi, 'options').mockResolvedValue({ google: true, password: true });
   });
 
   afterEach(() => {
@@ -23,6 +24,24 @@ describe('page de connexion', () => {
     await wrapper.find('form').trigger('submit');
     await flushPromises();
   }
+
+  it('ne propose que Google quand les comptes par e-mail sont fermés', async () => {
+    vi.spyOn(authApi, 'options').mockResolvedValue({ google: true, password: false });
+
+    const { wrapper } = await mountAuthPage(LoginPage, '/login');
+
+    expect(wrapper.find('.auth__google').exists()).toBe(true);
+    expect(wrapper.find('form').exists()).toBe(false);
+    expect(wrapper.find('a[href*="register"]').exists()).toBe(false);
+  });
+
+  it('garde le formulaire si le serveur ne répond pas à la question', async () => {
+    vi.spyOn(authApi, 'options').mockRejectedValue(new Error('réseau'));
+
+    const { wrapper } = await mountAuthPage(LoginPage, '/login');
+
+    expect(wrapper.find('form').exists()).toBe(true);
+  });
 
   it('affiche Scope et le bouton Google', async () => {
     const { wrapper } = await mountAuthPage(LoginPage, '/login');

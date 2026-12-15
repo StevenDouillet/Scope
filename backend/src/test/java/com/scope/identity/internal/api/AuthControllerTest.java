@@ -3,6 +3,7 @@ package com.scope.identity.internal.api;
 import com.scope.identity.internal.application.AuthenticationService;
 import com.scope.identity.internal.application.InvalidGoogleTokenException;
 import com.scope.identity.internal.application.InvalidRefreshTokenException;
+import com.scope.identity.internal.application.SignInOptions;
 import com.scope.identity.internal.application.TokenPair;
 import com.scope.identity.internal.application.UserProfile;
 import com.scope.identity.internal.security.SecurityTestConfiguration;
@@ -36,6 +37,29 @@ class AuthControllerTest {
 
     @MockitoBean
     private AuthenticationService authenticationService;
+    @MockitoBean
+    private SignInOptions signInOptions;
+
+    @Nested
+    @DisplayName("GET /api/v1/auth/options")
+    class Options {
+
+        @Test
+        @DisplayName("Indique sans authentification les moyens de connexion ouverts")
+        void shouldDescribeOpenSignInMethods() {
+            // Given
+            given(signInOptions.isGoogleEnabled()).willReturn(true);
+            given(signInOptions.isPasswordAccountsEnabled()).willReturn(false);
+
+            // When
+            var result = mvc.get().uri("/api/v1/auth/options").exchange();
+
+            // Then
+            assertThat(result).hasStatusOk();
+            assertThat(result).bodyJson().extractingPath("$.google").isEqualTo(true);
+            assertThat(result).bodyJson().extractingPath("$.password").isEqualTo(false);
+        }
+    }
 
     @Nested
     @DisplayName("POST /api/v1/auth/google")

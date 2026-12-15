@@ -1,4 +1,5 @@
 import type { LocationQueryValue, Router } from 'vue-router';
+import { passwordAccountsEnabled } from '@/features/auth/passwordAccounts';
 import { useSessionStore } from '@/stores/session';
 
 /**
@@ -18,7 +19,8 @@ export function redirectTarget(
 /**
  * Protège les pages : sans session, redirection vers `/login` en mémorisant la
  * page demandée ; une fois connecté, les pages réservées aux visiteurs (connexion,
- * inscription, mot de passe oublié) renvoient vers la page demandée.
+ * inscription, mot de passe oublié) renvoient vers la page demandée. Les pages des
+ * comptes par e-mail renvoient vers la connexion quand ils sont fermés (réglage en base).
  *
  * Chaque navigation attend que la session initiale soit connue, pour ne pas
  * afficher la page de connexion pendant la restauration silencieuse.
@@ -37,6 +39,9 @@ export function installAuthGuard(router: Router): void {
     }
     if (authenticated && to.meta.guestOnly) {
       return redirectTarget(to.query.redirect);
+    }
+    if (to.meta.passwordAccounts && !(await passwordAccountsEnabled())) {
+      return { name: 'login' };
     }
     return true;
   });

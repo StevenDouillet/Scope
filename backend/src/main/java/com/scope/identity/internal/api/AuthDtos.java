@@ -60,6 +60,12 @@ final class AuthDtos {
     record RefreshTokenRequest(@NotBlank @Size(max = 256) String refreshToken) {
     }
 
+    @Schema(description = "Moyens de connexion ouverts")
+    record SignInOptionsResponse(
+            @Schema(description = "Connexion Google possible") boolean google,
+            @Schema(description = "Inscription et connexion par e-mail et mot de passe ouvertes") boolean password) {
+    }
+
     @Schema(description = "Jetons délivrés par Scope")
     record TokenResponse(
             @Schema(description = "JWT à envoyer dans l'en-tête Authorization: Bearer") String accessToken,

@@ -1,7 +1,8 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { setPlatformForTesting } from '@/platform/platformAdapter';
+import { authApi } from '@/services/api/authApi';
 import { useSessionStore } from '@/stores/session';
 import { installAuthGuard, redirectTarget } from './guards';
 import { routes } from './routes';
@@ -16,6 +17,29 @@ describe('garde d’authentification', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     setPlatformForTesting(null);
+    vi.spyOn(authApi, 'options').mockResolvedValue({ google: true, password: true });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('renvoie vers la connexion les pages de compte par e-mail quand ils sont fermés', async () => {
+    vi.spyOn(authApi, 'options').mockResolvedValue({ google: true, password: false });
+    const session = useSessionStore();
+    await session.initialize(null).catch(() => undefined);
+    session.status = 'anonymous';
+    const router = createTestRouter();
+
+    for (const path of [
+      '/register',
+      '/forgot-password',
+      '/verify-email?token=a',
+      '/reset-password?token=a',
+    ]) {
+      await router.push(path);
+      expect(router.currentRoute.value.name).toBe('login');
+    }
   });
 
   it('envoie vers /login en mémorisant la page demandée', async () => {

@@ -26,6 +26,8 @@ export const fr = {
       invalidEmail: 'Saisis une adresse e-mail valide.',
       invalidLink: "Ce lien n'est plus valide. Demande-en un nouveau.",
       mailUnavailable: "L'e-mail n'a pas pu être envoyé. Réessaie dans quelques minutes.",
+      passwordAccountsDisabled:
+        "La connexion par e-mail n'est pas encore ouverte. Connecte-toi avec Google.",
       required: 'Saisis ton adresse et ton mot de passe.',
       weakPassword: "Choisis un mot de passe d'au moins 10 caractères.",
     },

@@ -35,7 +35,18 @@ export interface UserSettings {
  * Les routes `/auth/*` sont publiques : un 401 y signifie « connexion refusée »
  * et ne déclenche jamais de renouvellement automatique.
  */
+/** Moyens de connexion ouverts, d'après le backend. */
+export interface SignInOptions {
+  /** Connexion Google configurée côté serveur. */
+  google: boolean;
+  /** Inscription et connexion par e-mail et mot de passe ouvertes (réglage en base). */
+  password: boolean;
+}
+
 export const authApi = {
+  /** Moyens de connexion ouverts (route publique). */
+  options: () => http.get<SignInOptions>('/auth/options'),
+
   /** Échange un ID token Google (et son nonce) contre les jetons de Scope. */
   loginWithGoogle: (idToken: string, nonce: string) =>
     http.post<TokenResponse>('/auth/google', { idToken, nonce }),
