@@ -60,6 +60,29 @@ test.describe('page Tâches', () => {
     await expect(titles).toHaveText(expected);
   });
 
+  test('garde les colonnes d’arrivée à l’écran depuis le bas d’une longue colonne', async ({
+    page,
+  }) => {
+    await column(page, 'À faire')
+      .getByRole('button', { name: /Nouvelle tâche/ })
+      .click();
+    const cards = column(page, 'À faire').locator('[data-card-id]');
+    await expect(cards).toHaveCount(3);
+    for (let count = 4; count <= 14; count++) {
+      await page.getByPlaceholder('Nouvelle tâche…').fill(`Tâche ${String(count)}`);
+      await page.keyboard.press('Enter');
+      await expect(cards).toHaveCount(count);
+    }
+    const title = await cards.last().locator('.task__text').innerText();
+    await cards.last().scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 3000);
+
+    await expect(column(page, 'Terminées').getByRole('heading')).toBeInViewport();
+    await cards.last().dragTo(column(page, 'Terminées'));
+
+    await expect(column(page, 'Terminées')).toContainText(title);
+  });
+
   test('termine une tâche avec la case à cocher', async ({ page }) => {
     await card(page, 'Kdo tee shirts').getByRole('checkbox').check();
 

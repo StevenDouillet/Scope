@@ -48,9 +48,10 @@ describe('page « Nouveau mot de passe »', () => {
 
     expect(reset).toHaveBeenCalledWith('abc', 'nouveau mot de passe');
     expect(start).toHaveBeenCalledWith(TOKENS);
+    // La vue d’ensemble est chargée à la demande : plus d’une seconde sur une machine occupée.
     await vi.waitFor(() => {
       expect(router.currentRoute.value.path).toBe('/');
-    });
+    }, 4000);
   });
 
   it('bascule sur « Lien expiré » si le serveur refuse le lien', async () => {

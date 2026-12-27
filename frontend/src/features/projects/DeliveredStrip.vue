@@ -1,32 +1,42 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { t } from '@/i18n';
 import type { Project } from '@/services/api/projectsApi';
 import ProjectLogo from './ProjectLogo.vue';
 import { openStepCount } from './projectSteps';
 
 /**
- * Accès rapide aux projets livrés, présentés comme des icônes d'application.
+ * Accès rapide aux projets livrés : une tuile par projet, avec son logo.
+ * Partagé par la page Projets et la vue d'ensemble ; rien ne s'affiche sans projet livré.
  */
-defineProps<{ projects: readonly Project[] }>();
+const props = defineProps<{
+  /** Projets de la page, tous statuts confondus. */
+  projects: readonly Project[];
+}>();
+
+const delivered = computed(() =>
+  props.projects
+    .filter((project) => project.status === 'DONE')
+    .map((project) => ({ project, todo: openStepCount(project.subtasks) })),
+);
 </script>
 
 <template>
-  <nav v-if="projects.length" class="delivered" :aria-label="t('projects.column.done')">
+  <nav v-if="delivered.length" class="delivered" :aria-label="t('projects.column.done')">
     <RouterLink
-      v-for="project in projects"
+      v-for="{ project, todo } in delivered"
       :key="project.id"
       :to="{ name: 'project', params: { id: project.id } }"
       class="delivered__item"
       :title="project.title"
     >
       <ProjectLogo :project="project" class="delivered__logo" />
-      <span class="delivered__name">{{ project.title }}</span>
-      <span
-        v-if="openStepCount(project.subtasks)"
-        class="delivered__count tabular"
-        :title="t('projects.board.todoCount', { count: openStepCount(project.subtasks) })"
-        >{{ openStepCount(project.subtasks) }}</span
-      >
+      <span class="delivered__text">
+        <span class="delivered__name">{{ project.title }}</span>
+        <span class="delivered__state" :class="{ 'delivered__state--todo': todo }">{{
+          todo ? t('projects.board.todoCount', { count: todo }) : t('projects.status.done')
+        }}</span>
+      </span>
     </RouterLink>
   </nav>
 </template>
@@ -34,79 +44,73 @@ defineProps<{ projects: readonly Project[] }>();
 <style scoped lang="scss">
 @use '@/styles/abstracts' as *;
 
-$item-width: 88px;
-
 .delivered {
   display: flex;
   flex-wrap: wrap;
-  gap: $space-14;
-  margin-bottom: $space-24;
+  gap: $space-10;
+  margin-bottom: $space-18;
 
   // Mobile : une seule ligne, à faire défiler.
   @include below($breakpoint-mobile) {
     flex-wrap: nowrap;
     gap: $space-8;
-    // Débord interne : la pastille et le survol ne sont pas rognés.
-    padding-top: $space-6;
     overflow-x: auto;
     scrollbar-width: none;
   }
 }
 
 .delivered__item {
-  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: $space-8;
-  width: $item-width;
+  gap: $space-10;
   flex-shrink: 0;
-  color: var(--color-text-secondary);
+  width: $delivered-tile-width;
+  padding: $space-8 $space-10;
+  background: var(--card-background);
+  border: $border-width solid var(--color-border);
+  border-radius: $radius-lg;
+  color: var(--color-text-primary);
   text-decoration: none;
+  transition: border-color $duration-base;
 
   &:hover {
-    color: var(--color-text-primary);
+    border-color: var(--color-primary);
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-primary);
-    outline-offset: 4px;
-    border-radius: $radius-sm;
+    outline-offset: -2px;
+  }
+
+  .delivered__logo {
+    width: $project-logo-size-small;
+    height: $project-logo-size-small;
+    border-radius: $radius-md;
+    font-size: $font-size-13;
   }
 }
 
-.delivered__logo {
-  transition:
-    transform $duration-base,
-    border-color $duration-base;
-
-  .delivered__item:hover & {
-    transform: translateY(-2px);
-    border-color: var(--color-primary);
-  }
+.delivered__text {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
 }
 
 .delivered__name {
-  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: $font-size-12;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semibold;
 }
 
-// Cartes restantes, en pastille au coin du logo.
-.delivered__count {
-  position: absolute;
-  top: -5px;
-  right: calc(50% - #{$project-logo-size * 0.5} - 6px);
-  min-width: 18px;
-  padding: 0 $space-4;
-  border-radius: $radius-md;
-  background: var(--color-primary);
-  color: var(--color-primary-ink);
-  font-size: $font-size-11;
-  font-weight: $font-weight-bold;
-  line-height: 18px;
-  text-align: center;
+.delivered__state {
+  font-size: $font-size-12;
+  color: var(--color-text-muted);
+}
+
+.delivered__state--todo {
+  color: var(--color-primary-light);
 }
 </style>

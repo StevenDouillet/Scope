@@ -24,6 +24,13 @@ test.describe("vue d'ensemble", () => {
     await expect(page.getByText(/ · Semaine \d+ · Paris$/)).toBeVisible();
   });
 
+  test('donne accès aux projets livrés', async ({ page }) => {
+    const delivered = page.getByRole('navigation', { name: 'Livrés' });
+    await delivered.getByRole('link', { name: 'Prendre un VPS' }).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Prendre un VPS');
+  });
+
   test('affiche les compteurs du menu', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'Tâches' }).locator('.nav__count')).toHaveText('5');
     await expect(

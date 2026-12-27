@@ -43,8 +43,8 @@ defineProps<{ project: Pick<Project, 'id' | 'title' | 'logo'> }>();
   border-color: var(--color-border-strong);
 
   img {
-    width: 40px;
-    height: 40px;
+    width: 72%;
+    height: 72%;
     object-fit: contain;
   }
 }

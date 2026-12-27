@@ -6,6 +6,7 @@ import { useFreshData } from '@/composables/useFreshData';
 import { useNow } from '@/composables/useNow';
 import JobEditDialog from '@/features/jobsearch/JobEditDialog.vue';
 import { useJobApplications } from '@/features/jobsearch/useJobApplications';
+import DeliveredStrip from '@/features/projects/DeliveredStrip.vue';
 import ProjectEditDialog from '@/features/projects/ProjectEditDialog.vue';
 import { useProjects, type ProjectChanges } from '@/features/projects/useProjects';
 import { useShortcuts } from '@/features/shortcuts/useShortcuts';
@@ -164,6 +165,7 @@ useFreshData(async () => {
   </div>
   <template v-else-if="loaded">
     <ShortcutStrip :shortcuts="shortcuts" />
+    <DeliveredStrip :projects="projects" />
     <SearchBar />
     <MetricsRow :now="now" :stats="stats" />
     <DeadlinesCard :entries="deadlines" @open="open" />

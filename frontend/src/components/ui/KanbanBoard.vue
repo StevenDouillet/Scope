@@ -10,6 +10,9 @@ import type { KanbanColumn } from './kanban';
  * fournie par l'emplacement `card`. Le glisser ne démarre pas depuis un champ, un
  * bouton ou un lien.
  *
+ * Les colonnes ont toutes la même hauteur, limitée à celle de l'écran : une longue colonne
+ * défile à l'intérieur, et les colonnes d'arrivée restent visibles pendant un glisser.
+ *
  * Avec `createLabel`, chaque colonne propose de créer une carte. La saisie est un simple
  * titre ; l'emplacement `create` permet de la remplacer par un formulaire plus riche.
  *
@@ -88,6 +91,14 @@ watch(
   },
   { immediate: true },
 );
+
+/** Ouvre la saisie et remonte la colonne : la carte créée arrive en tête. */
+function openCreate(event: MouseEvent, status: S): void {
+  creating.value = status;
+  const column = event.currentTarget instanceof Element && event.currentTarget.closest('section');
+  const cards = column ? column.querySelector('.column__cards') : null;
+  if (cards) cards.scrollTop = 0;
+}
 
 function closeCreate(): void {
   creating.value = null;
@@ -235,23 +246,22 @@ function onDragEnd(): void {
             type="button"
             class="column__create-button"
             :aria-label="t('kanban.createIn', { label: createLabel, column: column.label })"
-            @click="creating = column.value"
+            @click="openCreate($event, column.value)"
           >
             ＋ {{ createLabel }}
           </button>
         </div>
-        <div
-          class="column__cards"
-          :class="{ 'column__cards--drop-end': isDropTarget(column.value, null) }"
-          role="list"
-        >
+        <div class="column__cards" role="list">
           <div
-            v-for="item in byColumn.get(column.value)"
+            v-for="(item, index) in byColumn.get(column.value)"
             :key="item.id"
             class="column__card"
             :class="{
               'column__card--dragging': dragId === item.id,
               'column__card--drop-before': isDropTarget(column.value, item.id),
+              'column__card--drop-after':
+                index === (byColumn.get(column.value)?.length ?? 0) - 1 &&
+                isDropTarget(column.value, null),
             }"
             :data-card-id="item.id"
             draggable="true"
@@ -296,10 +306,12 @@ function onDragEnd(): void {
   gap: $space-14;
   overflow-x: auto;
   padding-bottom: $space-6;
-  align-items: start;
 }
 
 .column {
+  display: flex;
+  flex-direction: column;
+  max-height: $kanban-column-max-height;
   background: var(--sidebar-background);
   border: $border-width solid var(--color-border);
   border-radius: $radius-lg;
@@ -317,6 +329,7 @@ function onDragEnd(): void {
 
 .column__header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: $space-8;
   margin: $space-2 $space-4 $space-12;
@@ -346,7 +359,8 @@ function onDragEnd(): void {
 }
 
 .column__create {
-  margin-bottom: $space-10;
+  flex-shrink: 0;
+  margin-bottom: $space-4;
 }
 
 .column__create-button {
@@ -366,14 +380,20 @@ function onDragEnd(): void {
 }
 
 .column__cards {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: $space-10;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  // Débord interne : le repère d'insertion et la barre de défilement ne rognent pas les cartes.
+  margin: 0 (-$space-9) (-$space-6);
+  padding: $space-6 $space-9;
 }
 
 .column__card {
   position: relative;
+  flex-shrink: 0;
   cursor: grab;
 
   &:active {
@@ -387,7 +407,7 @@ function onDragEnd(): void {
 
 // Trait à l'endroit où la carte va s'insérer, au milieu de l'espace entre deux cartes.
 .column__card--drop-before::before,
-.column__cards--drop-end::after {
+.column__card--drop-after::after {
   content: '';
   position: absolute;
   left: 0;
@@ -401,7 +421,7 @@ function onDragEnd(): void {
   top: -6px;
 }
 
-.column__cards--drop-end::after {
+.column__card--drop-after::after {
   bottom: -6px;
 }
 
@@ -457,6 +477,7 @@ function onDragEnd(): void {
   .column {
     display: none;
     min-height: 0;
+    max-height: none;
     padding: 0;
     background: none;
     border: 0;
@@ -464,6 +485,13 @@ function onDragEnd(): void {
 
   .column--shown {
     display: block;
+  }
+
+  // Une seule colonne affichée : c'est la page qui défile.
+  .column__cards {
+    margin: 0;
+    padding: $space-6 0;
+    overflow: visible;
   }
 
   // Le titre de colonne est déjà dans l'onglet.

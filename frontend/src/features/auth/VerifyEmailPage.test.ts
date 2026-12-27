@@ -34,9 +34,10 @@ describe("page de confirmation de l'adresse", () => {
 
     expect(verify).toHaveBeenCalledWith('abc');
     expect(start).toHaveBeenCalledWith(TOKENS);
+    // La vue d’ensemble est chargée à la demande : plus d’une seconde sur une machine occupée.
     await vi.waitFor(() => {
       expect(router.currentRoute.value.path).toBe('/');
-    });
+    }, 4000);
   });
 
   it('propose de renvoyer un lien quand celui-ci a expiré', async () => {

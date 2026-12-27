@@ -136,8 +136,9 @@ function commit(): void {
   border-color: var(--color-danger-border);
 }
 
-.task--priority {
-  border-left: $border-width-accent solid var(--color-warning);
+.task--priority,
+.task--priority:hover {
+  border-color: var(--color-warning);
 }
 
 .task__row {

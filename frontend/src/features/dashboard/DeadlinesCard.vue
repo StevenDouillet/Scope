@@ -73,10 +73,6 @@ const subtitle = computed(() => {
   background: var(--input-background);
   border-radius: $radius-md;
   min-width: 0;
-
-  &:hover {
-    border-color: var(--color-danger);
-  }
 }
 
 .deadlines__kind {

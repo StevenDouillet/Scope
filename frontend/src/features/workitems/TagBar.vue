@@ -16,8 +16,7 @@ function toggle(key: string): void {
 </script>
 
 <template>
-  <div v-if="tags.length" class="tag-bar">
-    <small>{{ t('tags.label') }}</small>
+  <div v-if="tags.length" class="tag-bar" role="group" :aria-label="t('tags.label')">
     <TagChip
       v-for="tag in tags"
       :key="tag.key"
@@ -41,10 +40,6 @@ function toggle(key: string): void {
   align-items: center;
   gap: $space-8;
   margin-bottom: $space-16;
-
-  small {
-    margin-right: $space-4;
-  }
 }
 
 .tag-bar__clear {

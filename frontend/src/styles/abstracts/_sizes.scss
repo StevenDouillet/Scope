@@ -7,16 +7,20 @@ $checkbox-size: 16px;
 $checkbox-check-size: 10px;
 $border-width: 1px;
 $border-width-checkbox: 1.5px;
-$border-width-accent: 3px; // liseré des cartes prioritaires
 $modal-width: 520px;
 $kanban-column-min-width: 190px;
 $kanban-column-min-height: 160px;
+// Place laissée autour du kanban : une colonne tient toujours entière à l'écran.
+$kanban-viewport-margin: 80px;
+$kanban-column-max-height: max(360px, calc(100vh - #{$kanban-viewport-margin}));
 $icon-size-small: 12px;
 $status-dot-size: 8px;
 
 // Mobile (sous $breakpoint-mobile) : barre d'onglets en bas, barre de titre en haut.
 $tab-bar-height: 58px;
 $touch-target-size: 40px; // zone tactile minimale des petits boutons au doigt
-$project-logo-size: 56px; // logo d’un projet livré
+$project-logo-size: 56px; // logo d’un projet, en édition
+$project-logo-size-small: 36px; // logo d’un projet livré, en tuile
+$delivered-tile-width: 190px;
 $safe-area-top: env(safe-area-inset-top, 0px);
 $safe-area-bottom: env(safe-area-inset-bottom, 0px);

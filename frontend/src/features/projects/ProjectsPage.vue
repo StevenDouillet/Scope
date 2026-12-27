@@ -37,7 +37,6 @@ const toast = useToastStore();
 /** Filtre d'étiquette propre à la page : il ne suit pas d'une page à l'autre. */
 const activeTag = ref<string | null>(null);
 const visible = computed(() => filterByTag(projects.value, activeTag.value));
-const delivered = computed(() => visible.value.filter((project) => project.status === 'DONE'));
 
 const editingId = ref<string | null>(null);
 const editingProject = computed(() => projects.value.find((p) => p.id === editingId.value));
@@ -63,7 +62,7 @@ useFreshData(load);
     {{ t('projects.page.loadError') }}
   </div>
   <template v-else-if="loaded">
-    <DeliveredStrip :projects="delivered" />
+    <DeliveredStrip :projects="visible" class="projects-page__delivered" />
     <TagBar v-model="activeTag" :tags="tags" />
     <KanbanBoard
       :columns="PROJECT_COLUMNS"
@@ -101,3 +100,13 @@ useFreshData(load);
     @close="editingId = null"
   />
 </template>
+
+<style scoped lang="scss">
+@use '@/styles/abstracts' as *;
+
+// Même espace au-dessus (titre) et au-dessous (étiquettes), plus large qu'entre étiquettes et kanban.
+.projects-page__delivered {
+  margin-top: -$space-8; // compense la marge propre au titre
+  margin-bottom: $space-24;
+}
+</style>
