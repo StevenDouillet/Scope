@@ -1,11 +1,17 @@
-import { mount } from '@vue/test-utils';
+import { mount as mountBase, RouterLinkStub } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Project, Subtask } from '@/services/api/projectsApi';
 import ProjectCard from './ProjectCard.vue';
 import { aProject } from './testing';
 
-const subtasks = [
-  { id: 's1', title: 'Revoir le design', done: true },
-  { id: 's2', title: 'Synchro avec sso google', done: false },
+const mount = (
+  component: typeof ProjectCard,
+  options: { props: { project: Project; activeTag: null } },
+) => mountBase(component, { ...options, global: { stubs: { RouterLink: RouterLinkStub } } });
+
+const subtasks: Subtask[] = [
+  { id: 's1', title: 'Revoir le design', status: 'DONE' },
+  { id: 's2', title: 'Synchro avec sso google', status: 'TODO' },
 ];
 
 describe('carte de projet', () => {
@@ -24,6 +30,14 @@ describe('carte de projet', () => {
     expect(wrapper.find('.bar i').attributes('style')).toContain('width: 50%');
     expect(wrapper.findAll('li')).toHaveLength(2);
     expect(wrapper.find('li').classes()).toContain('project__subtask--done');
+  });
+
+  it('résume le travail restant', () => {
+    const wrapper = mount(ProjectCard, {
+      props: { project: aProject({ subtasks }), activeTag: null },
+    });
+
+    expect(wrapper.find('.project__foot').text()).toContain('1 à faire');
   });
 
   it('propose d’ajouter des étapes quand il n’y a pas de sous-tâche', async () => {

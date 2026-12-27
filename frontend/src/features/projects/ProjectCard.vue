@@ -4,6 +4,7 @@ import DeadlineBadge from '@/components/ui/DeadlineBadge.vue';
 import TagChip from '@/features/workitems/TagChip.vue';
 import { t } from '@/i18n';
 import type { Project, ProjectStatus } from '@/services/api/projectsApi';
+import { remainingSteps } from './projectSteps';
 import {
   PROJECT_STATUSES,
   PROJECT_TITLE_MAX_LENGTH,
@@ -138,12 +139,12 @@ function onStatusChange(event: Event): void {
         <li
           v-for="subtask in project.subtasks"
           :key="subtask.id"
-          :class="{ 'project__subtask--done': subtask.done }"
+          :class="{ 'project__subtask--done': subtask.status === 'DONE' }"
         >
           <input
             type="checkbox"
-            :checked="subtask.done"
-            :aria-label="subtask.done ? t('tasks.reopen') : t('tasks.complete')"
+            :checked="subtask.status === 'DONE'"
+            :aria-label="subtask.status === 'DONE' ? t('tasks.reopen') : t('tasks.complete')"
             @change="emit('toggleSubtask', subtask.id)"
           />
           <input
@@ -180,9 +181,24 @@ function onStatusChange(event: Event): void {
         />
       </form>
     </template>
-    <button v-else type="button" class="project__add-steps" @click="open = true">
-      ＋ {{ t('projects.addSteps') }}
-    </button>
+
+    <div class="project__foot">
+      <button
+        v-if="!open && !project.progress.total"
+        type="button"
+        class="project__add-steps"
+        @click="open = true"
+      >
+        ＋ {{ t('projects.addSteps') }}
+      </button>
+      <span v-else>{{ remainingSteps(project.subtasks) }}</span>
+      <RouterLink
+        :to="{ name: 'project', params: { id: project.id } }"
+        class="project__open"
+        :aria-label="t('projects.board.open')"
+        >{{ t('projects.board.openShort') }} →</RouterLink
+      >
+    </div>
   </article>
 </template>
 
@@ -241,11 +257,6 @@ h3 {
   font-size: $font-size-15;
   word-break: break-word;
   cursor: text;
-
-  .project--done & {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
-  }
 }
 
 .project__tags {
@@ -354,8 +365,29 @@ h3 {
   }
 }
 
+// Pas de lien pleine largeur : le reste de la carte doit pouvoir être glissé.
+.project__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-10;
+  font-size: $font-size-12;
+  color: var(--color-text-muted);
+}
+
+.project__open {
+  margin-left: auto;
+  padding: $space-4 0;
+  color: var(--color-primary-light);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .project__add-steps {
-  align-self: flex-start;
   padding: $space-4 $space-9;
   font-size: $font-size-12;
   background: none;

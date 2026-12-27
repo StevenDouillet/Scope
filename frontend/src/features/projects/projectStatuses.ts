@@ -24,16 +24,24 @@ const COLUMN_COLORS: Record<ProjectStatus, string> = {
   DONE: 'var(--color-success)',
 };
 
-/** Colonnes du kanban, titres au pluriel. */
-export const PROJECT_COLUMNS: readonly KanbanColumn<ProjectStatus>[] = PROJECT_STATUSES.map(
-  (status) => ({
-    value: status.value,
-    get label() {
-      return t(COLUMN_LABELS[status.value]);
-    },
-    color: COLUMN_COLORS[status.value],
-  }),
-);
+/** Colonnes du kanban, titres au pluriel. Les projets livrés ont leur propre bandeau. */
+export const PROJECT_COLUMNS: readonly KanbanColumn<ProjectStatus>[] = PROJECT_STATUSES.filter(
+  (status) => status.value !== 'DONE',
+).map((status) => ({
+  value: status.value,
+  get label() {
+    return t(COLUMN_LABELS[status.value]);
+  },
+  color: COLUMN_COLORS[status.value],
+}));
+
+/** Initiales d'un projet pour son logo : « Site TireBreakerz » donne « ST ». */
+export function projectInitials(title: string): string {
+  const words = title.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const [first, second] = words;
+  if (!first) return '?';
+  return (second ? first.slice(0, 1) + second.slice(0, 1) : first.slice(0, 2)).toUpperCase();
+}
 
 /** Longueurs maximales saisies. */
 export const PROJECT_TITLE_MAX_LENGTH = 140;
@@ -46,7 +54,7 @@ let localSequence = 0;
 /** Sous-tâche créée à l'écran, en attente de son identifiant serveur. */
 export function localSubtask(title: string): Subtask {
   localSequence += 1;
-  return { id: `${LOCAL_ID_PREFIX}${String(localSequence)}`, title, done: false };
+  return { id: `${LOCAL_ID_PREFIX}${String(localSequence)}`, title, status: 'TODO' };
 }
 
 const STATUS_ORDER: Record<ProjectStatus, number> = { ACTIVE: 0, IDEA: 1, PAUSED: 2, DONE: 3 };
@@ -65,7 +73,7 @@ export function sortProjects(projects: readonly Project[]): Project[] {
 /** Avancement d'après les sous-tâches. */
 export function progressOf(subtasks: readonly Subtask[]): Project['progress'] {
   const total = subtasks.length;
-  const done = subtasks.filter((subtask) => subtask.done).length;
+  const done = subtasks.filter((subtask) => subtask.status === 'DONE').length;
   return { done, total, percent: total ? (done / total) * 100 : 0 };
 }
 
@@ -78,7 +86,7 @@ export function payloadOf(project: Project): ProjectPayload {
     subtasks: project.subtasks.map((subtask) => ({
       id: subtask.id.startsWith(LOCAL_ID_PREFIX) ? null : subtask.id,
       title: subtask.title,
-      done: subtask.done,
+      status: subtask.status,
     })),
   };
 }

@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,6 +73,20 @@ class ProjectService {
         return toResponse(project, tagIndexService.indexFor(ownerId));
     }
 
+    /**
+     * Remplace ou retire le logo d'un projet. Séparé de {@link #update} pour ne pas
+     * renvoyer l'image à chaque étape cochée.
+     *
+     * @param logo image en « data URL », {@code null} pour revenir aux initiales
+     */
+    @Transactional
+    ProjectResponse changeLogo(UUID ownerId, UUID id, @Nullable String logo) {
+        var project = load(ownerId, id);
+        project.changeLogo(logo, clock.instant());
+        projects.flush();
+        return toResponse(project, tagIndexService.indexFor(ownerId));
+    }
+
     /** Supprime le projet et ses sous-tâches. */
     @Transactional
     void delete(UUID ownerId, UUID id) {
@@ -85,11 +100,11 @@ class ProjectService {
 
     private static ProjectResponse toResponse(Project project, TagIndex index) {
         var subtasks = project.getSubtasks().stream()
-                .map(s -> new SubtaskResponse(s.getId(), s.getTitle(), s.isDone()))
+                .map(s -> new SubtaskResponse(s.getId(), s.getTitle(), s.getStatus()))
                 .toList();
         var progress = project.progress();
         return new ProjectResponse(project.getId(), project.getTitle(), project.getStatus(),
-                project.getDeadline().orElse(null), project.isClosed(), subtasks,
+                project.getDeadline().orElse(null), project.getLogo().orElse(null), project.isClosed(), subtasks,
                 new ProgressResponse(progress.done(), progress.total(), progress.percent()),
                 index.labelledTagsOf(project.getTitle()), project.getCreatedAt(), project.getUpdatedAt());
     }

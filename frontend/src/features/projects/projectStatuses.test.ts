@@ -4,17 +4,17 @@ import {
   payloadOf,
   progressOf,
   PROJECT_COLUMNS,
+  projectInitials,
   sortProjects,
 } from './projectStatuses';
 import { aProject } from './testing';
 
 describe('statuts des projets', () => {
-  it('intitule les colonnes au pluriel', () => {
+  it('intitule les colonnes au pluriel, sans les projets livrés', () => {
     expect(PROJECT_COLUMNS.map((column) => column.label)).toEqual([
       'Idées',
       'En cours',
       'En pause',
-      'Finis',
     ]);
   });
 
@@ -36,26 +36,33 @@ describe('statuts des projets', () => {
     ]);
   });
 
+  it('tire les initiales du titre', () => {
+    expect(projectInitials('Site TireBreakerz')).toBe('ST');
+    expect(projectInitials('Scope (Dashboard perso)')).toBe('SD');
+    expect(projectInitials('scope')).toBe('SC');
+    expect(projectInitials('…')).toBe('?');
+  });
+
   it('calcule la progression des sous-tâches', () => {
     expect(progressOf([])).toEqual({ done: 0, total: 0, percent: 0 });
     expect(
       progressOf([
-        { id: 'a', title: 'a', done: true },
-        { id: 'b', title: 'b', done: false },
-        { id: 'c', title: 'c', done: false },
-        { id: 'd', title: 'd', done: false },
+        { id: 'a', title: 'a', status: 'DONE' },
+        { id: 'b', title: 'b', status: 'TODO' },
+        { id: 'c', title: 'c', status: 'TODO' },
+        { id: 'd', title: 'd', status: 'TODO' },
       ]),
     ).toEqual({ done: 1, total: 4, percent: 25 });
   });
 
   it('envoie les sous-tâches ajoutées à l’écran sans identifiant', () => {
     const project = aProject({
-      subtasks: [{ id: 'server-id', title: 'Design', done: true }, localSubtask('SSO')],
+      subtasks: [{ id: 'server-id', title: 'Design', status: 'DONE' }, localSubtask('SSO')],
     });
 
     expect(payloadOf(project).subtasks).toEqual([
-      { id: 'server-id', title: 'Design', done: true },
-      { id: null, title: 'SSO', done: false },
+      { id: 'server-id', title: 'Design', status: 'DONE' },
+      { id: null, title: 'SSO', status: 'TODO' },
     ]);
   });
 });

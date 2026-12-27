@@ -6,12 +6,15 @@ import {
   type Project,
   type ProjectStatus,
   type Subtask,
+  type SubtaskStatus,
 } from '@/services/api/projectsApi';
 import { workItemsApi } from '@/services/api/workItemsApi';
 import { localSubtask, payloadOf, progressOf, sortProjects } from './projectStatuses';
 
 /** Champs d'un projet modifiables depuis la page. */
-export type ProjectChanges = Partial<Pick<Project, 'title' | 'status' | 'deadline' | 'subtasks'>>;
+export type ProjectChanges = Partial<
+  Pick<Project, 'title' | 'status' | 'deadline' | 'logo' | 'subtasks'>
+>;
 
 /**
  * Projets de la page et actions associées.
@@ -28,6 +31,7 @@ export function useProjects() {
 
   const activeCount = computed(() => projects.value.filter((p) => p.status === 'ACTIVE').length);
   const ideaCount = computed(() => projects.value.filter((p) => p.status === 'IDEA').length);
+  const deliveredCount = computed(() => projects.value.filter((p) => p.status === 'DONE').length);
 
   async function reload(): Promise<void> {
     const [nextProjects, nextTags] = await Promise.all([projectsApi.list(), workItemsApi.tags()]);
@@ -53,16 +57,24 @@ export function useProjects() {
     return projects.value.find((project) => project.id === id);
   }
 
-  /** Applique localement puis enregistre l'état complet d'un projet. */
+  /**
+   * Applique localement puis enregistre l'état complet d'un projet. Le logo a sa propre
+   * requête, envoyée seulement s'il change : il est bien plus lourd que le reste.
+   */
   async function change(id: string, changes: ProjectChanges): Promise<boolean> {
     const project = find(id);
     if (!project) return false;
+    const logoChanged = changes.logo !== undefined && changes.logo !== project.logo;
     Object.assign(project, changes);
     project.closed = project.status === 'DONE';
     project.progress = progressOf(project.subtasks);
     projects.value = sortProjects(projects.value);
     const payload = payloadOf(project);
-    return persist(() => projectsApi.update(id, payload));
+    const { logo } = project;
+    return persist(async () => {
+      await projectsApi.update(id, payload);
+      if (logoChanged) await projectsApi.setLogo(id, logo);
+    });
   }
 
   async function add(title: string): Promise<void> {
@@ -94,10 +106,21 @@ export function useProjects() {
     return editSubtasks(id, (subtasks) => [...subtasks, localSubtask(title.trim())]);
   }
 
-  function toggleSubtask(id: string, subtaskId: string): Promise<boolean> {
+  /** Déplace une étape dans une autre colonne du kanban du projet. */
+  function setSubtaskStatus(
+    id: string,
+    subtaskId: string,
+    status: SubtaskStatus,
+  ): Promise<boolean> {
     return editSubtasks(id, (subtasks) =>
-      subtasks.map((s) => (s.id === subtaskId ? { ...s, done: !s.done } : s)),
+      subtasks.map((s) => (s.id === subtaskId ? { ...s, status } : s)),
     );
+  }
+
+  /** Case à cocher : termine l'étape, ou la remet à faire. */
+  function toggleSubtask(id: string, subtaskId: string): Promise<boolean> {
+    const step = find(id)?.subtasks.find((s) => s.id === subtaskId);
+    return setSubtaskStatus(id, subtaskId, step?.status === 'DONE' ? 'TODO' : 'DONE');
   }
 
   function renameSubtask(id: string, subtaskId: string, title: string): Promise<boolean> {
@@ -118,6 +141,7 @@ export function useProjects() {
     loadError,
     activeCount,
     ideaCount,
+    deliveredCount,
     load,
     add,
     change,
@@ -125,6 +149,7 @@ export function useProjects() {
     rename,
     remove,
     addSubtask,
+    setSubtaskStatus,
     toggleSubtask,
     renameSubtask,
     removeSubtask,

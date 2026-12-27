@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Projets et sous-tâches sur un vrai PostgreSQL (ignoré sans Docker).
- * Le démarrage valide aussi le schéma V3 de toutes les entités ({@code ddl-auto=validate}).
+ * Le démarrage valide aussi le schéma de toutes les entités ({@code ddl-auto=validate}).
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -64,14 +64,15 @@ class ProjectPersistenceTest {
     class Subtasks {
 
         @Test
-        @DisplayName("Relit les sous-tâches dans leur ordre")
+        @DisplayName("Relit le logo et les sous-tâches, dans leur ordre")
         void shouldReloadSubtasksInOrder() {
             // Given
             var project = Project.create(owner, "Site Scope", ProjectStatus.ACTIVE, NOW);
             project.addSubtask("c", NOW);
             project.addSubtask("a", NOW);
             var b = project.addSubtask("b", NOW);
-            project.markSubtaskDone(b.getId(), true, NOW);
+            project.changeLogo("data:image/png;base64,AAAA", NOW);
+            project.changeSubtaskStatus(b.getId(), SubtaskStatus.DONE, NOW);
             projects.saveAndFlush(project);
             entityManager.clear();
 
@@ -80,7 +81,9 @@ class ProjectPersistenceTest {
 
             // Then
             assertThat(reloaded.getSubtasks()).extracting(Subtask::getTitle).containsExactly("c", "a", "b");
-            assertThat(reloaded.progress().done()).isEqualTo(1);
+            assertThat(reloaded.getSubtasks()).extracting(Subtask::getStatus)
+                    .containsExactly(SubtaskStatus.TODO, SubtaskStatus.TODO, SubtaskStatus.DONE);
+            assertThat(reloaded.getLogo()).contains("data:image/png;base64,AAAA");
         }
 
         @Test

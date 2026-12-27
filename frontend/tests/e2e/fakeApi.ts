@@ -25,7 +25,7 @@ interface FakeTask {
 interface FakeSubtask {
   id: string;
   title: string;
-  done: boolean;
+  status: string;
 }
 
 interface FakeProject {
@@ -33,6 +33,7 @@ interface FakeProject {
   title: string;
   status: string;
   deadline: string | null;
+  logo: string | null;
   closed: boolean;
   subtasks: FakeSubtask[];
   progress: { done: number; total: number; percent: number };
@@ -67,7 +68,7 @@ const tagsOf = (title: string) =>
   KNOWN_TAGS.filter((tag) => title.toLowerCase().split(/\s+/).includes(tag.key));
 
 const progressOf = (subtasks: FakeSubtask[]) => {
-  const done = subtasks.filter((subtask) => subtask.done).length;
+  const done = subtasks.filter((subtask) => subtask.status === 'DONE').length;
   return {
     done,
     total: subtasks.length,
@@ -127,6 +128,7 @@ export async function installFakeApi(page: Page): Promise<void> {
       title: sample.title,
       status: sample.status,
       deadline: sample.deadlineInDays === null ? null : isoDateIn(sample.deadlineInDays),
+      logo: null,
       closed: sample.status === 'DONE',
       subtasks,
       progress: progressOf(subtasks),
@@ -329,6 +331,7 @@ export async function installFakeApi(page: Page): Promise<void> {
         title: body.title,
         status: 'IDEA',
         deadline: null,
+        logo: null,
         closed: false,
         subtasks: [],
         progress: progressOf([]),
@@ -342,12 +345,17 @@ export async function installFakeApi(page: Page): Promise<void> {
     const project = projects.find((candidate) => candidate.id === idOf(request.url()));
     if (!project)
       return route.fulfill({ status: 404, json: { title: 'Élément introuvable', status: 404 } });
+    if (request.url().endsWith('/logo')) {
+      project.logo =
+        request.method() === 'PUT' ? (request.postDataJSON() as { logo: string }).logo : null;
+      return route.fulfill({ json: project });
+    }
     if (request.method() === 'PUT') {
       const body = request.postDataJSON() as {
         title: string;
         status: string;
         deadline: string | null;
-        subtasks: { id: string | null; title: string; done: boolean }[];
+        subtasks: { id: string | null; title: string; status: string }[];
       };
       const subtasks = body.subtasks.map((subtask) => ({
         ...subtask,

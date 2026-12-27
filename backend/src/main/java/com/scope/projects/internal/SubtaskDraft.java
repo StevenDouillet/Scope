@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param id identifiant d'une sous-tâche existante, {@code null} pour en créer une
  * @param title libellé
- * @param done cochée ou non
+ * @param status colonne du kanban
  */
-record SubtaskDraft(@Nullable UUID id, String title, boolean done) {
+record SubtaskDraft(@Nullable UUID id, String title, SubtaskStatus status) {
 }

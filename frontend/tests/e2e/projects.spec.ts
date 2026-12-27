@@ -4,6 +4,7 @@ import { signIn } from './session';
 
 const column = (page: Page, name: string) => page.getByRole('region', { name });
 const card = (page: Page, title: string) => page.locator('.project', { hasText: title });
+const delivered = (page: Page) => page.getByRole('navigation', { name: 'Livrés' });
 
 test.describe('page Projets', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,10 +15,75 @@ test.describe('page Projets', () => {
 
   test('affiche le kanban avec progression et compteurs', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projets');
-    await expect(page.getByText('· 1 en cours, 2 idées')).toBeVisible();
+    await expect(page.getByText('· 1 en cours, 2 idées, 1 livré')).toBeVisible();
     await expect(column(page, 'En cours')).toContainText('Scope web');
-    await expect(column(page, 'Finis')).toContainText('Prendre un VPS');
+    await expect(column(page, 'Livrés')).toHaveCount(0);
+    await expect(delivered(page)).toContainText('Prendre un VPS');
     await expect(card(page, 'Scope web').locator('.project__progress small')).toHaveText('1/4');
+  });
+
+  test('ouvre le kanban d’un projet et y fait avancer une carte', async ({ page }) => {
+    await card(page, 'Atelier garage')
+      .getByRole('link', { name: /Ouvrir le kanban/ })
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Atelier garage');
+
+    await page.getByPlaceholder('Nouvelle carte…').fill('Établi');
+    await page.keyboard.press('Enter');
+    await expect(column(page, 'À faire')).toContainText('Établi');
+
+    await page.locator('.step', { hasText: 'Établi' }).dragTo(column(page, 'En cours'));
+    await expect(column(page, 'En cours')).toContainText('Établi');
+
+    await page.getByRole('checkbox', { name: 'Terminer' }).click();
+    await expect(column(page, 'Terminé')).toContainText('Établi');
+  });
+
+  test('range un projet livré dans le bandeau, d’où l’on ouvre son kanban', async ({ page }) => {
+    await card(page, 'Scope web').getByLabel('Statut du projet').selectOption('DONE');
+
+    await expect(card(page, 'Scope web')).toHaveCount(0);
+    await delivered(page).getByRole('link', { name: 'Scope web' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Scope web');
+  });
+
+  test('supprime un projet depuis sa page', async ({ page }) => {
+    page.once('dialog', (dialog) => void dialog.accept());
+    await delivered(page).getByRole('link', { name: 'Prendre un VPS' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prendre un VPS');
+    await page.getByRole('button', { name: 'Supprimer le projet' }).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projets');
+    await expect(delivered(page)).toHaveCount(0);
+  });
+
+  test('donne un logo à un projet puis le retire', async ({ page }) => {
+    await delivered(page).getByRole('link', { name: 'Prendre un VPS' }).click();
+    const edit = page.getByRole('button', { name: 'Modifier le projet' });
+    await edit.click();
+    await page.getByLabel('Choisir un logo').setInputFiles('src/assets/brand/scope-mark.svg');
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Retirer' })).toBeVisible();
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+
+    await page.getByRole('link', { name: '← Projets' }).click();
+    await expect(delivered(page).locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+
+    await delivered(page).getByRole('link', { name: 'Prendre un VPS' }).click();
+    await edit.click();
+    await page.getByRole('button', { name: 'Retirer' }).click();
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await page.getByRole('link', { name: '← Projets' }).click();
+    await expect(delivered(page).getByText('PU')).toBeVisible();
+    await expect(delivered(page).locator('img')).toHaveCount(0);
+  });
+
+  test('refuse un fichier qui n’est pas une image', async ({ page }) => {
+    await card(page, 'Scope web').getByRole('button', { name: 'Modifier' }).click();
+    await page
+      .getByLabel('Choisir un logo')
+      .setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('texte') });
+
+    await expect(page.getByRole('alert')).toHaveText('Ce fichier n’est pas une image lisible.');
   });
 
   test('ajoute une idée de projet', async ({ page }) => {
@@ -25,7 +91,7 @@ test.describe('page Projets', () => {
     await page.keyboard.press('Enter');
 
     await expect(column(page, 'Idées')).toContainText('Cabane jardin');
-    await expect(page.getByText('· 1 en cours, 3 idées')).toBeVisible();
+    await expect(page.getByText('· 1 en cours, 3 idées, 1 livré')).toBeVisible();
   });
 
   test('déplace un projet par glisser-déposer', async ({ page }) => {

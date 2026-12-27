@@ -30,7 +30,20 @@ class ProjectTest {
         }
 
         @Test
-        @DisplayName("Compte les sous-tâches cochées")
+        @DisplayName("Ne compte pas une sous-tâche en cours comme terminée")
+        void shouldNotCountActiveSubtasks() {
+            // Given
+            var step = project.addSubtask("Design", NOW);
+
+            // When
+            project.changeSubtaskStatus(step.getId(), SubtaskStatus.ACTIVE, NOW);
+
+            // Then
+            assertThat(project.progress()).isEqualTo(new Progress(0, 1, 0));
+        }
+
+        @Test
+        @DisplayName("Compte les sous-tâches terminées")
         void shouldCountDoneSubtasks() {
             // Given
             var first = project.addSubtask("Revoir le design", NOW);
@@ -39,7 +52,7 @@ class ProjectTest {
             project.addSubtask("Système de checklist", NOW);
 
             // When
-            project.markSubtaskDone(first.getId(), true, NOW);
+            project.changeSubtaskStatus(first.getId(), SubtaskStatus.DONE, NOW);
 
             // Then
             assertThat(project.progress()).isEqualTo(new Progress(1, 4, 25));
@@ -83,7 +96,7 @@ class ProjectTest {
         @Test
         @DisplayName("Signale une sous-tâche inconnue")
         void shouldRejectUnknownSubtask() {
-            assertThatThrownBy(() -> project.markSubtaskDone(UUID.randomUUID(), true, NOW))
+            assertThatThrownBy(() -> project.changeSubtaskStatus(UUID.randomUUID(), SubtaskStatus.DONE, NOW))
                     .isInstanceOf(NoSuchElementException.class);
         }
     }
@@ -116,13 +129,14 @@ class ProjectTest {
 
             // When
             project.replaceSubtasks(List.of(
-                    new SubtaskDraft(null, "Nouvelle", false),
-                    new SubtaskDraft(keep.getId(), "Revoir le design v2", true)), NOW.plusSeconds(5));
+                    new SubtaskDraft(null, "Nouvelle", SubtaskStatus.ACTIVE),
+                    new SubtaskDraft(keep.getId(), "Revoir le design v2", SubtaskStatus.DONE)), NOW.plusSeconds(5));
 
             // Then
             assertThat(project.getSubtasks())
-                    .extracting(Subtask::getTitle, Subtask::isDone, Subtask::getPosition)
-                    .containsExactly(tuple("Nouvelle", false, 0), tuple("Revoir le design v2", true, 1));
+                    .extracting(Subtask::getTitle, Subtask::getStatus, Subtask::getPosition)
+                    .containsExactly(tuple("Nouvelle", SubtaskStatus.ACTIVE, 0),
+                            tuple("Revoir le design v2", SubtaskStatus.DONE, 1));
             assertThat(project.getSubtasks().get(1).getId()).isEqualTo(keep.getId());
             assertThat(project.getUpdatedAt()).isEqualTo(NOW.plusSeconds(5));
         }
@@ -134,7 +148,7 @@ class ProjectTest {
             var foreignId = UUID.randomUUID();
 
             // When
-            project.replaceSubtasks(List.of(new SubtaskDraft(foreignId, "a", false)), NOW);
+            project.replaceSubtasks(List.of(new SubtaskDraft(foreignId, "a", SubtaskStatus.TODO)), NOW);
 
             // Then
             assertThat(project.getSubtasks()).singleElement()
@@ -144,7 +158,7 @@ class ProjectTest {
         @Test
         @DisplayName("Refuse un libellé vide")
         void shouldRejectBlankTitle() {
-            assertThatThrownBy(() -> project.replaceSubtasks(List.of(new SubtaskDraft(null, " ", false)), NOW))
+            assertThatThrownBy(() -> project.replaceSubtasks(List.of(new SubtaskDraft(null, " ", SubtaskStatus.TODO)), NOW))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

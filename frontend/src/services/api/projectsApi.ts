@@ -4,11 +4,14 @@ import { http } from './httpClient';
 /** Colonne du kanban des projets. */
 export type ProjectStatus = 'IDEA' | 'ACTIVE' | 'PAUSED' | 'DONE';
 
+/** Colonne du kanban d'un projet. */
+export type SubtaskStatus = 'TODO' | 'ACTIVE' | 'DONE';
+
 /** Sous-tâche d'un projet. */
 export interface Subtask {
   id: string;
   title: string;
-  done: boolean;
+  status: SubtaskStatus;
 }
 
 /** Projet renvoyé par l'API. */
@@ -18,6 +21,8 @@ export interface Project {
   status: ProjectStatus;
   /** Échéance `AAAA-MM-JJ`, ou `null`. */
   deadline: string | null;
+  /** Logo en « data URL », ou `null` pour afficher les initiales. */
+  logo: string | null;
   /** Vrai si le projet est fini. */
   closed: boolean;
   subtasks: Subtask[];
@@ -31,7 +36,7 @@ export interface Project {
 export interface SubtaskPayload {
   id: string | null;
   title: string;
-  done: boolean;
+  status: SubtaskStatus;
 }
 
 /** État complet d'un projet envoyé à l'API (sous-tâches dans l'ordre). */
@@ -50,6 +55,12 @@ export const projectsApi = {
   create: (title: string) => http.post<Project>('/projects', { title }),
 
   update: (id: string, payload: ProjectPayload) => http.put<Project>(`/projects/${id}`, payload),
+
+  /** Remplace le logo, ou le retire avec `null`. */
+  setLogo: (id: string, logo: string | null) =>
+    logo
+      ? http.put<Project>(`/projects/${id}/logo`, { logo })
+      : http.delete<Project>(`/projects/${id}/logo`),
 
   remove: (id: string) => http.delete<undefined>(`/projects/${id}`),
 };

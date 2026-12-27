@@ -89,7 +89,7 @@ class ProjectServiceTest {
             var scope = project("Scope web", ProjectStatus.ACTIVE, 1);
             var first = scope.addSubtask("Design", NOW);
             scope.addSubtask("SSO", NOW);
-            scope.markSubtaskDone(first.getId(), true, NOW);
+            scope.changeSubtaskStatus(first.getId(), SubtaskStatus.DONE, NOW);
             given(repository.findByOwnerId(OWNER)).willReturn(List.of(scope));
 
             // When
@@ -136,14 +136,15 @@ class ProjectServiceTest {
             // When
             var updated = service.update(OWNER, existing.getId(), new UpdateProjectRequest(
                     "Scope web", ProjectStatus.ACTIVE, LocalDate.parse("2027-01-15"),
-                    List.of(new SubtaskPayload(design.getId(), "Design", true), new SubtaskPayload(null, "SSO", false))));
+                    List.of(new SubtaskPayload(design.getId(), "Design", SubtaskStatus.DONE), 
+                            new SubtaskPayload(null, "SSO", SubtaskStatus.ACTIVE))));
 
             // Then
             assertThat(updated.title()).isEqualTo("Scope web");
             assertThat(updated.status()).isEqualTo(ProjectStatus.ACTIVE);
             assertThat(updated.deadline()).isEqualTo(LocalDate.parse("2027-01-15"));
-            assertThat(updated.subtasks()).extracting(s -> s.title(), s -> s.done())
-                    .containsExactly(tuple("Design", true), tuple("SSO", false));
+            assertThat(updated.subtasks()).extracting(s -> s.title(), s -> s.status())
+                    .containsExactly(tuple("Design", SubtaskStatus.DONE), tuple("SSO", SubtaskStatus.ACTIVE));
             verify(repository).flush();
         }
 
@@ -157,6 +158,44 @@ class ProjectServiceTest {
             // When / Then
             assertThatThrownBy(() -> service.update(OWNER, id,
                     new UpdateProjectRequest("a", ProjectStatus.IDEA, null, List.of())))
+                    .isInstanceOf(WorkItemNotFoundException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Logo")
+    class Logo {
+
+        private static final String IMAGE = "data:image/png;base64,AAAA";
+
+        @Test
+        @DisplayName("Enregistre le logo, le garde après une modification, puis le retire")
+        void shouldSetKeepAndRemoveLogo() {
+            // Given
+            var existing = project("Scope", ProjectStatus.DONE, 10);
+            given(repository.findByIdAndOwnerId(existing.getId(), OWNER)).willReturn(Optional.of(existing));
+
+            // When
+            var withLogo = service.changeLogo(OWNER, existing.getId(), IMAGE);
+            var renamed = service.update(OWNER, existing.getId(),
+                    new UpdateProjectRequest("Scope web", ProjectStatus.DONE, null, List.of()));
+            var withoutLogo = service.changeLogo(OWNER, existing.getId(), null);
+
+            // Then
+            assertThat(withLogo.logo()).isEqualTo(IMAGE);
+            assertThat(renamed.logo()).isEqualTo(IMAGE);
+            assertThat(withoutLogo.logo()).isNull();
+        }
+
+        @Test
+        @DisplayName("Refuse de changer le logo du projet d'un autre utilisateur")
+        void shouldRejectOthersProject() {
+            // Given
+            var id = UUID.randomUUID();
+            given(repository.findByIdAndOwnerId(id, OWNER)).willReturn(Optional.empty());
+
+            // When / Then
+            assertThatThrownBy(() -> service.changeLogo(OWNER, id, IMAGE))
                     .isInstanceOf(WorkItemNotFoundException.class);
         }
     }

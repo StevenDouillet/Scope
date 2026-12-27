@@ -87,6 +87,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { page: { label: 'nav.projects', icon: 'projects' } },
   },
   {
+    // Kanban d'un projet, ouvert depuis la page Projets.
+    path: '/projects/:id',
+    name: 'project',
+    component: () => import('@/features/projects/ProjectPage.vue'),
+  },
+  {
     path: '/job-search',
     name: 'job-search',
     component: () => import('@/features/jobsearch/JobSearchPage.vue'),

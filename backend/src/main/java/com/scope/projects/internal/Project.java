@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -25,12 +26,19 @@ class Project extends WorkItemEntity {
 
     static final int MAX_TITLE_LENGTH = 1000;
 
+    /** Une image PNG de 128 × 128 pixels tient toujours dans cette limite, même non compressée. */
+    static final int MAX_LOGO_LENGTH = 100_000;
+
     @Column(name = "title", nullable = false)
     private String title;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ProjectStatus status;
+
+    /** Petite image en « data URL », ou {@code null} pour afficher les initiales. */
+    @Column(name = "logo", length = MAX_LOGO_LENGTH)
+    private @Nullable String logo;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "project_id", nullable = false, updatable = false)
@@ -84,6 +92,10 @@ class Project extends WorkItemEntity {
         return status;
     }
 
+    Optional<String> getLogo() {
+        return Optional.ofNullable(logo);
+    }
+
     /** Sous-tâches dans l'ordre d'affichage (lecture seule). */
     List<Subtask> getSubtasks() {
         return List.copyOf(subtasks);
@@ -104,6 +116,17 @@ class Project extends WorkItemEntity {
         touch(now);
     }
 
+    /**
+     * Remplace ou retire le logo.
+     *
+     * @param newLogo image en « data URL » déjà validée, {@code null} pour revenir aux initiales
+     * @param now instant de la modification
+     */
+    void changeLogo(@Nullable String newLogo, Instant now) {
+        this.logo = newLogo;
+        touch(now);
+    }
+
     /** Ajoute une sous-tâche en fin de liste. */
     Subtask addSubtask(String subtaskTitle, Instant now) {
         var subtask = new Subtask(requireText(subtaskTitle, MAX_TITLE_LENGTH), subtasks.size());
@@ -117,8 +140,8 @@ class Project extends WorkItemEntity {
         touch(now);
     }
 
-    void markSubtaskDone(UUID subtaskId, boolean done, Instant now) {
-        subtask(subtaskId).markDone(done);
+    void changeSubtaskStatus(UUID subtaskId, SubtaskStatus newStatus, Instant now) {
+        subtask(subtaskId).changeStatus(newStatus);
         touch(now);
     }
 
@@ -147,7 +170,7 @@ class Project extends WorkItemEntity {
             var existing = draft.id() == null ? null : findSubtask(draft.id());
             var subtask = existing != null && !next.contains(existing) ? existing : new Subtask(title, next.size());
             subtask.rename(title);
-            subtask.markDone(draft.done());
+            subtask.changeStatus(draft.status());
             subtask.moveTo(next.size());
             next.add(subtask);
         }

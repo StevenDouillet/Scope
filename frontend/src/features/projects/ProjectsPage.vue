@@ -7,8 +7,9 @@ import PageSkeleton from '@/components/ui/PageSkeleton.vue';
 import TagBar from '@/features/workitems/TagBar.vue';
 import { filterByTag } from '@/features/workitems/tags';
 import type { Project, ProjectStatus } from '@/services/api/projectsApi';
-import { t } from '@/i18n';
+import { t, tn } from '@/i18n';
 import { useToastStore } from '@/stores/toast';
+import DeliveredStrip from './DeliveredStrip.vue';
 import ProjectCard from './ProjectCard.vue';
 import ProjectEditDialog from './ProjectEditDialog.vue';
 import { PROJECT_COLUMNS, PROJECT_TITLE_MAX_LENGTH } from './projectStatuses';
@@ -21,6 +22,7 @@ const {
   loadError,
   activeCount,
   ideaCount,
+  deliveredCount,
   load,
   add,
   change,
@@ -37,13 +39,18 @@ const toast = useToastStore();
 /** Filtre d'étiquette propre à la page : il ne suit pas d'une page à l'autre. */
 const activeTag = ref<string | null>(null);
 const visible = computed(() => filterByTag(projects.value, activeTag.value));
+const delivered = computed(() => visible.value.filter((project) => project.status === 'DONE'));
 
 const newTitle = ref('');
 const editingId = ref<string | null>(null);
 const editingProject = computed(() => projects.value.find((p) => p.id === editingId.value));
 
 const description = computed(() =>
-  t('projects.page.description', { active: activeCount.value, ideas: ideaCount.value }),
+  t('projects.page.description', {
+    active: activeCount.value,
+    ideas: tn('projects.page.ideaCount', ideaCount.value),
+    delivered: tn('projects.page.deliveredCount', deliveredCount.value),
+  }),
 );
 
 const statusOf = (project: Project): ProjectStatus => project.status;
@@ -75,6 +82,7 @@ useFreshData(load);
     {{ t('projects.page.loadError') }}
   </div>
   <template v-else-if="loaded">
+    <DeliveredStrip :projects="delivered" />
     <TagBar v-model="activeTag" :tags="tags" />
     <form class="projects-page__form" autocomplete="off" @submit.prevent="submit">
       <input

@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -17,6 +18,9 @@ final class ProjectDtos {
 
     /** Limite de sous-tâches par projet, pour borner la taille d'une requête. */
     static final int MAX_SUBTASKS = 200;
+
+    /** Images matricielles seulement : un SVG peut contenir du script. */
+    static final String LOGO_PATTERN = "data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}";
 
     private ProjectDtos() {
     }
@@ -31,7 +35,7 @@ final class ProjectDtos {
     record SubtaskPayload(
             @Schema(description = "Identifiant d'une sous-tâche existante ; absent pour en créer une") @Nullable UUID id,
             @NotBlank @Size(max = Project.MAX_TITLE_LENGTH) String title,
-            @NotNull Boolean done) {
+            @Schema(description = "Colonne du kanban du projet") @NotNull SubtaskStatus status) {
     }
 
     @Schema(description = "État complet d'un projet après modification")
@@ -43,12 +47,19 @@ final class ProjectDtos {
             @NotNull @Size(max = MAX_SUBTASKS) List<@Valid @NotNull SubtaskPayload> subtasks) {
 
         List<SubtaskDraft> subtaskDrafts() {
-            return subtasks.stream().map(s -> new SubtaskDraft(s.id(), s.title(), s.done())).toList();
+            return subtasks.stream().map(s -> new SubtaskDraft(s.id(), s.title(), s.status())).toList();
         }
     }
 
+    @Schema(description = "Nouveau logo d'un projet")
+    record UpdateLogoRequest(
+            @Schema(description = "Image PNG, JPEG ou WebP en « data URL », réduite par le client",
+                    example = "data:image/png;base64,iVBORw0KGgo=")
+            @NotNull @Size(max = Project.MAX_LOGO_LENGTH) @Pattern(regexp = LOGO_PATTERN) String logo) {
+    }
+
     @Schema(description = "Sous-tâche")
-    record SubtaskResponse(UUID id, String title, boolean done) {
+    record SubtaskResponse(UUID id, String title, SubtaskStatus status) {
     }
 
     @Schema(description = "Avancement d'après les sous-tâches")
@@ -61,6 +72,7 @@ final class ProjectDtos {
             String title,
             ProjectStatus status,
             @Nullable LocalDate deadline,
+            @Schema(description = "Logo en « data URL » ; null pour afficher les initiales") @Nullable String logo,
             @Schema(description = "Vrai si le projet est fini") boolean closed,
             List<SubtaskResponse> subtasks,
             ProgressResponse progress,

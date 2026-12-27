@@ -3,6 +3,7 @@ package com.scope.projects.internal;
 import com.scope.identity.CurrentUser;
 import com.scope.projects.internal.ProjectDtos.CreateProjectRequest;
 import com.scope.projects.internal.ProjectDtos.ProjectResponse;
+import com.scope.projects.internal.ProjectDtos.UpdateLogoRequest;
 import com.scope.projects.internal.ProjectDtos.UpdateProjectRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -54,6 +55,19 @@ class ProjectController {
                     + "404 si le projet n'existe pas pour l'utilisateur.")
     ProjectResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateProjectRequest request) {
         return projectService.update(currentUser.id(), id, request);
+    }
+
+    @PutMapping("/{id}/logo")
+    @Operation(summary = "Changer le logo d'un projet",
+            description = "Image PNG, JPEG ou WebP en « data URL », 100 000 caractères au plus.")
+    ProjectResponse updateLogo(@PathVariable UUID id, @Valid @RequestBody UpdateLogoRequest request) {
+        return projectService.changeLogo(currentUser.id(), id, request.logo());
+    }
+
+    @DeleteMapping("/{id}/logo")
+    @Operation(summary = "Retirer le logo d'un projet", description = "Le projet affiche alors ses initiales.")
+    ProjectResponse removeLogo(@PathVariable UUID id) {
+        return projectService.changeLogo(currentUser.id(), id, null);
     }
 
     @DeleteMapping("/{id}")

@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
+import { useRoute } from 'vue-router';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import { t } from '@/i18n';
 import { navigationItems } from '@/router/routes';
 import { useCountersStore } from '@/stores/counters';
 
 const { openTasks, jobFollowUps } = storeToRefs(useCountersStore());
+
+const route = useRoute();
 
 defineProps<{
   /** Barre repliée : seules les icônes sont visibles, le libellé passe en infobulle. */
@@ -21,6 +24,7 @@ defineProps<{
       :key="item.name"
       :to="item.path"
       class="nav__item"
+      :class="{ 'nav__item--active': route.path.startsWith(`${item.path}/`) }"
       active-class=""
       exact-active-class="nav__item--active"
       :aria-label="t(item.label)"

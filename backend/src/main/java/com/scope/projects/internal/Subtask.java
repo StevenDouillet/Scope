@@ -2,6 +2,8 @@ package com.scope.projects.internal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
@@ -17,8 +19,9 @@ class Subtask {
     @Column(name = "title", nullable = false)
     private String title;
 
-    @Column(name = "done", nullable = false)
-    private boolean done;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private SubtaskStatus status;
 
     /** Ordre d'affichage, recalculé par le projet à chaque ajout ou suppression. */
     @Column(name = "position", nullable = false)
@@ -31,6 +34,7 @@ class Subtask {
     Subtask(String title, int position) {
         this.id = UUID.randomUUID();
         this.title = title;
+        this.status = SubtaskStatus.TODO;
         this.position = position;
     }
 
@@ -42,8 +46,12 @@ class Subtask {
         return title;
     }
 
+    SubtaskStatus getStatus() {
+        return status;
+    }
+
     boolean isDone() {
-        return done;
+        return status == SubtaskStatus.DONE;
     }
 
     int getPosition() {
@@ -54,8 +62,8 @@ class Subtask {
         this.title = newTitle;
     }
 
-    void markDone(boolean value) {
-        this.done = value;
+    void changeStatus(SubtaskStatus newStatus) {
+        this.status = newStatus;
     }
 
     void moveTo(int newPosition) {

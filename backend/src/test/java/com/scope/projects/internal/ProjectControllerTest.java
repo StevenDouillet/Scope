@@ -16,6 +16,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -51,8 +53,8 @@ class ProjectControllerTest {
     }
 
     private static ProjectResponse response(String title) {
-        return new ProjectResponse(UUID.randomUUID(), title, ProjectStatus.ACTIVE, null, false,
-                List.of(new SubtaskResponse(UUID.randomUUID(), "Design", true)), new ProgressResponse(1, 1, 100),
+        return new ProjectResponse(UUID.randomUUID(), title, ProjectStatus.ACTIVE, null, null, false,
+                List.of(new SubtaskResponse(UUID.randomUUID(), "Design", SubtaskStatus.DONE)), new ProgressResponse(1, 1, 100),
                 List.of(), NOW, NOW);
     }
 
@@ -133,14 +135,15 @@ class ProjectControllerTest {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""
                             {"title":"a","status":"PAUSED","deadline":null,
-                             "subtasks":[{"id":"%s","title":"x","done":true},{"title":"y","done":false}]}
+                             "subtasks":[{"id":"%s","title":"x","status":"DONE"},{"title":"y","status":"ACTIVE"}]}
                             """.formatted(subtaskId))
                     .exchange();
 
             // Then
             assertThat(result).hasStatusOk();
             verify(projectService).update(USER, id, new UpdateProjectRequest("a", ProjectStatus.PAUSED, null,
-                    List.of(new SubtaskPayload(subtaskId, "x", true), new SubtaskPayload(null, "y", false))));
+                    List.of(new SubtaskPayload(subtaskId, "x", SubtaskStatus.DONE),
+                            new SubtaskPayload(null, "y", SubtaskStatus.ACTIVE))));
         }
 
         @Test
@@ -148,7 +151,7 @@ class ProjectControllerTest {
         void shouldRejectBlankSubtask() {
             var result = mvc.put().uri("/api/v1/projects/{id}", UUID.randomUUID()).with(user())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"title\":\"a\",\"status\":\"IDEA\",\"subtasks\":[{\"title\":\" \",\"done\":false}]}")
+                    .content("{\"title\":\"a\",\"status\":\"IDEA\",\"subtasks\":[{\"title\":\" \",\"status\":\"TODO\"}]}")
                     .exchange();
 
             assertThat(result).hasStatus(400);
@@ -171,6 +174,67 @@ class ProjectControllerTest {
 
             // Then
             assertThat(result).hasStatus(404);
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT et DELETE /api/v1/projects/{id}/logo")
+    class Logo {
+
+        @Test
+        @DisplayName("Transmet l'image au service")
+        void shouldForwardLogo() {
+            // Given : la plus grande image acceptée
+            var id = UUID.randomUUID();
+            var prefix = "data:image/png;base64,";
+            var logo = prefix + "A".repeat(Project.MAX_LOGO_LENGTH - prefix.length());
+            given(projectService.changeLogo(USER, id, logo)).willReturn(response("a"));
+
+            // When
+            var result = mvc.put().uri("/api/v1/projects/{id}/logo", id).with(user())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"logo\":\"" + logo + "\"}")
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatusOk();
+            verify(projectService).changeLogo(USER, id, logo);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+                "", "https://example.com/logo.png", "data:image/svg+xml;base64,AAAA", "data:image/png;base64,<b>"})
+        @DisplayName("Refuse ce qui n'est pas une image PNG, JPEG ou WebP encodée")
+        void shouldRejectOtherContent(String logo) {
+            var result = mvc.put().uri("/api/v1/projects/{id}/logo", UUID.randomUUID()).with(user())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"logo\":\"" + logo + "\"}")
+                    .exchange();
+
+            assertThat(result).hasStatus(400);
+            verifyNoInteractions(projectService);
+        }
+
+        @Test
+        @DisplayName("Refuse une image trop lourde")
+        void shouldRejectTooLargeLogo() {
+            var result = mvc.put().uri("/api/v1/projects/{id}/logo", UUID.randomUUID()).with(user())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"logo\":\"data:image/png;base64," + "A".repeat(Project.MAX_LOGO_LENGTH) + "\"}")
+                    .exchange();
+
+            assertThat(result).hasStatus(400);
+            verifyNoInteractions(projectService);
+        }
+
+        @Test
+        @DisplayName("Retire le logo")
+        void shouldRemoveLogo() {
+            var id = UUID.randomUUID();
+            given(projectService.changeLogo(USER, id, null)).willReturn(response("a"));
+
+            assertThat(mvc.delete().uri("/api/v1/projects/{id}/logo", id).with(user()).exchange()).hasStatusOk();
+            verify(projectService).changeLogo(USER, id, null);
         }
     }
 

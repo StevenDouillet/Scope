@@ -17,5 +17,6 @@ $status-dot-size: 8px;
 // Mobile (sous $breakpoint-mobile) : barre d'onglets en bas, barre de titre en haut.
 $tab-bar-height: 58px;
 $touch-target-size: 40px; // zone tactile minimale des petits boutons au doigt
+$project-logo-size: 56px; // logo d’un projet livré
 $safe-area-top: env(safe-area-inset-top, 0px);
 $safe-area-bottom: env(safe-area-inset-bottom, 0px);

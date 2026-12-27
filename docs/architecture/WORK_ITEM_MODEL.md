@@ -106,7 +106,7 @@ Il n'y a pas de module `dashboard` : la vue d'ensemble est composée par le fron
 **Trois tables indépendantes**, pas d'héritage JPA, pas de table unique :
 
 - `tasks` (`priority boolean`) ;
-- `projects` + `project_subtasks` (FK, `position` pour l'ordre) ;
+- `projects` + `project_subtasks` (FK, `position` pour l'ordre, `status` `TODO`/`ACTIVE`/`DONE` : colonnes du kanban du projet) ; `projects.logo` (petite image en « data URL », facultative) ;
 - `job_applications` (`company`, `role`, `url`, `notes`, `applied_at`, `last_activity_at`).
 
 Colonnes techniques partagées via une `@MappedSuperclass` `WorkItemEntity` (`id`, `owner_id`, `deadline`, `created_at`, `updated_at`, `version` pour le verrouillage optimiste). Statuts stockés en `varchar` + contrainte `CHECK`.

@@ -2,13 +2,13 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { saveErrorMessage } from '@/features/workitems/useServerSync';
 import { ApiError } from '@/services/api/apiError';
-import { projectsApi } from '@/services/api/projectsApi';
+import { projectsApi, type Subtask } from '@/services/api/projectsApi';
 import { workItemsApi } from '@/services/api/workItemsApi';
 import { useToastStore } from '@/stores/toast';
 import { aProject } from './testing';
 import { useProjects } from './useProjects';
 
-const design = { id: 's1', title: 'Design', done: false };
+const design: Subtask = { id: 's1', title: 'Design', status: 'TODO' };
 
 describe('projets de la page', () => {
   beforeEach(() => {
@@ -48,7 +48,7 @@ describe('projets de la page', () => {
       title: 'Scope',
       status: 'ACTIVE',
       deadline: null,
-      subtasks: [{ id: 's1', title: 'Design', done: false }],
+      subtasks: [{ id: 's1', title: 'Design', status: 'TODO' }],
     });
     expect(list).toHaveBeenCalledTimes(2);
   });
@@ -60,8 +60,8 @@ describe('projets de la page', () => {
     const update = vi.spyOn(projectsApi, 'update').mockImplementation((_id, payload) => {
       expect(projects.projects.value[0]?.progress.total).toBe(2);
       expect(payload.subtasks).toEqual([
-        { id: 's1', title: 'Design', done: false },
-        { id: null, title: 'SSO', done: false },
+        { id: 's1', title: 'Design', status: 'TODO' },
+        { id: null, title: 'SSO', status: 'TODO' },
       ]);
       return Promise.resolve(aProject());
     });
@@ -86,10 +86,41 @@ describe('projets de la page', () => {
     await projects.removeSubtask('a', 's1');
 
     expect(update.mock.calls.map(([, payload]) => payload.subtasks)).toEqual([
-      [{ id: 's1', title: 'Design', done: true }],
-      [{ id: 's1', title: 'Design v2', done: false }],
+      [{ id: 's1', title: 'Design', status: 'DONE' }],
+      [{ id: 's1', title: 'Design v2', status: 'TODO' }],
       [],
     ]);
+  });
+
+  it('range une étape dans une autre colonne du kanban', async () => {
+    vi.spyOn(projectsApi, 'list').mockImplementation(() =>
+      Promise.resolve([aProject({ id: 'a', subtasks: [design] })]),
+    );
+    const update = vi.spyOn(projectsApi, 'update').mockResolvedValue(aProject());
+    const projects = useProjects();
+    await projects.load();
+
+    await projects.setSubtaskStatus('a', 's1', 'ACTIVE');
+
+    expect(update.mock.calls[0]?.[1].subtasks).toEqual([
+      { id: 's1', title: 'Design', status: 'ACTIVE' },
+    ]);
+  });
+
+  it('n’envoie le logo que s’il a changé', async () => {
+    vi.spyOn(projectsApi, 'list').mockImplementation(() =>
+      Promise.resolve([aProject({ id: 'a', logo: 'data:image/png;base64,AAAA' })]),
+    );
+    vi.spyOn(projectsApi, 'update').mockResolvedValue(aProject());
+    const setLogo = vi.spyOn(projectsApi, 'setLogo').mockResolvedValue(aProject());
+    const projects = useProjects();
+    await projects.load();
+
+    await projects.change('a', { title: 'Scope web', logo: 'data:image/png;base64,AAAA' });
+    expect(setLogo).not.toHaveBeenCalled();
+
+    await projects.change('a', { logo: null });
+    expect(setLogo).toHaveBeenCalledExactlyOnceWith('a', null);
   });
 
   it('ignore un titre vide', async () => {

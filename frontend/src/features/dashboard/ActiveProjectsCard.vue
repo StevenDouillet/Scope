@@ -8,7 +8,8 @@ defineProps<{
   ideaCount: number;
 }>();
 
-const nextStep = (project: Project) => project.subtasks.find((subtask) => !subtask.done);
+const nextStep = (project: Project) =>
+  project.subtasks.find((subtask) => subtask.status !== 'DONE');
 </script>
 
 <template>
