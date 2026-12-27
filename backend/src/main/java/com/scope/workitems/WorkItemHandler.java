@@ -34,6 +34,16 @@ public interface WorkItemHandler {
     void changeDeadline(UUID ownerId, UUID id, @Nullable LocalDate deadline);
 
     /**
+     * Range les cartes d'une colonne du kanban dans l'ordre donné.
+     *
+     * <p>Un identifiant inconnu (carte supprimée entre-temps ou d'un autre utilisateur) est
+     * ignoré. Une carte de la colonne absente de la liste garde son rang.</p>
+     *
+     * @param ids identifiants dans l'ordre voulu, de haut en bas
+     */
+    void reorder(UUID ownerId, List<UUID> ids);
+
+    /**
      * Supprime un élément de l'utilisateur.
      *
      * @throws WorkItemNotFoundException si l'élément n'existe pas pour cet utilisateur

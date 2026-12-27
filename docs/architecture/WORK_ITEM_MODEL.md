@@ -109,7 +109,9 @@ Il n'y a pas de module `dashboard` : la vue d'ensemble est composée par le fron
 - `projects` + `project_subtasks` (FK, `position` pour l'ordre, `status` `TODO`/`ACTIVE`/`DONE` : colonnes du kanban du projet) ; `projects.logo` (petite image en « data URL », facultative) ;
 - `job_applications` (`company`, `role`, `url`, `notes`, `applied_at`, `last_activity_at`).
 
-Colonnes techniques partagées via une `@MappedSuperclass` `WorkItemEntity` (`id`, `owner_id`, `deadline`, `created_at`, `updated_at`, `version` pour le verrouillage optimiste). Statuts stockés en `varchar` + contrainte `CHECK`.
+Colonnes techniques partagées via une `@MappedSuperclass` `WorkItemEntity` (`id`, `owner_id`, `deadline`, `created_at`, `updated_at`, `position` : rang dans la colonne du kanban, `version` pour le verrouillage optimiste). Statuts stockés en `varchar` + contrainte `CHECK`.
+
+L'ordre choisi par glisser-déposer passe par `PUT /api/v1/work-items/order` (`type`, `ids` de la colonne de haut en bas). `position = 0` veut dire « pas encore placée » : la carte s'affiche en tête de colonne, selon le tri par défaut du module. C'est le cas après une création, un changement de colonne sans glisser-déposer ou, pour une tâche, un passage en prioritaire.
 
 ## 5. Frontend
 

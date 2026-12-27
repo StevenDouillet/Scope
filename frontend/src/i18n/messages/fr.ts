@@ -229,6 +229,7 @@ export const fr = {
   },
   kanban: {
     columns: 'Colonnes',
+    createIn: '{label} dans « {column} »',
     dropHere: 'Glisse une carte ici',
     moveTo: 'Déplacer vers',
     noCards: "Rien ici pour l'instant",
@@ -261,7 +262,6 @@ export const fr = {
         todo: 'À faire',
       },
       new: 'Nouvelle carte',
-      newPlaceholder: 'Nouvelle carte…',
       notFound: 'Ce projet n’existe plus.',
       open: 'Ouvrir le kanban',
       openShort: 'Kanban',
@@ -282,13 +282,8 @@ export const fr = {
       error: 'Ce fichier n’est pas une image lisible.',
       remove: 'Retirer',
     },
-    new: 'Nouvelle idée de projet',
-    newPlaceholder: 'Nouvelle idée de projet…',
+    new: 'Nouveau projet',
     page: {
-      deliveredCount: { one: '{count} livré', other: '{count} livrés' },
-      description:
-        'Glisse un projet de colonne en colonne · {active} en cours, {ideas}, {delivered}',
-      ideaCount: { one: '{count} idée', other: '{count} idées' },
       loadError: 'Impossible de charger les projets. Vérifie ta connexion puis recharge la page.',
     },
     status: {
@@ -334,7 +329,7 @@ export const fr = {
   tags: {
     clearFilter: 'Retirer le filtre',
     filterOn: 'Filtrer sur {tag}',
-    label: 'Étiquettes',
+    label: 'Tags',
   },
   tasks: {
     column: {

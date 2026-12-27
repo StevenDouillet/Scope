@@ -52,6 +52,18 @@ textarea {
   }
 }
 
+// Liste déroulante : la flèche native est collée au bord, on dessine la nôtre.
+// Pour changer le fond, utiliser `background-color` : `background` effacerait la flèche.
+select {
+  appearance: none;
+  padding-right: $space-30;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right $space-10 center;
+  background-size: 10px;
+  cursor: pointer;
+}
+
 // Case à cocher sombre (la case native est blanche quand elle n'est pas cochée).
 input[type='checkbox'] {
   appearance: none;

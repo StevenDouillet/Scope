@@ -3,6 +3,7 @@ import type { TagCount } from '@/features/workitems/tags';
 import { tasksApi, type Task, type TaskChanges, type TaskStatus } from '@/services/api/tasksApi';
 import { workItemsApi } from '@/services/api/workItemsApi';
 import { useServerSync } from '@/features/workitems/useServerSync';
+import { placeInColumn } from '@/features/workitems/boardOrder';
 import { useCountersStore } from '@/stores/counters';
 import { changesOf, sortTasks } from './taskStatuses';
 
@@ -58,18 +59,35 @@ export function useTasks() {
     const task = find(id);
     if (!task) return false;
     const changes = { ...changesOf(task), ...update };
+    // Comme le serveur : une carte qui change de colonne ou devient prioritaire passe en tête.
+    if (changes.status !== task.status || (changes.priority && !task.priority)) task.position = 0;
     Object.assign(task, changes, { closed: changes.status === 'DONE' });
     tasks.value = sortTasks(tasks.value);
     return persist(() => tasksApi.update(id, changes));
   }
 
-  async function add(title: string, priority: boolean): Promise<void> {
+  async function add(title: string, priority: boolean, status: TaskStatus = 'TODO'): Promise<void> {
     if (!title.trim()) return;
-    await persist(() => tasksApi.create(title.trim(), priority));
+    await persist(() => tasksApi.create(title.trim(), priority, status));
   }
 
-  /** Glisser-déposer vers une autre colonne. */
+  /** Bouton de statut de la vue d’ensemble. */
   const setStatus = (id: string, status: TaskStatus) => change(id, { status });
+
+  /** Glisser-déposer : place la carte dans une colonne, avant `beforeId` ou à la fin. */
+  async function move(id: string, status: TaskStatus, beforeId: string | null): Promise<boolean> {
+    const task = find(id);
+    if (!task) return false;
+    const statusChanged = task.status !== status;
+    const changes = { ...changesOf(task), status };
+    Object.assign(task, { status, closed: status === 'DONE' });
+    const ids = placeInColumn(tasks.value, task, beforeId);
+    tasks.value = sortTasks(tasks.value);
+    return persist(async () => {
+      if (statusChanged) await tasksApi.update(id, changes);
+      await workItemsApi.reorder('TASK', ids);
+    });
+  }
 
   /** Case à cocher : terminée ↔ à faire. */
   function toggleDone(id: string): Promise<boolean> {
@@ -102,6 +120,7 @@ export function useTasks() {
     load,
     add,
     change,
+    move,
     setStatus,
     toggleDone,
     togglePriority,

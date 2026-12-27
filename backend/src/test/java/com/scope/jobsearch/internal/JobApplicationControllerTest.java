@@ -49,7 +49,7 @@ class JobApplicationControllerTest {
 
     private static JobApplicationResponse response(String company) {
         return new JobApplicationResponse(UUID.randomUUID(), company, "Dev", "", "", JobApplicationStatus.APPLIED,
-                NOW, NOW, null, false, NOW, NOW);
+                NOW, NOW, null, false, 0, NOW, NOW);
     }
 
     @Nested

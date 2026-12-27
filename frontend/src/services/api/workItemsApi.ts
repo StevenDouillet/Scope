@@ -40,6 +40,10 @@ export const workItemsApi = {
   /** Indicateurs de la vue d'ensemble, calculés par le serveur. */
   stats: () => http.get<WorkItemStats[]>('/work-items/stats'),
 
+  /** Range les cartes d'une colonne de kanban, de haut en bas. */
+  reorder: (type: WorkItemType, ids: string[]) =>
+    http.put<undefined>('/work-items/order', { type, ids }),
+
   deadlines: (today: string) =>
     http.get<UpcomingDeadline[]>('/work-items/deadlines', { query: { today } }),
 };

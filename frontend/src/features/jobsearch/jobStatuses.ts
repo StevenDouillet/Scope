@@ -64,8 +64,9 @@ const ORDER: Record<JobApplicationStatus, number> = {
 };
 
 /**
- * Offres, entretiens, postulées (relances d'abord), à postuler, refusées ;
- * puis dernier mouvement le plus récent. Même ordre que le backend.
+ * Offres, entretiens, postulées, à postuler, refusées ; puis ordre choisi sur le kanban ;
+ * les cartes pas encore placées : relances d'abord, puis dernier mouvement le plus récent.
+ * Même ordre que le backend.
  */
 export function sortJobs(
   jobs: readonly JobApplication[],
@@ -74,6 +75,7 @@ export function sortJobs(
   return [...jobs].sort(
     (a, b) =>
       ORDER[a.status] - ORDER[b.status] ||
+      a.position - b.position ||
       Number(needsFollowUp(b, now)) - Number(needsFollowUp(a, now)) ||
       b.lastActivityAt.localeCompare(a.lastActivityAt),
   );

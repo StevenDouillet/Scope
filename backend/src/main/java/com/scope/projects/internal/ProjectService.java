@@ -28,10 +28,11 @@ class ProjectService {
     private static final List<ProjectStatus> STATUS_ORDER =
             List.of(ProjectStatus.ACTIVE, ProjectStatus.IDEA, ProjectStatus.PAUSED, ProjectStatus.DONE);
 
-    /** Statut, puis ordre de création (les plus anciens d'abord). */
+    /** Statut, puis ordre choisi ; les projets pas encore placés : les plus récents d'abord. */
     static final Comparator<Project> DISPLAY_ORDER = Comparator
             .comparingInt((Project project) -> STATUS_ORDER.indexOf(project.getStatus()))
-            .thenComparing(Project::getCreatedAt);
+            .thenComparingInt(Project::getPosition)
+            .thenComparing(Project::getCreatedAt, Comparator.reverseOrder());
 
     private final ProjectRepository projects;
     private final TagIndexService tagIndexService;
@@ -104,7 +105,7 @@ class ProjectService {
                 .toList();
         var progress = project.progress();
         return new ProjectResponse(project.getId(), project.getTitle(), project.getStatus(),
-                project.getDeadline().orElse(null), project.getLogo().orElse(null), project.isClosed(), subtasks,
+                project.getDeadline().orElse(null), project.getLogo().orElse(null), project.isClosed(), project.getPosition(), subtasks,
                 new ProgressResponse(progress.done(), progress.total(), progress.percent()),
                 index.labelledTagsOf(project.getTitle()), project.getCreatedAt(), project.getUpdatedAt());
     }

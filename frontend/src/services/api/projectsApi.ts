@@ -25,6 +25,8 @@ export interface Project {
   logo: string | null;
   /** Vrai si le projet est fini. */
   closed: boolean;
+  /** Rang dans la colonne du kanban ; 0 = pas placée, en tête. */
+  position: number;
   subtasks: Subtask[];
   progress: { done: number; total: number; percent: number };
   tags: Tag[];
@@ -52,7 +54,8 @@ export const projectsApi = {
   /** Projets de l'utilisateur, déjà triés pour l'affichage. */
   list: () => http.get<Project[]>('/projects'),
 
-  create: (title: string) => http.post<Project>('/projects', { title }),
+  create: (title: string, status: ProjectStatus) =>
+    http.post<Project>('/projects', { title, status }),
 
   update: (id: string, payload: ProjectPayload) => http.put<Project>(`/projects/${id}`, payload),
 

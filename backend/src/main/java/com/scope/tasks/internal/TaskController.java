@@ -36,7 +36,7 @@ class TaskController {
 
     @GetMapping
     @Operation(summary = "Lister mes tâches",
-            description = "En cours, à faire, en attente, terminées ; puis prioritaires ; puis les plus récentes.")
+            description = "En cours, à faire, en attente, terminées ; puis dans l'ordre choisi sur le kanban.")
     List<TaskResponse> list() {
         return taskService.list(currentUser.id());
     }

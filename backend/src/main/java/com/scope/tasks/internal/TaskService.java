@@ -25,9 +25,10 @@ class TaskService {
     private static final List<TaskStatus> STATUS_ORDER =
             List.of(TaskStatus.DOING, TaskStatus.TODO, TaskStatus.WAITING, TaskStatus.DONE);
 
-    /** Statut, puis prioritaires, puis les plus récentes. */
+    /** Statut, puis ordre choisi ; les cartes pas encore placées : prioritaires, puis les plus récentes. */
     static final Comparator<Task> DISPLAY_ORDER = Comparator
             .comparingInt((Task task) -> STATUS_ORDER.indexOf(task.getStatus()))
+            .thenComparingInt(Task::getPosition)
             .thenComparing(Task::isPriority, Comparator.reverseOrder())
             .thenComparing(Task::getCreatedAt, Comparator.reverseOrder());
 
@@ -83,7 +84,7 @@ class TaskService {
 
     private static TaskResponse toResponse(Task task, TagIndex index) {
         return new TaskResponse(task.getId(), task.getTitle(), task.getStatus(), task.isPriority(),
-                task.getDeadline().orElse(null), task.isClosed(), index.labelledTagsOf(task.getTitle()),
+                task.getDeadline().orElse(null), task.isClosed(), task.getPosition(), index.labelledTagsOf(task.getTitle()),
                 task.getCreatedAt(), task.getUpdatedAt());
     }
 }

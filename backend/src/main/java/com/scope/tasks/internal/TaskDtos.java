@@ -44,6 +44,7 @@ final class TaskDtos {
             boolean priority,
             @Nullable LocalDate deadline,
             @Schema(description = "Vrai si la tâche est terminée") boolean closed,
+            @Schema(description = "Rang dans la colonne ; 0 = pas placée, en tête") int position,
             @Schema(description = "Étiquettes automatiques du titre") List<ItemTag> tags,
             Instant createdAt,
             Instant updatedAt) {

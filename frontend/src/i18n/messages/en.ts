@@ -218,6 +218,7 @@ export const en: Messages = {
   },
   kanban: {
     columns: 'Columns',
+    createIn: '{label} in “{column}”',
     dropHere: 'Drop a card here',
     moveTo: 'Move to',
     noCards: 'Nothing here yet',
@@ -250,7 +251,6 @@ export const en: Messages = {
         todo: 'To do',
       },
       new: 'New card',
-      newPlaceholder: 'New card…',
       notFound: 'This project no longer exists.',
       open: 'Open board',
       openShort: 'Board',
@@ -271,12 +271,8 @@ export const en: Messages = {
       error: 'This file is not a readable image.',
       remove: 'Remove',
     },
-    new: 'New project idea',
-    newPlaceholder: 'New project idea…',
+    new: 'New project',
     page: {
-      deliveredCount: { one: '{count} shipped', other: '{count} shipped' },
-      description: 'Drag a project from column to column · {active} active, {ideas}, {delivered}',
-      ideaCount: { one: '{count} idea', other: '{count} ideas' },
       loadError: 'Cannot load projects. Check your connection, then reload the page.',
     },
     status: {

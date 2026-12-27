@@ -74,6 +74,7 @@ final class ProjectDtos {
             @Nullable LocalDate deadline,
             @Schema(description = "Logo en « data URL » ; null pour afficher les initiales") @Nullable String logo,
             @Schema(description = "Vrai si le projet est fini") boolean closed,
+            @Schema(description = "Rang dans la colonne ; 0 = pas placée, en tête") int position,
             List<SubtaskResponse> subtasks,
             ProgressResponse progress,
             @Schema(description = "Étiquettes automatiques du titre") List<ItemTag> tags,

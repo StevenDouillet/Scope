@@ -19,6 +19,8 @@ export interface JobApplication {
   deadline: string | null;
   /** Vrai si la candidature est refusée. */
   closed: boolean;
+  /** Rang dans la colonne du kanban ; 0 = pas placée, en tête. */
+  position: number;
   createdAt: string;
   updatedAt: string;
 }

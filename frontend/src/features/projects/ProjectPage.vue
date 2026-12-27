@@ -24,8 +24,8 @@ const {
   change,
   remove,
   setStatus,
-  addSubtask,
-  setSubtaskStatus,
+  createSubtask,
+  moveSubtask,
   toggleSubtask,
   renameSubtask,
   removeSubtask,
@@ -37,19 +37,7 @@ const toast = useToastStore();
 const editing = ref(false);
 const project = computed(() => projects.value.find((p) => p.id === route.params.id));
 
-const newStep = ref('');
-
-function submit(): void {
-  if (!project.value) return;
-  void addSubtask(project.value.id, newStep.value);
-  newStep.value = '';
-}
-
 const stepStatus = (step: Subtask): SubtaskStatus => step.status;
-
-function moveStep(stepId: string, status: SubtaskStatus): void {
-  if (project.value) void setSubtaskStatus(project.value.id, stepId, status);
-}
 
 function onStatusChange(event: Event): void {
   if (!project.value || !(event.target instanceof HTMLSelectElement)) return;
@@ -103,21 +91,15 @@ useFreshData(load);
         </div>
       </template>
     </PageHeader>
-    <form class="project-page__form" autocomplete="off" @submit.prevent="submit">
-      <input
-        v-model="newStep"
-        :placeholder="t('projects.board.newPlaceholder')"
-        :aria-label="t('projects.board.new')"
-        :maxlength="SUBTASK_TITLE_MAX_LENGTH"
-      />
-      <button type="submit" class="primary">{{ t('common.add') }}</button>
-    </form>
     <KanbanBoard
       :columns="STEP_COLUMNS"
       :items="project.subtasks"
       :status-of="stepStatus"
       move-picker
-      @move="moveStep"
+      :create-label="t('projects.board.new')"
+      :create-max-length="SUBTASK_TITLE_MAX_LENGTH"
+      @move="(stepId, status, beforeId) => moveSubtask(project!.id, stepId, status, beforeId)"
+      @create="(status, title) => createSubtask(project!.id, title, status)"
     >
       <template #card="{ item }">
         <ProjectStepCard
@@ -157,16 +139,5 @@ useFreshData(load);
 .project-page__actions {
   display: flex;
   gap: $space-8;
-}
-
-.project-page__form {
-  display: flex;
-  gap: $space-10;
-  margin-bottom: $space-18;
-
-  input {
-    flex: 1;
-    min-width: 0;
-  }
 }
 </style>

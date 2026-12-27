@@ -23,7 +23,10 @@ test.describe('page Tâches', () => {
     );
   });
 
-  test('ajoute une tâche avec Entrée', async ({ page }) => {
+  test('ajoute une tâche dans une colonne avec Entrée', async ({ page }) => {
+    await column(page, 'À faire')
+      .getByRole('button', { name: /Nouvelle tâche/ })
+      .click();
     await page.getByPlaceholder('Nouvelle tâche…').fill('Planches cuisine');
     await page.keyboard.press('Enter');
 
@@ -35,6 +38,26 @@ test.describe('page Tâches', () => {
     await card(page, 'TT filtre carburant').dragTo(column(page, 'En attente'));
 
     await expect(column(page, 'En attente')).toContainText('TT filtre carburant');
+  });
+
+  test('ordonne les cartes d’une colonne, et l’ordre reste après rechargement', async ({
+    page,
+  }) => {
+    const titles = column(page, 'À faire').locator('.task__text');
+    await expect(titles.first()).toBeVisible();
+    const before = await titles.allTextContents();
+    expect(before.length).toBeGreaterThan(2);
+    const last = column(page, 'À faire').locator('[data-card-id]').last();
+
+    await last.dragTo(column(page, 'À faire').locator('[data-card-id]').first(), {
+      targetPosition: { x: 40, y: 3 },
+    });
+    const expected = [before.at(-1) ?? '', ...before.slice(0, -1)];
+    await expect(titles).toHaveText(expected);
+
+    await page.goto('/#/projects');
+    await page.goto('/#/tasks');
+    await expect(titles).toHaveText(expected);
   });
 
   test('termine une tâche avec la case à cocher', async ({ page }) => {

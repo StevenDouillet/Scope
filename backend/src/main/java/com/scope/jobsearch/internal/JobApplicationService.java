@@ -35,10 +35,11 @@ class JobApplicationService {
         this.clock = clock;
     }
 
-    /** Étape, puis relances d'abord, puis dernier mouvement le plus récent. */
+    /** Étape, puis ordre choisi ; les cartes pas encore placées : relances, puis dernier mouvement. */
     static Comparator<JobApplication> displayOrder(Instant now) {
         return Comparator
                 .comparingInt((JobApplication job) -> STATUS_ORDER.indexOf(job.getStatus()))
+                .thenComparingInt(JobApplication::getPosition)
                 .thenComparing((JobApplication job) -> job.needsFollowUp(now), Comparator.reverseOrder())
                 .thenComparing(JobApplication::getLastActivityAt, Comparator.reverseOrder());
     }
@@ -99,6 +100,6 @@ class JobApplicationService {
     private static JobApplicationResponse toResponse(JobApplication job) {
         return new JobApplicationResponse(job.getId(), job.getCompany(), job.getRole(), job.getUrl(), job.getNotes(),
                 job.getStatus(), job.getAppliedAt().orElse(null), job.getLastActivityAt(),
-                job.getDeadline().orElse(null), job.isClosed(), job.getCreatedAt(), job.getUpdatedAt());
+                job.getDeadline().orElse(null), job.isClosed(), job.getPosition(), job.getCreatedAt(), job.getUpdatedAt());
     }
 }

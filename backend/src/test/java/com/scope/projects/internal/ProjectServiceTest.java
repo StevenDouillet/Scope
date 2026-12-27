@@ -64,7 +64,7 @@ class ProjectServiceTest {
     class ListProjects {
 
         @Test
-        @DisplayName("Trie en cours, idées, en pause, finis, puis du plus ancien au plus récent")
+        @DisplayName("Trie en cours, idées, en pause, finis, puis les plus récents")
         void shouldSortLikeExistingApp() {
             // Given
             given(repository.findByOwnerId(OWNER)).willReturn(List.of(
@@ -79,7 +79,7 @@ class ProjectServiceTest {
 
             // Then
             assertThat(projects).extracting(ProjectResponse::title)
-                    .containsExactly("actif", "idée ancienne", "idée récente", "pause", "fini");
+                    .containsExactly("actif", "idée récente", "idée ancienne", "pause", "fini");
         }
 
         @Test

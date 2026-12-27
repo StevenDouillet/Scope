@@ -9,26 +9,12 @@ import { aProject } from './testing';
 import { useProjects } from './useProjects';
 
 const design: Subtask = { id: 's1', title: 'Design', status: 'TODO' };
+const sso: Subtask = { id: 's2', title: 'SSO', status: 'TODO' };
 
 describe('projets de la page', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.spyOn(workItemsApi, 'tags').mockResolvedValue([]);
-  });
-
-  it('charge les projets et compte ceux en cours et les idées', async () => {
-    vi.spyOn(projectsApi, 'list').mockResolvedValue([
-      aProject({ id: 'a', status: 'ACTIVE' }),
-      aProject({ id: 'b' }),
-      aProject({ id: 'c' }),
-      aProject({ id: 'd', status: 'DONE' }),
-    ]);
-    const projects = useProjects();
-
-    await projects.load();
-
-    expect(projects.activeCount.value).toBe(1);
-    expect(projects.ideaCount.value).toBe(2);
   });
 
   it('change le statut tout de suite puis envoie l’état complet', async () => {
@@ -92,19 +78,38 @@ describe('projets de la page', () => {
     ]);
   });
 
-  it('range une étape dans une autre colonne du kanban', async () => {
+  it('range une étape dans une autre colonne, à la place choisie', async () => {
     vi.spyOn(projectsApi, 'list').mockImplementation(() =>
-      Promise.resolve([aProject({ id: 'a', subtasks: [design] })]),
+      Promise.resolve([aProject({ id: 'a', subtasks: [design, sso] })]),
     );
     const update = vi.spyOn(projectsApi, 'update').mockResolvedValue(aProject());
     const projects = useProjects();
     await projects.load();
 
-    await projects.setSubtaskStatus('a', 's1', 'ACTIVE');
+    await projects.moveSubtask('a', 's2', 'ACTIVE', 's1');
 
     expect(update.mock.calls[0]?.[1].subtasks).toEqual([
-      { id: 's1', title: 'Design', status: 'ACTIVE' },
+      { id: 's2', title: 'SSO', status: 'ACTIVE' },
+      { id: 's1', title: 'Design', status: 'TODO' },
     ]);
+  });
+
+  it('ordonne les projets d’une colonne', async () => {
+    vi.spyOn(projectsApi, 'list').mockImplementation(() =>
+      Promise.resolve([aProject({ id: 'a' }), aProject({ id: 'b' })]),
+    );
+    const update = vi.spyOn(projectsApi, 'update').mockResolvedValue(aProject());
+    const reorder = vi.spyOn(workItemsApi, 'reorder').mockResolvedValue(undefined);
+    const projects = useProjects();
+    await projects.load();
+
+    await projects.move('b', 'IDEA', 'a');
+    expect(update).not.toHaveBeenCalled();
+    expect(reorder).toHaveBeenCalledWith('PROJECT', ['b', 'a']);
+
+    await projects.move('a', 'ACTIVE', null);
+    expect(update).toHaveBeenCalledWith('a', expect.objectContaining({ status: 'ACTIVE' }));
+    expect(reorder).toHaveBeenLastCalledWith('PROJECT', ['a']);
   });
 
   it('n’envoie le logo que s’il a changé', async () => {
@@ -130,7 +135,7 @@ describe('projets de la page', () => {
     const projects = useProjects();
     await projects.load();
 
-    await projects.add('   ');
+    await projects.add('   ', 'IDEA');
     await projects.rename('a', ' ');
     await projects.addSubtask('a', '');
 

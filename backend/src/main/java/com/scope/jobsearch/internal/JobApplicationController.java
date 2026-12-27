@@ -36,7 +36,7 @@ class JobApplicationController {
 
     @GetMapping
     @Operation(summary = "Lister mes candidatures",
-            description = "Offres, entretiens, postulées (relances d'abord), à postuler, refusées.")
+            description = "Offres, entretiens, postulées, à postuler, refusées ; puis dans l'ordre choisi sur le kanban.")
     List<JobApplicationResponse> list() {
         return service.list(currentUser.id());
     }

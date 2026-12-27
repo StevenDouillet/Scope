@@ -18,7 +18,7 @@ describe('statuts des projets', () => {
     ]);
   });
 
-  it('trie en cours, idées, en pause, finis, puis du plus ancien au plus récent', () => {
+  it('trie en cours, idées, en pause, finis, puis les plus récents', () => {
     const sorted = sortProjects([
       aProject({ id: 'fini', status: 'DONE' }),
       aProject({ id: 'idée récente', createdAt: '2026-12-14T11:00:00Z' }),
@@ -29,8 +29,8 @@ describe('statuts des projets', () => {
 
     expect(sorted.map((project) => project.id)).toEqual([
       'actif',
-      'idée ancienne',
       'idée récente',
+      'idée ancienne',
       'pause',
       'fini',
     ]);

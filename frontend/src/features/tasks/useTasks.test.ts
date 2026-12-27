@@ -44,11 +44,12 @@ describe('tâches de la page', () => {
       expect(tasks.tasks.value[0]?.status).toBe('DOING');
       return Promise.resolve(aTask({ id: 'a', status: 'DOING' }));
     });
+    const reorder = vi.spyOn(workItemsApi, 'reorder').mockResolvedValue(undefined);
     const tasks = useTasks();
     await tasks.load();
     list.mockResolvedValue([aTask({ id: 'a', status: 'DOING', priority: true })]);
 
-    await tasks.setStatus('a', 'DOING');
+    await tasks.move('a', 'DOING', null);
 
     expect(update).toHaveBeenCalledWith('a', {
       title: 'TT sondes',
@@ -56,7 +57,26 @@ describe('tâches de la page', () => {
       priority: true,
       deadline: null,
     });
+    expect(reorder).toHaveBeenCalledWith('TASK', ['a']);
     expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('ordonne une colonne sans renvoyer le contenu de la carte', async () => {
+    vi.spyOn(tasksApi, 'list').mockImplementation(() =>
+      Promise.resolve([aTask({ id: 'a' }), aTask({ id: 'b' }), aTask({ id: 'c' })]),
+    );
+    const update = vi.spyOn(tasksApi, 'update');
+    const reorder = vi.spyOn(workItemsApi, 'reorder').mockImplementation(() => {
+      expect(tasks.tasks.value.map((task) => task.id)).toEqual(['a', 'c', 'b']);
+      return Promise.resolve(undefined);
+    });
+    const tasks = useTasks();
+    await tasks.load();
+
+    await tasks.move('c', 'TODO', 'b');
+
+    expect(reorder).toHaveBeenCalledWith('TASK', ['a', 'c', 'b']);
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('coche une tâche terminée pour la rouvrir', async () => {

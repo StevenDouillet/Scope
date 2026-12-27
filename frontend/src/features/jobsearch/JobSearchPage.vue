@@ -8,7 +8,6 @@ import type {
   JobApplication,
   JobApplicationChanges,
   JobApplicationStatus,
-  NewJobApplication,
 } from '@/services/api/jobApplicationsApi';
 import { t } from '@/i18n';
 import { useToastStore } from '@/stores/toast';
@@ -19,20 +18,25 @@ import JobStats from './JobStats.vue';
 import { JOB_COLUMNS } from './jobStatuses';
 import { useJobApplications } from './useJobApplications';
 
-const { jobs, loaded, loadError, stats, load, add, change, setStatus, recordFollowUp, remove } =
-  useJobApplications();
+const {
+  jobs,
+  loaded,
+  loadError,
+  stats,
+  load,
+  add,
+  change,
+  move,
+  setStatus,
+  recordFollowUp,
+  remove,
+} = useJobApplications();
 const toast = useToastStore();
 
-const formOpen = ref(false);
 const editingId = ref<string | null>(null);
 const editingJob = computed(() => jobs.value.find((job) => job.id === editingId.value));
 
 const statusOf = (job: JobApplication): JobApplicationStatus => job.status;
-
-async function submit(input: NewJobApplication): Promise<void> {
-  formOpen.value = false;
-  await add(input);
-}
 
 async function saveEdit(id: string, changes: JobApplicationChanges): Promise<void> {
   editingId.value = null;
@@ -43,21 +47,29 @@ useFreshData(load);
 </script>
 
 <template>
-  <PageHeader :title="t('jobs.page.title')" :description="t('jobs.page.description')">
-    <template #actions>
-      <button type="button" class="primary" @click="formOpen = true">
-        ＋ {{ t('jobs.page.new') }}
-      </button>
-    </template>
-  </PageHeader>
+  <PageHeader :title="t('jobs.page.title')" :description="t('jobs.page.description')" />
 
   <div v-if="loadError" class="box empty" role="alert">
     {{ t('jobs.page.loadError') }}
   </div>
   <template v-else-if="loaded">
     <JobStats :stats="stats" />
-    <JobForm v-if="formOpen" @add="submit" @cancel="formOpen = false" />
-    <KanbanBoard :columns="JOB_COLUMNS" :items="jobs" :status-of="statusOf" @move="setStatus">
+    <KanbanBoard
+      :columns="JOB_COLUMNS"
+      :items="jobs"
+      :status-of="statusOf"
+      :create-label="t('jobs.page.new')"
+      @move="move"
+    >
+      <template #create="{ status, close }">
+        <JobForm
+          @add="
+            add({ ...$event, status });
+            close();
+          "
+          @cancel="close"
+        />
+      </template>
       <template #card="{ item }">
         <JobCard
           :job="item"

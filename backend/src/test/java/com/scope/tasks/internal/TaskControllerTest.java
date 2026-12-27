@@ -49,7 +49,7 @@ class TaskControllerTest {
     }
 
     private static TaskResponse response(String title) {
-        return new TaskResponse(UUID.randomUUID(), title, TaskStatus.TODO, false, LocalDate.parse("2026-12-20"), false,
+        return new TaskResponse(UUID.randomUUID(), title, TaskStatus.TODO, false, LocalDate.parse("2026-12-20"), false, 0,
                 List.of(), NOW, NOW);
     }
 

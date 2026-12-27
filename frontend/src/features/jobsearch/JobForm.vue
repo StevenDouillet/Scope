@@ -1,25 +1,25 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from 'vue';
-import type { JobApplicationStatus, NewJobApplication } from '@/services/api/jobApplicationsApi';
+import type { NewJobApplication } from '@/services/api/jobApplicationsApi';
 import { t } from '@/i18n';
-import { COMPANY_MAX_LENGTH, JOB_STATUSES, ROLE_MAX_LENGTH } from './jobStatuses';
+import { COMPANY_MAX_LENGTH, ROLE_MAX_LENGTH } from './jobStatuses';
 
+/** Saisie d'une candidature en tête d'une colonne ; l'étape est celle de la colonne. */
 const emit = defineEmits<{
-  add: [input: NewJobApplication];
+  add: [input: Omit<NewJobApplication, 'status'>];
   cancel: [];
 }>();
 
 const company = ref('');
 const role = ref('');
 const url = ref('');
-const status = ref<JobApplicationStatus>('APPLIED');
 const companyInput = useTemplateRef<HTMLInputElement>('companyInput');
 
 onMounted(() => companyInput.value?.focus());
 
 function submit(): void {
   if (!company.value.trim()) return;
-  emit('add', { company: company.value, role: role.value, url: url.value, status: status.value });
+  emit('add', { company: company.value, role: role.value, url: url.value });
   company.value = '';
   role.value = '';
   url.value = '';
@@ -27,7 +27,7 @@ function submit(): void {
 </script>
 
 <template>
-  <form class="job-form" autocomplete="off" @submit.prevent="submit">
+  <form class="job-form" autocomplete="off" @submit.prevent="submit" @keydown.esc="emit('cancel')">
     <input
       ref="companyInput"
       v-model="company"
@@ -47,13 +47,10 @@ function submit(): void {
       :placeholder="t('jobs.offerLinkOptional')"
       :aria-label="t('jobs.offerLink')"
     />
-    <select v-model="status" :aria-label="t('jobs.stage')">
-      <option v-for="option in JOB_STATUSES" :key="option.value" :value="option.value">
-        {{ option.label }}
-      </option>
-    </select>
-    <button type="submit" class="primary">{{ t('common.add') }}</button>
-    <button type="button" @click="emit('cancel')">{{ t('common.cancel') }}</button>
+    <div class="job-form__actions">
+      <button type="button" @click="emit('cancel')">{{ t('common.cancel') }}</button>
+      <button type="submit" class="primary">{{ t('common.add') }}</button>
+    </div>
   </form>
 </template>
 
@@ -62,16 +59,23 @@ function submit(): void {
 
 .job-form {
   display: flex;
-  gap: $space-10;
-  flex-wrap: wrap;
-  margin-bottom: $space-18;
+  flex-direction: column;
+  gap: $space-8;
 
   input {
-    flex: 1 1 170px;
+    padding: $space-8 $space-10;
+    font-size: $font-size-13;
   }
+}
 
-  select {
-    width: auto;
+.job-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-8;
+
+  button {
+    padding: $space-6 $space-10;
+    font-size: $font-size-12;
   }
 }
 </style>

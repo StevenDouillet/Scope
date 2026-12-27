@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import KanbanBoard from './KanbanBoard.vue';
 
@@ -83,7 +83,7 @@ describe('kanban', () => {
 
       await wrapper.find('.column__move select').setValue('B');
 
-      expect(board.emitted('move')).toEqual([['x', 'B']]);
+      expect(board.emitted('move')).toEqual([['x', 'B', null]]);
     });
   });
 
@@ -95,10 +95,80 @@ describe('kanban', () => {
     await wrapper.find('[role="listitem"]').trigger('dragstart', { dataTransfer: transfer });
     await wrapper.findAll('section')[1]?.trigger('drop', { dataTransfer: transfer });
 
-    expect(board.emitted('move')).toEqual([['x', 'B']]);
+    expect(board.emitted('move')).toEqual([['x', 'B', null]]);
   });
 
-  it('ignore un dépôt dans la même colonne', async () => {
+  describe('ordre dans une colonne', () => {
+    /** Cartes de 100 px de haut empilées ; dépose `id` à la hauteur `clientY`. */
+    async function dropAt(id: string, clientY: number) {
+      const wrapper = mountBoard([
+        { id: 'x', status: 'A' },
+        { id: 'y', status: 'A' },
+        { id: 'z', status: 'A' },
+      ]);
+      const cards = wrapper.findAll<HTMLElement>('[data-card-id]');
+      cards.forEach((card, index) => {
+        vi.spyOn(card.element, 'getBoundingClientRect').mockReturnValue(
+          new DOMRect(0, index * 100, 200, 100),
+        );
+      });
+      const transfer = dataTransfer();
+      await wrapper.find(`[data-card-id="${id}"]`).trigger('dragstart', { dataTransfer: transfer });
+      await wrapper.find('section').trigger('dragover', { dataTransfer: transfer, clientY });
+      const marked = wrapper
+        .findAll('.column__card--drop-before')
+        .map((card) => card.attributes('data-card-id'));
+      await wrapper.find('section').trigger('drop', { dataTransfer: transfer, clientY });
+      return { marked, moves: wrapper.findComponent(KanbanBoard).emitted('move') };
+    }
+
+    it('insère avant la carte survolée et montre l’emplacement', async () => {
+      expect(await dropAt('z', 120)).toEqual({ marked: ['y'], moves: [['z', 'A', 'y']] });
+    });
+
+    it('place en fin de colonne sous la dernière carte', async () => {
+      expect((await dropAt('x', 290)).moves).toEqual([['x', 'A', null]]);
+    });
+  });
+
+  describe('création dans une colonne', () => {
+    function mountWithCreate() {
+      return mount(KanbanBoard<Item, Status>, {
+        props: { columns, items: [], statusOf: (item: Item) => item.status, createLabel: 'Carte' },
+        attachTo: document.body,
+      });
+    }
+
+    it('n’est proposée que si la page la demande', () => {
+      expect(mountBoard([]).find('.column__create').exists()).toBe(false);
+    });
+
+    it('crée dans la colonne choisie et reste ouverte pour la suivante', async () => {
+      const wrapper = mountWithCreate();
+
+      await wrapper.find('[aria-label="Carte dans « Colonne B »"]').trigger('click');
+      const input = wrapper.find<HTMLInputElement>('section:nth-child(2) input');
+      expect(document.activeElement).toBe(input.element);
+      await input.setValue('Établi');
+      await wrapper.find('form').trigger('submit');
+
+      expect(wrapper.emitted('create')).toEqual([['B', 'Établi']]);
+      expect(input.element.value).toBe('');
+      wrapper.unmount();
+    });
+
+    it('se referme avec Échap', async () => {
+      const wrapper = mountWithCreate();
+
+      await wrapper.find('.column__create-button').trigger('click');
+      await wrapper.find('form').trigger('keydown', { key: 'Escape' });
+
+      expect(wrapper.find('form').exists()).toBe(false);
+      wrapper.unmount();
+    });
+  });
+
+  it('ignore un dépôt à la même place', async () => {
     const wrapper = mountBoard([{ id: 'x', status: 'A' }]);
     const board = wrapper.findComponent(KanbanBoard);
     const transfer = dataTransfer();

@@ -47,6 +47,7 @@ final class JobApplicationDtos {
             @Schema(description = "Dernier mouvement : candidature, relance ou changement d'étape") Instant lastActivityAt,
             @Nullable LocalDate deadline,
             @Schema(description = "Vrai si la candidature est refusée") boolean closed,
+            @Schema(description = "Rang dans la colonne ; 0 = pas placée, en tête") int position,
             Instant createdAt,
             Instant updatedAt) {
     }

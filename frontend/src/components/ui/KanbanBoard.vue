@@ -1,12 +1,17 @@
 <script setup lang="ts" generic="T extends { id: string }, S extends string">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { t } from '@/i18n';
+import KanbanCreateForm from './KanbanCreateForm.vue';
 import type { KanbanColumn } from './kanban';
 
 /**
  * Kanban générique sur le statut : une colonne par statut, glisser-déposer
- * natif entre colonnes. La carte est fournie par l'emplacement `card`.
- * Le glisser ne démarre pas depuis un champ, un bouton ou un lien.
+ * natif entre colonnes et à l'intérieur d'une colonne pour l'ordonner. La carte est
+ * fournie par l'emplacement `card`. Le glisser ne démarre pas depuis un champ, un
+ * bouton ou un lien.
+ *
+ * Avec `createLabel`, chaque colonne propose de créer une carte. La saisie est un simple
+ * titre ; l'emplacement `create` permet de la remplacer par un formulaire plus riche.
  *
  * Sur mobile, une seule colonne est affichée à la fois, choisie par des onglets.
  * Sur écran tactile (sans glisser-déposer fiable), `movePicker` ajoute sous chaque
@@ -24,19 +29,31 @@ const props = defineProps<{
    * cartes qui n'ont pas déjà leur propre choix de statut.
    */
   movePicker?: boolean;
+  /** Libellé du bouton de création de chaque colonne ; absent, pas de création. */
+  createLabel?: string;
+  /** Longueur maximale du titre saisi. */
+  createMaxLength?: number;
 }>();
 
+/** Colonne dont la saisie est ouverte. */
+const creating = defineModel<S | null>('creating', { default: null });
+
 const emit = defineEmits<{
-  /** Carte déposée dans une autre colonne. */
-  move: [id: string, status: S];
+  /** Carte déposée dans une colonne, avant la carte `beforeId` (`null` = à la fin). */
+  move: [id: string, status: S, beforeId: string | null];
+  /** Carte à créer dans une colonne. */
+  create: [status: S, title: string];
 }>();
 
 defineSlots<{
   card: (props: { item: T }) => unknown;
+  /** Formulaire de création ; `close` le referme. */
+  create?: (props: { status: S; close: () => void }) => unknown;
 }>();
 
 const dragId = ref<string | null>(null);
-const over = ref<S | null>(null);
+/** Emplacement visé pendant un glisser : colonne, et carte avant laquelle insérer. */
+const over = ref<{ status: S; beforeId: string | null } | null>(null);
 /** Empêche de démarrer un glisser depuis un champ ou un bouton (sélection, clic…). */
 let blockDrag = false;
 
@@ -63,6 +80,19 @@ const shown = computed(
     null,
 );
 
+// La colonne où l'on crée devient visible sur mobile.
+watch(
+  creating,
+  (status) => {
+    if (status) selected.value = status;
+  },
+  { immediate: true },
+);
+
+function closeCreate(): void {
+  creating.value = null;
+}
+
 function onPointerDown(event: PointerEvent): void {
   blockDrag =
     event.target instanceof Element &&
@@ -79,9 +109,39 @@ function onDragStart(event: DragEvent, id: string): void {
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
 }
 
+/** Carte de la colonne avant laquelle insérer, d'après la hauteur du pointeur. */
+function cardBelow(event: DragEvent): string | null {
+  const column = event.currentTarget;
+  if (!(column instanceof Element)) return null;
+  for (const card of column.querySelectorAll<HTMLElement>('[data-card-id]')) {
+    const id = card.dataset.cardId;
+    if (!id || id === dragId.value) continue;
+    const { top, height } = card.getBoundingClientRect();
+    if (event.clientY < top + height / 2) return id;
+  }
+  return null;
+}
+
+/** Vrai si la carte est déjà à cet emplacement. */
+function isInPlace(id: string, status: S, beforeId: string | null): boolean {
+  const cards = byColumn.value.get(status) ?? [];
+  const index = cards.findIndex((item) => item.id === id);
+  return index !== -1 && (cards[index + 1]?.id ?? null) === beforeId;
+}
+
 function onDragOver(event: DragEvent, status: S): void {
   event.preventDefault();
-  over.value = status;
+  over.value = { status, beforeId: cardBelow(event) };
+}
+
+/** Repère d'insertion affiché avant une carte, ou en fin de colonne avec `null`. */
+function isDropTarget(status: S, beforeId: string | null): boolean {
+  return (
+    dragId.value !== null &&
+    over.value?.status === status &&
+    over.value.beforeId === beforeId &&
+    !isInPlace(dragId.value, status, beforeId)
+  );
 }
 
 function onDragLeave(event: DragEvent): void {
@@ -96,7 +156,8 @@ function onDrop(event: DragEvent, status: S): void {
   event.preventDefault();
   const id = dragId.value ?? event.dataTransfer?.getData('text/plain');
   const item = props.items.find((candidate) => candidate.id === id);
-  if (item && props.statusOf(item) !== status) emit('move', item.id, status);
+  const beforeId = cardBelow(event);
+  if (item && !isInPlace(item.id, status, beforeId)) emit('move', item.id, status, beforeId);
   dragId.value = null;
   over.value = null;
 }
@@ -107,7 +168,10 @@ function onMoveSelect(event: Event, id: string): void {
   if (!(select instanceof HTMLSelectElement)) return;
   const status = props.columns.find((column) => column.value === select.value)?.value;
   const item = props.items.find((candidate) => candidate.id === id);
-  if (status && item && props.statusOf(item) !== status) emit('move', id, status);
+  if (status && item && props.statusOf(item) !== status) {
+    // En tête de la colonne choisie.
+    emit('move', id, status, byColumn.value.get(status)?.[0]?.id ?? null);
+  }
 }
 
 function onDragEnd(): void {
@@ -139,7 +203,7 @@ function onDragEnd(): void {
         :key="column.value"
         class="column"
         :class="{
-          'column--over': over === column.value && dragId !== null,
+          'column--over': over?.status === column.value && dragId !== null,
           'column--shown': shown === column.value,
         }"
         :aria-label="column.label"
@@ -152,12 +216,44 @@ function onDragEnd(): void {
           <h3>{{ column.label }}</h3>
           <span class="column__count tabular">{{ byColumn.get(column.value)?.length ?? 0 }}</span>
         </header>
-        <div class="column__cards" role="list">
+        <div v-if="createLabel" class="column__create">
+          <slot
+            v-if="creating === column.value"
+            name="create"
+            :status="column.value"
+            :close="closeCreate"
+          >
+            <KanbanCreateForm
+              :label="createLabel"
+              :max-length="createMaxLength"
+              @add="emit('create', column.value, $event)"
+              @close="closeCreate"
+            />
+          </slot>
+          <button
+            v-else
+            type="button"
+            class="column__create-button"
+            :aria-label="t('kanban.createIn', { label: createLabel, column: column.label })"
+            @click="creating = column.value"
+          >
+            ＋ {{ createLabel }}
+          </button>
+        </div>
+        <div
+          class="column__cards"
+          :class="{ 'column__cards--drop-end': isDropTarget(column.value, null) }"
+          role="list"
+        >
           <div
             v-for="item in byColumn.get(column.value)"
             :key="item.id"
             class="column__card"
-            :class="{ 'column__card--dragging': dragId === item.id }"
+            :class="{
+              'column__card--dragging': dragId === item.id,
+              'column__card--drop-before': isDropTarget(column.value, item.id),
+            }"
+            :data-card-id="item.id"
             draggable="true"
             role="listitem"
             @pointerdown="onPointerDown"
@@ -249,13 +345,35 @@ function onDragEnd(): void {
   color: var(--tag-text-color);
 }
 
+.column__create {
+  margin-bottom: $space-10;
+}
+
+.column__create-button {
+  width: 100%;
+  padding: $space-6 $space-10;
+  font-size: $font-size-12;
+  text-align: left;
+  color: var(--color-text-muted);
+  background: none;
+  border-color: transparent;
+
+  &:hover {
+    color: var(--color-primary-light);
+    background: var(--input-background);
+    border-color: var(--color-border-strong);
+  }
+}
+
 .column__cards {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: $space-10;
 }
 
 .column__card {
+  position: relative;
   cursor: grab;
 
   &:active {
@@ -265,6 +383,26 @@ function onDragEnd(): void {
 
 .column__card--dragging {
   opacity: 0.35;
+}
+
+// Trait à l'endroit où la carte va s'insérer, au milieu de l'espace entre deux cartes.
+.column__card--drop-before::before,
+.column__cards--drop-end::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: $radius-xs;
+  background: var(--color-primary);
+}
+
+.column__card--drop-before::before {
+  top: -6px;
+}
+
+.column__cards--drop-end::after {
+  bottom: -6px;
 }
 
 // Onglets de colonnes et liste « Déplacer vers » : mobile et tactile seulement.
@@ -343,6 +481,12 @@ function onDragEnd(): void {
     cursor: default;
   }
 
+  .column__create-button {
+    min-height: $touch-target-size;
+    font-size: $font-size-13;
+    border: $border-width dashed var(--color-border-strong);
+  }
+
   // Pas de glisser-déposer au doigt : la colonne vide le dit simplement.
   .column__placeholder-drop {
     display: none;
@@ -364,10 +508,10 @@ function onDragEnd(): void {
 
     // 16 px : en dessous, iOS zoome la page à l'ouverture de la liste.
     select {
-      padding: 0 $space-6;
+      padding: 0 $space-24 0 $space-8;
       font-size: $font-size-16;
       color: var(--color-text-secondary);
-      background: transparent;
+      background-color: transparent;
       border-color: var(--color-border);
       border-radius: $radius-xs;
     }

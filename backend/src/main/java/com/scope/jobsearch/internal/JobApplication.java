@@ -161,6 +161,9 @@ class JobApplication extends WorkItemEntity {
      * @param now instant du changement
      */
     void moveTo(JobApplicationStatus newStatus, Instant now) {
+        if (newStatus != status) {
+            moveToTop();
+        }
         this.status = newStatus;
         if (appliedAt == null && newStatus != JobApplicationStatus.WISHLIST) {
             this.appliedAt = now;

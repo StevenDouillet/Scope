@@ -22,13 +22,15 @@ test.describe('page Recherche d’emploi', () => {
   });
 
   test('ajoute une candidature', async ({ page }) => {
-    await page.getByRole('button', { name: '＋ Nouvelle candidature' }).click();
+    await column(page, 'Entretien')
+      .getByRole('button', { name: /Nouvelle candidature/ })
+      .click();
     await page.getByPlaceholder('Entreprise').fill('Mistral AI');
     await page.getByPlaceholder('Poste', { exact: true }).fill('Ingénieur backend');
-    await page.getByRole('button', { name: 'Ajouter' }).click();
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
 
     await expect(page.getByRole('status')).toHaveText('Candidature « Mistral AI » ajoutée');
-    await expect(column(page, 'Postulé')).toContainText('Mistral AI');
+    await expect(column(page, 'Entretien')).toContainText('Mistral AI');
   });
 
   test('relance une candidature sans nouvelles', async ({ page }) => {

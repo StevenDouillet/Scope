@@ -10,6 +10,7 @@ export function aTask(overrides: Partial<Task> = {}): Task {
     priority: false,
     deadline: null,
     closed: status === 'DONE',
+    position: 0,
     tags: [],
     createdAt: '2026-12-14T10:00:00Z',
     updatedAt: '2026-12-14T10:00:00Z',

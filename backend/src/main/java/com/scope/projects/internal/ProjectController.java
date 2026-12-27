@@ -37,7 +37,7 @@ class ProjectController {
 
     @GetMapping
     @Operation(summary = "Lister mes projets",
-            description = "En cours, idées, en pause, finis ; puis ordre de création.")
+            description = "En cours, idées, en pause, finis ; puis dans l'ordre choisi sur le kanban.")
     List<ProjectResponse> list() {
         return projectService.list(currentUser.id());
     }

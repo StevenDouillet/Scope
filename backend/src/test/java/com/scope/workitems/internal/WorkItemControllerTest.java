@@ -6,6 +6,7 @@ import com.scope.workitems.TagCount;
 import com.scope.workitems.TagIndexService;
 import com.scope.workitems.UpcomingDeadline;
 import com.scope.workitems.UpcomingDeadlineService;
+import com.scope.workitems.WorkItemHandler;
 import com.scope.workitems.WorkItemType;
 import java.time.Clock;
 import java.time.Instant;
@@ -19,11 +20,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 @WebMvcTest(WorkItemController.class)
@@ -44,6 +48,9 @@ class WorkItemControllerTest {
 
     @MockitoBean
     private WorkItemStatsService statsService;
+
+    @MockitoBean
+    private WorkItemHandlerRegistry handlers;
 
     @MockitoBean
     private Clock clock;
@@ -150,6 +157,44 @@ class WorkItemControllerTest {
             assertThat(result).hasStatusOk();
             assertThat(result).bodyJson().extractingPath("$[0].open").isEqualTo(3);
             assertThat(result).bodyJson().extractingPath("$[0].byStatus.TODO").isEqualTo(3);
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/v1/work-items/order")
+    class Order {
+
+        @Test
+        @DisplayName("Transmet l'ordre au module concerné, pour l'utilisateur du jeton")
+        void shouldForwardOrder() {
+            // Given
+            var first = UUID.randomUUID();
+            var second = UUID.randomUUID();
+            var handler = mock(WorkItemHandler.class);
+            given(handlers.handlerFor(WorkItemType.PROJECT)).willReturn(handler);
+
+            // When
+            var result = mvc.put().uri("/api/v1/work-items/order")
+                    .with(jwt().jwt(j -> j.subject(USER.toString())))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"type\":\"PROJECT\",\"ids\":[\"%s\",\"%s\"]}".formatted(first, second))
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatus(204);
+            verify(handler).reorder(USER, List.of(first, second));
+        }
+
+        @Test
+        @DisplayName("Refuse une demande sans type")
+        void shouldRequireType() {
+            var result = mvc.put().uri("/api/v1/work-items/order")
+                    .with(jwt().jwt(j -> j.subject(USER.toString())))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"ids\":[]}")
+                    .exchange();
+
+            assertThat(result).hasStatus(400);
         }
     }
 }

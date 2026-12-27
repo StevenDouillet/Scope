@@ -14,6 +14,7 @@ export function aJob(overrides: Partial<JobApplication> = {}): JobApplication {
     lastActivityAt: '2026-12-10T10:00:00Z',
     deadline: null,
     closed: status === 'REJECTED',
+    position: 0,
     createdAt: '2026-12-10T10:00:00Z',
     updatedAt: '2026-12-10T10:00:00Z',
     ...overrides,

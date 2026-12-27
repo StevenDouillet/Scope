@@ -44,6 +44,11 @@ record FakeWorkItemHandler(WorkItemType type, List<WorkItemSnapshot> items, List
     }
 
     @Override
+    public void reorder(UUID ownerId, List<UUID> ids) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public void delete(UUID ownerId, UUID id) {
         throw new UnsupportedOperationException();
     }

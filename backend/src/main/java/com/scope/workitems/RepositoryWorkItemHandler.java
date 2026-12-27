@@ -2,6 +2,7 @@ package com.scope.workitems;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -65,6 +66,19 @@ public abstract class RepositoryWorkItemHandler<E extends WorkItemEntity> implem
     @Transactional
     public void changeDeadline(UUID ownerId, UUID id, @Nullable LocalDate deadline) {
         load(ownerId, id).changeDeadline(deadline, clock.instant());
+    }
+
+    @Override
+    @Transactional
+    public void reorder(UUID ownerId, List<UUID> ids) {
+        var ranks = new HashMap<UUID, Integer>();
+        ids.forEach(id -> ranks.putIfAbsent(id, ranks.size() + 1));
+        for (var item : repository.findByOwnerId(ownerId)) {
+            var rank = ranks.get(item.getId());
+            if (rank != null) {
+                item.placeAt(rank);
+            }
+        }
     }
 
     @Override

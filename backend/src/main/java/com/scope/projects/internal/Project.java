@@ -112,6 +112,9 @@ class Project extends WorkItemEntity {
     }
 
     void changeStatus(ProjectStatus newStatus, Instant now) {
+        if (newStatus != status) {
+            moveToTop();
+        }
         this.status = newStatus;
         touch(now);
     }

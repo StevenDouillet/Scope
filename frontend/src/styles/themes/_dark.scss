@@ -5,6 +5,8 @@
   --sidebar-background: #101722;
   --card-background: #121c2a;
   --input-background: #111b29;
+  // Flèche des listes déroulantes (couleur : --color-text-muted).
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%238493aa' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5'/%3E%3C/svg%3E");
   --button-background: #1a2535;
   --color-surface-raised: #17283b;
 

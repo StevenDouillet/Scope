@@ -9,6 +9,7 @@ const task = (id: string, status: Task['status'], priority: boolean, createdAt: 
   priority,
   deadline: null,
   closed: status === 'DONE',
+  position: 0,
   tags: [],
   createdAt,
   updatedAt: createdAt,

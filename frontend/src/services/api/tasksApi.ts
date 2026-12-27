@@ -14,6 +14,8 @@ export interface Task {
   deadline: string | null;
   /** Vrai si la tâche est terminée. */
   closed: boolean;
+  /** Rang dans la colonne du kanban ; 0 = pas placée, en tête. */
+  position: number;
   tags: Tag[];
   createdAt: string;
   updatedAt: string;
@@ -27,7 +29,8 @@ export const tasksApi = {
   /** Tâches de l'utilisateur, déjà triées pour l'affichage. */
   list: () => http.get<Task[]>('/tasks'),
 
-  create: (title: string, priority: boolean) => http.post<Task>('/tasks', { title, priority }),
+  create: (title: string, priority: boolean, status: TaskStatus) =>
+    http.post<Task>('/tasks', { title, priority, status }),
 
   update: (id: string, changes: TaskChanges) => http.put<Task>(`/tasks/${id}`, changes),
 

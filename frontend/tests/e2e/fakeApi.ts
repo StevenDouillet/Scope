@@ -17,6 +17,7 @@ interface FakeTask {
   priority: boolean;
   deadline: string | null;
   closed: boolean;
+  position: number;
   tags: Tag[];
   createdAt: string;
   updatedAt: string;
@@ -35,6 +36,7 @@ interface FakeProject {
   deadline: string | null;
   logo: string | null;
   closed: boolean;
+  position: number;
   subtasks: FakeSubtask[];
   progress: { done: number; total: number; percent: number };
   tags: Tag[];
@@ -53,6 +55,7 @@ interface FakeJob {
   lastActivityAt: string;
   deadline: string | null;
   closed: boolean;
+  position: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -113,6 +116,7 @@ export async function installFakeApi(page: Page): Promise<void> {
     priority: sample.priority,
     deadline: sample.deadlineInDays === null ? null : isoDateIn(sample.deadlineInDays),
     closed: sample.status === 'DONE',
+    position: 0,
     tags: tagsOf(sample.title),
     createdAt: new Date(createdAtOf(index)).toISOString(),
     updatedAt: new Date(createdAtOf(index)).toISOString(),
@@ -130,6 +134,7 @@ export async function installFakeApi(page: Page): Promise<void> {
       deadline: sample.deadlineInDays === null ? null : isoDateIn(sample.deadlineInDays),
       logo: null,
       closed: sample.status === 'DONE',
+      position: 0,
       subtasks,
       progress: progressOf(subtasks),
       tags: tagsOf(sample.title),
@@ -155,6 +160,7 @@ export async function installFakeApi(page: Page): Promise<void> {
       lastActivityAt,
       deadline: sample.deadlineInDays === null ? null : isoDateIn(sample.deadlineInDays),
       closed: sample.status === 'REJECTED',
+      position: 0,
       createdAt: lastActivityAt,
       updatedAt: lastActivityAt,
     };
@@ -258,6 +264,16 @@ export async function installFakeApi(page: Page): Promise<void> {
     });
   });
 
+  await page.route('**/api/v1/work-items/order', (route) => {
+    const { type, ids } = route.request().postDataJSON() as { type: string; ids: string[] };
+    const items = type === 'TASK' ? tasks : type === 'PROJECT' ? projects : jobs;
+    for (const item of items) {
+      const index = ids.indexOf(item.id);
+      if (index !== -1) item.position = index + 1;
+    }
+    return route.fulfill({ status: 204 });
+  });
+
   await page.route('**/api/v1/work-items/tags', (route) =>
     route.fulfill({
       json: KNOWN_TAGS.map((tag) => ({
@@ -275,21 +291,27 @@ export async function installFakeApi(page: Page): Promise<void> {
         json: [...tasks].sort(
           (a, b) =>
             (TASK_ORDER[a.status] ?? 0) - (TASK_ORDER[b.status] ?? 0) ||
+            a.position - b.position ||
             Number(b.priority) - Number(a.priority) ||
             b.createdAt.localeCompare(a.createdAt),
         ),
       });
     }
     if (request.method() === 'POST') {
-      const body = request.postDataJSON() as { title: string; priority: boolean };
+      const body = request.postDataJSON() as {
+        title: string;
+        priority: boolean;
+        status: string;
+      };
       const now = nowIso();
       const task: FakeTask = {
         id: nextId('task'),
         title: body.title,
-        status: 'TODO',
+        status: body.status,
         priority: body.priority,
         deadline: null,
         closed: false,
+        position: 0,
         tags: tagsOf(body.title),
         createdAt: now,
         updatedAt: now,
@@ -319,20 +341,22 @@ export async function installFakeApi(page: Page): Promise<void> {
         json: [...projects].sort(
           (a, b) =>
             (PROJECT_ORDER[a.status] ?? 0) - (PROJECT_ORDER[b.status] ?? 0) ||
-            a.createdAt.localeCompare(b.createdAt),
+            a.position - b.position ||
+            b.createdAt.localeCompare(a.createdAt),
         ),
       });
     }
     if (request.method() === 'POST') {
-      const body = request.postDataJSON() as { title: string };
+      const body = request.postDataJSON() as { title: string; status: string };
       const now = nowIso();
       const project: FakeProject = {
         id: nextId('project'),
         title: body.title,
-        status: 'IDEA',
+        status: body.status,
         deadline: null,
         logo: null,
         closed: false,
+        position: 0,
         subtasks: [],
         progress: progressOf([]),
         tags: tagsOf(body.title),
@@ -381,6 +405,7 @@ export async function installFakeApi(page: Page): Promise<void> {
         json: [...jobs].sort(
           (a, b) =>
             (JOB_ORDER[a.status] ?? 0) - (JOB_ORDER[b.status] ?? 0) ||
+            a.position - b.position ||
             Number(needsFollowUp(b)) - Number(needsFollowUp(a)) ||
             b.lastActivityAt.localeCompare(a.lastActivityAt),
         ),
@@ -404,6 +429,7 @@ export async function installFakeApi(page: Page): Promise<void> {
         lastActivityAt: now,
         deadline: null,
         closed: body.status === 'REJECTED',
+        position: 0,
         createdAt: now,
         updatedAt: now,
       };

@@ -53,7 +53,7 @@ class ProjectControllerTest {
     }
 
     private static ProjectResponse response(String title) {
-        return new ProjectResponse(UUID.randomUUID(), title, ProjectStatus.ACTIVE, null, null, false,
+        return new ProjectResponse(UUID.randomUUID(), title, ProjectStatus.ACTIVE, null, null, false, 0,
                 List.of(new SubtaskResponse(UUID.randomUUID(), "Design", SubtaskStatus.DONE)), new ProgressResponse(1, 1, 100),
                 List.of(), NOW, NOW);
     }

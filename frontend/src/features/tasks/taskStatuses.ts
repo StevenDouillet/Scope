@@ -32,7 +32,8 @@ export const TASK_TITLE_MAX_LENGTH = 140;
 const STATUS_ORDER: Record<TaskStatus, number> = { DOING: 0, TODO: 1, WAITING: 2, DONE: 3 };
 
 /**
- * En cours, à faire, en attente, terminées ; puis prioritaires ; puis les plus récentes.
+ * En cours, à faire, en attente, terminées ; puis ordre choisi sur le kanban ; les cartes
+ * pas encore placées : prioritaires, puis les plus récentes.
  * Même ordre que le backend : utilisé pour garder l'affichage stable après une
  * modification locale, avant la réponse du serveur.
  */
@@ -40,6 +41,7 @@ export function sortTasks(tasks: readonly Task[]): Task[] {
   return [...tasks].sort(
     (a, b) =>
       STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+      a.position - b.position ||
       Number(b.priority) - Number(a.priority) ||
       b.createdAt.localeCompare(a.createdAt),
   );

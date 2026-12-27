@@ -1,6 +1,12 @@
 import type { KanbanColumn } from '@/components/ui/kanban';
 import { labelled, t, type MessageKey } from '@/i18n';
-import type { Project, ProjectPayload, ProjectStatus, Subtask } from '@/services/api/projectsApi';
+import type {
+  Project,
+  ProjectPayload,
+  ProjectStatus,
+  Subtask,
+  SubtaskStatus,
+} from '@/services/api/projectsApi';
 
 /** Statuts et libellés (sélecteur de la carte, fenêtre d'édition). */
 export const PROJECT_STATUSES: readonly { value: ProjectStatus; readonly label: string }[] = [
@@ -52,21 +58,24 @@ const LOCAL_ID_PREFIX = 'local-';
 let localSequence = 0;
 
 /** Sous-tâche créée à l'écran, en attente de son identifiant serveur. */
-export function localSubtask(title: string): Subtask {
+export function localSubtask(title: string, status: SubtaskStatus = 'TODO'): Subtask {
   localSequence += 1;
-  return { id: `${LOCAL_ID_PREFIX}${String(localSequence)}`, title, status: 'TODO' };
+  return { id: `${LOCAL_ID_PREFIX}${String(localSequence)}`, title, status };
 }
 
 const STATUS_ORDER: Record<ProjectStatus, number> = { ACTIVE: 0, IDEA: 1, PAUSED: 2, DONE: 3 };
 
 /**
- * En cours, idées, en pause, finis ; à statut égal, ordre de création.
+ * En cours, idées, en pause, finis ; puis ordre choisi sur le kanban ; les projets pas
+ * encore placés : les plus récents d'abord.
  * Même ordre que le backend, pour garder l'affichage stable avant sa réponse.
  */
 export function sortProjects(projects: readonly Project[]): Project[] {
   return [...projects].sort(
     (a, b) =>
-      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.createdAt.localeCompare(b.createdAt),
+      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+      a.position - b.position ||
+      b.createdAt.localeCompare(a.createdAt),
   );
 }
 

@@ -15,7 +15,7 @@ test.describe('page Projets', () => {
 
   test('affiche le kanban avec progression et compteurs', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projets');
-    await expect(page.getByText('· 1 en cours, 2 idées, 1 livré')).toBeVisible();
+    await expect(page.getByText('Glisse un projet')).toHaveCount(0);
     await expect(column(page, 'En cours')).toContainText('Scope web');
     await expect(column(page, 'Livrés')).toHaveCount(0);
     await expect(delivered(page)).toContainText('Prendre un VPS');
@@ -28,6 +28,9 @@ test.describe('page Projets', () => {
       .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Atelier garage');
 
+    await column(page, 'À faire')
+      .getByRole('button', { name: /Nouvelle carte/ })
+      .click();
     await page.getByPlaceholder('Nouvelle carte…').fill('Établi');
     await page.keyboard.press('Enter');
     await expect(column(page, 'À faire')).toContainText('Établi');
@@ -86,12 +89,14 @@ test.describe('page Projets', () => {
     await expect(page.getByRole('alert')).toHaveText('Ce fichier n’est pas une image lisible.');
   });
 
-  test('ajoute une idée de projet', async ({ page }) => {
-    await page.getByPlaceholder('Nouvelle idée de projet…').fill('Cabane jardin');
+  test('ajoute un projet dans une colonne', async ({ page }) => {
+    await column(page, 'En pause')
+      .getByRole('button', { name: /Nouveau projet/ })
+      .click();
+    await page.getByPlaceholder('Nouveau projet…').fill('Cabane jardin');
     await page.keyboard.press('Enter');
 
-    await expect(column(page, 'Idées')).toContainText('Cabane jardin');
-    await expect(page.getByText('· 1 en cours, 3 idées, 1 livré')).toBeVisible();
+    await expect(column(page, 'En pause')).toContainText('Cabane jardin');
   });
 
   test('déplace un projet par glisser-déposer', async ({ page }) => {

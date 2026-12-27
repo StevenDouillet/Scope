@@ -1,4 +1,5 @@
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
+import { placeInColumn } from '@/features/workitems/boardOrder';
 import type { TagCount } from '@/features/workitems/tags';
 import { useServerSync } from '@/features/workitems/useServerSync';
 import {
@@ -28,10 +29,6 @@ export function useProjects() {
   const tags = ref<TagCount[]>([]);
   const loaded = ref(false);
   const loadError = ref(false);
-
-  const activeCount = computed(() => projects.value.filter((p) => p.status === 'ACTIVE').length);
-  const ideaCount = computed(() => projects.value.filter((p) => p.status === 'IDEA').length);
-  const deliveredCount = computed(() => projects.value.filter((p) => p.status === 'DONE').length);
 
   async function reload(): Promise<void> {
     const [nextProjects, nextTags] = await Promise.all([projectsApi.list(), workItemsApi.tags()]);
@@ -65,6 +62,8 @@ export function useProjects() {
     const project = find(id);
     if (!project) return false;
     const logoChanged = changes.logo !== undefined && changes.logo !== project.logo;
+    // Comme le serveur : un projet qui change de colonne passe en tête.
+    if (changes.status !== undefined && changes.status !== project.status) project.position = 0;
     Object.assign(project, changes);
     project.closed = project.status === 'DONE';
     project.progress = progressOf(project.subtasks);
@@ -77,12 +76,31 @@ export function useProjects() {
     });
   }
 
-  async function add(title: string): Promise<void> {
+  async function add(title: string, status: ProjectStatus): Promise<void> {
     if (!title.trim()) return;
-    await persist(() => projectsApi.create(title.trim()));
+    await persist(() => projectsApi.create(title.trim(), status));
   }
 
   const setStatus = (id: string, status: ProjectStatus) => change(id, { status });
+
+  /** Glisser-déposer : place le projet dans une colonne, avant `beforeId` ou à la fin. */
+  async function move(
+    id: string,
+    status: ProjectStatus,
+    beforeId: string | null,
+  ): Promise<boolean> {
+    const project = find(id);
+    if (!project) return false;
+    const statusChanged = project.status !== status;
+    Object.assign(project, { status, closed: status === 'DONE' });
+    const payload = payloadOf(project);
+    const ids = placeInColumn(projects.value, project, beforeId);
+    projects.value = sortProjects(projects.value);
+    return persist(async () => {
+      if (statusChanged) await projectsApi.update(id, payload);
+      await workItemsApi.reorder('PROJECT', ids);
+    });
+  }
 
   /** Renommage en place (double-clic) ; un titre vide est ignoré. */
   function rename(id: string, title: string): Promise<boolean> {
@@ -101,26 +119,42 @@ export function useProjects() {
     return change(id, { subtasks: edit(project.subtasks.map((subtask) => ({ ...subtask }))) });
   }
 
+  /** Ajoute une étape à la fin de la liste de la carte. */
   function addSubtask(id: string, title: string): Promise<boolean> {
     if (!title.trim()) return Promise.resolve(false);
     return editSubtasks(id, (subtasks) => [...subtasks, localSubtask(title.trim())]);
   }
 
-  /** Déplace une étape dans une autre colonne du kanban du projet. */
-  function setSubtaskStatus(
+  /** Crée une étape en tête d'une colonne du kanban du projet. */
+  function createSubtask(id: string, title: string, status: SubtaskStatus): Promise<boolean> {
+    if (!title.trim()) return Promise.resolve(false);
+    return editSubtasks(id, (subtasks) => [localSubtask(title.trim(), status), ...subtasks]);
+  }
+
+  /** Place une étape dans une colonne du kanban du projet, avant `beforeId` ou à la fin. */
+  function moveSubtask(
     id: string,
     subtaskId: string,
     status: SubtaskStatus,
+    beforeId: string | null,
   ): Promise<boolean> {
-    return editSubtasks(id, (subtasks) =>
-      subtasks.map((s) => (s.id === subtaskId ? { ...s, status } : s)),
-    );
+    return editSubtasks(id, (subtasks) => {
+      const step = subtasks.find((s) => s.id === subtaskId);
+      if (!step) return subtasks;
+      const others = subtasks.filter((s) => s.id !== subtaskId);
+      const index = others.findIndex((s) => s.id === beforeId);
+      others.splice(index === -1 ? others.length : index, 0, { ...step, status });
+      return others;
+    });
   }
 
   /** Case à cocher : termine l'étape, ou la remet à faire. */
   function toggleSubtask(id: string, subtaskId: string): Promise<boolean> {
-    const step = find(id)?.subtasks.find((s) => s.id === subtaskId);
-    return setSubtaskStatus(id, subtaskId, step?.status === 'DONE' ? 'TODO' : 'DONE');
+    return editSubtasks(id, (subtasks) =>
+      subtasks.map((s) =>
+        s.id === subtaskId ? { ...s, status: s.status === 'DONE' ? 'TODO' : 'DONE' } : s,
+      ),
+    );
   }
 
   function renameSubtask(id: string, subtaskId: string, title: string): Promise<boolean> {
@@ -139,17 +173,16 @@ export function useProjects() {
     tags,
     loaded,
     loadError,
-    activeCount,
-    ideaCount,
-    deliveredCount,
     load,
     add,
     change,
+    move,
     setStatus,
     rename,
     remove,
     addSubtask,
-    setSubtaskStatus,
+    createSubtask,
+    moveSubtask,
     toggleSubtask,
     renameSubtask,
     removeSubtask,

@@ -104,6 +104,53 @@ class TaskWorkItemHandlerTest {
     }
 
     @Nested
+    @DisplayName("Ordre des cartes")
+    class Reorder {
+
+        @Test
+        @DisplayName("Place les cartes dans l'ordre reçu, ignore les inconnues et garde le rang des absentes")
+        void shouldPlaceCardsInOrder() {
+            // Given
+            var a = task("a", TaskStatus.TODO, "2026-12-20");
+            var b = task("b", TaskStatus.TODO, "2026-12-20");
+            var absent = task("absente", TaskStatus.TODO, "2026-12-20");
+            given(repository.findByOwnerId(OWNER)).willReturn(List.of(a, b, absent));
+
+            // When
+            handler().reorder(OWNER, List.of(b.getId(), UUID.randomUUID(), a.getId()));
+
+            // Then
+            assertThat(b.getPosition()).isLessThan(a.getPosition());
+            assertThat(absent.getPosition()).isZero();
+            assertThat(java.util.stream.Stream.of(a, b, absent).sorted(TaskService.DISPLAY_ORDER))
+                    .containsExactly(absent, b, a);
+            assertThat(a.getUpdatedAt()).isEqualTo(NOW);
+        }
+
+        @Test
+        @DisplayName("Remet une carte en tête quand elle change de colonne ou devient prioritaire")
+        void shouldMoveToTopOnStatusOrPriorityChange() {
+            // Given
+            var moved = task("a", TaskStatus.TODO, "2026-12-20");
+            var starred = task("b", TaskStatus.TODO, "2026-12-20");
+            var renamed = task("c", TaskStatus.TODO, "2026-12-20");
+            given(repository.findByOwnerId(OWNER)).willReturn(List.of(moved, starred, renamed));
+            handler().reorder(OWNER, List.of(moved.getId(), starred.getId(), renamed.getId()));
+
+            // When
+            moved.changeStatus(TaskStatus.DOING, NOW);
+            starred.changePriority(true, NOW);
+            renamed.rename("d", NOW);
+            renamed.changeStatus(TaskStatus.TODO, NOW);
+
+            // Then
+            assertThat(moved.getPosition()).isZero();
+            assertThat(starred.getPosition()).isZero();
+            assertThat(renamed.getPosition()).isEqualTo(3);
+        }
+    }
+
+    @Nested
     @DisplayName("Suppression")
     class Delete {
 

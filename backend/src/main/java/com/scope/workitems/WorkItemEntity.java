@@ -35,6 +35,10 @@ public abstract class WorkItemEntity implements WorkItem {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Rang dans la colonne du kanban, à partir de 1 ; 0 tant que la carte n'a pas été placée. */
+    @Column(name = "position", nullable = false)
+    private int position;
+
     @Version
     @Column(name = "version", nullable = false)
     private long version;
@@ -88,6 +92,26 @@ public abstract class WorkItemEntity implements WorkItem {
     public void changeDeadline(@Nullable LocalDate newDeadline, Instant now) {
         this.deadline = newDeadline;
         touch(now);
+    }
+
+    /** Rang dans la colonne du kanban ; 0 = pas placée, affichée en tête de colonne. */
+    public int getPosition() {
+        return position;
+    }
+
+    /**
+     * Place la carte dans sa colonne. L'ordre n'est pas une modification du contenu :
+     * la date de dernière modification ne change pas.
+     *
+     * @param newPosition rang à partir de 1
+     */
+    void placeAt(int newPosition) {
+        this.position = newPosition;
+    }
+
+    /** Remet la carte en tête de sa colonne (nouvelle colonne, nouvelle priorité). */
+    protected final void moveToTop() {
+        this.position = 0;
     }
 
     /** Enregistre l'instant de la dernière modification. */

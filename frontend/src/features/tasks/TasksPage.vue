@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFreshData } from '@/composables/useFreshData';
-import { computed, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { computed, ref, watch } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import KanbanBoard from '@/components/ui/KanbanBoard.vue';
 import PageSkeleton from '@/components/ui/PageSkeleton.vue';
@@ -8,11 +9,11 @@ import TagBar from '@/features/workitems/TagBar.vue';
 import { filterByTag } from '@/features/workitems/tags';
 import type { Task, TaskChanges, TaskStatus } from '@/services/api/tasksApi';
 import { t } from '@/i18n';
+import { useLayoutStore } from '@/stores/layout';
 import { useToastStore } from '@/stores/toast';
 import TaskCard from './TaskCard.vue';
 import TaskEditDialog from './TaskEditDialog.vue';
-import TaskForm from './TaskForm.vue';
-import { TASK_COLUMNS } from './taskStatuses';
+import { TASK_COLUMNS, TASK_TITLE_MAX_LENGTH } from './taskStatuses';
 import { useTasks } from './useTasks';
 
 const {
@@ -24,7 +25,7 @@ const {
   load,
   add,
   change,
-  setStatus,
+  move,
   toggleDone,
   togglePriority,
   rename,
@@ -40,6 +41,19 @@ const editingId = ref<string | null>(null);
 const editingTask = computed(() => tasks.value.find((task) => task.id === editingId.value));
 
 const description = computed(() => t('tasks.page.description', { count: openCount.value }));
+
+// Raccourci `T` : ouvre la saisie de la colonne « À faire ».
+const creating = ref<TaskStatus | null>(null);
+const { taskInputFocusPending } = storeToRefs(useLayoutStore());
+watch(
+  taskInputFocusPending,
+  (pending) => {
+    if (!pending) return;
+    creating.value = 'TODO';
+    taskInputFocusPending.value = false;
+  },
+  { immediate: true },
+);
 
 const statusOf = (task: Task): TaskStatus => task.status;
 
@@ -66,13 +80,16 @@ useFreshData(load);
   </div>
   <template v-else-if="loaded">
     <TagBar v-model="activeTag" :tags="tags" />
-    <div class="tasks-page__form"><TaskForm @add="add" /></div>
     <KanbanBoard
+      v-model:creating="creating"
       :columns="TASK_COLUMNS"
       :items="visible"
       :status-of="statusOf"
       move-picker
-      @move="setStatus"
+      :create-label="t('tasks.new')"
+      :create-max-length="TASK_TITLE_MAX_LENGTH"
+      @move="move"
+      @create="(status, title) => add(title, false, status)"
     >
       <template #card="{ item }">
         <TaskCard
@@ -98,12 +115,3 @@ useFreshData(load);
     @close="editingId = null"
   />
 </template>
-
-<style scoped lang="scss">
-@use '@/styles/abstracts' as *;
-
-// Espace entre la saisie et le kanban (la marge du formulaire s'y fond).
-.tasks-page__form {
-  margin-bottom: $space-10;
-}
-</style>

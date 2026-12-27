@@ -86,11 +86,17 @@ class Task extends WorkItemEntity {
     }
 
     void changeStatus(TaskStatus newStatus, Instant now) {
+        if (newStatus != status) {
+            moveToTop();
+        }
         this.status = newStatus;
         touch(now);
     }
 
     void changePriority(boolean newPriority, Instant now) {
+        if (newPriority && !priority) {
+            moveToTop();
+        }
         this.priority = newPriority;
         touch(now);
     }

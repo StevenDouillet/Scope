@@ -12,6 +12,7 @@ export function aProject(overrides: Partial<Project> = {}): Project {
     deadline: null,
     logo: null,
     closed: status === 'DONE',
+    position: 0,
     subtasks,
     progress: progressOf(subtasks),
     tags: [],
