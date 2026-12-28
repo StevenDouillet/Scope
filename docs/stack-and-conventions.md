@@ -48,7 +48,7 @@ Nommage : produit **Scope**, packages `com.scope.*`, artefact `scope-backend`, p
 
 **Règles**
 
-- **Package by feature** : un sous-package de `com.scope` par module métier (`identity`, `tasks`, `projects`, `jobsearch`, `shortcuts`, `weather`, `workitems`, `system`, `shared`). L'implémentation reste dans `internal/`.
+- **Package by feature** : un sous-package de `com.scope` par module métier (`identity`, `tasks`, `projects`, `jobsearch`, `shortcuts`, `weather`, `garage`, `modules`, `files`, `workitems`, `system`, `shared`). L'implémentation reste dans `internal/`.
 - Les modules ne communiquent que par **appels Java synchrones** vers leurs interfaces publiques. `ModularityTest` doit toujours passer.
 - Injection par constructeur. DTO en `record`. Une entité JPA n'est jamais exposée par l'API.
 - Le temps passe par `java.time` en UTC, avec une `Clock` injectable.

@@ -1,6 +1,6 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { flushPromises, mount, type DOMWrapper } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '@/i18n';
 import { authApi, type MeResponse } from '@/services/api/authApi';
 import { useSessionStore } from '@/stores/session';
@@ -22,33 +22,91 @@ function mountWith(user: MeResponse) {
   return mount(SettingsPage);
 }
 
+/** Frappe sans quitter le champ : `setValue` déclencherait aussi `change`. */
+async function type(input: DOMWrapper<HTMLInputElement>, value: string): Promise<void> {
+  input.element.value = value;
+  await input.trigger('input');
+}
+
 describe('page Réglages', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     setLocale('fr');
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('part d’un nom vide', () => {
     const wrapper = mountWith(profile());
 
     expect(wrapper.find('input').element.value).toBe('');
-    expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
   });
 
-  it('enregistre le nom et la langue choisis', async () => {
+  it('enregistre le nom en quittant le champ, sans espaces autour', async () => {
     const update = vi
       .spyOn(authApi, 'updateSettings')
-      .mockResolvedValue(profile({ displayName: 'Steve', language: 'en' }));
+      .mockResolvedValue(profile({ displayName: 'Steve' }));
     const wrapper = mountWith(profile());
 
     await wrapper.find('input').setValue('  Steve ');
-    await wrapper.findAll('[role="tab"]')[1]?.trigger('click');
-    await wrapper.find('form').trigger('submit');
+    await wrapper.find('input').trigger('change');
     await flushPromises();
 
-    expect(update).toHaveBeenCalledWith({ displayName: 'Steve', language: 'en' });
+    expect(update).toHaveBeenCalledExactlyOnceWith({ displayName: 'Steve', language: 'fr' });
+    expect(useToastStore().message).toBe('Réglages enregistrés');
+  });
+
+  it('enregistre le nom après une pause de frappe', async () => {
+    vi.useFakeTimers();
+    const update = vi
+      .spyOn(authApi, 'updateSettings')
+      .mockResolvedValue(profile({ displayName: 'Steve' }));
+    const wrapper = mountWith(profile());
+
+    await type(wrapper.find('input'), 'Ste');
+    await vi.advanceTimersByTimeAsync(300);
+    await type(wrapper.find('input'), 'Steve');
+    expect(update).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(800);
+
+    expect(update).toHaveBeenCalledExactlyOnceWith({ displayName: 'Steve', language: 'fr' });
+    vi.useRealTimers();
+  });
+
+  it('enregistre la langue dès le clic', async () => {
+    const update = vi
+      .spyOn(authApi, 'updateSettings')
+      .mockResolvedValue(profile({ language: 'en' }));
+    const wrapper = mountWith(profile());
+
+    await wrapper.findAll('[role="tab"]')[1]?.trigger('click');
+    await flushPromises();
+
+    expect(update).toHaveBeenCalledExactlyOnceWith({ displayName: '', language: 'en' });
     expect(useToastStore().message).toBe('Settings saved');
     setLocale('fr');
+  });
+
+  it('garde ce qui est tapé pendant un enregistrement et l’envoie ensuite', async () => {
+    let answer: (user: MeResponse) => void = () => undefined;
+    const update = vi
+      .spyOn(authApi, 'updateSettings')
+      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      .mockResolvedValue(profile({ displayName: 'Steven' }));
+    const wrapper = mountWith(profile());
+    const input = wrapper.find('input');
+
+    await input.setValue('Steve');
+    await input.trigger('change');
+    await type(input, 'Steven');
+    answer(profile({ displayName: 'Steve' }));
+    await flushPromises();
+
+    expect(input.element.value).toBe('Steven');
+    expect(update).toHaveBeenLastCalledWith({ displayName: 'Steven', language: 'fr' });
   });
 
   it('affiche l’erreur si l’enregistrement échoue', async () => {
@@ -56,7 +114,7 @@ describe('page Réglages', () => {
     const wrapper = mountWith(profile());
 
     await wrapper.find('input').setValue('Steve');
-    await wrapper.find('form').trigger('submit');
+    await wrapper.find('input').trigger('change');
     await flushPromises();
 
     expect(wrapper.find('[role="alert"]').text()).toBe(

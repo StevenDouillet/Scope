@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import { t } from '@/i18n';
 import { navigationItems } from '@/router/routes';
 import { useCountersStore } from '@/stores/counters';
+import { useModulesStore } from '@/stores/modules';
 
-const { openTasks, jobFollowUps } = storeToRefs(useCountersStore());
+const { openTasks, jobFollowUps, garageOverdue, garageDueSoon } = storeToRefs(useCountersStore());
+const modules = useModulesStore();
+
+/** Pages des modules activés. */
+const items = computed(() =>
+  navigationItems.filter((item) => !item.module || modules.isEnabled(item.module)),
+);
 
 const route = useRoute();
 
@@ -20,7 +28,7 @@ defineProps<{
   <nav class="nav" :class="{ 'nav--collapsed': collapsed }">
     <small class="nav__section">{{ t('nav.section') }}</small>
     <RouterLink
-      v-for="item in navigationItems"
+      v-for="item in items"
       :key="item.name"
       :to="item.path"
       class="nav__item"
@@ -40,6 +48,18 @@ defineProps<{
         class="nav__count nav__count--warn"
         :title="t('nav.followUps')"
         >{{ jobFollowUps }}</span
+      >
+      <span
+        v-if="item.name === 'garage' && garageOverdue"
+        class="nav__count nav__count--danger"
+        :title="t('nav.garageOverdue')"
+        >{{ garageOverdue }}</span
+      >
+      <span
+        v-else-if="item.name === 'garage' && garageDueSoon"
+        class="nav__count nav__count--warn"
+        :title="t('nav.garageDueSoon')"
+        >{{ garageDueSoon }}</span
       >
     </RouterLink>
   </nav>
@@ -87,6 +107,11 @@ defineProps<{
     color: var(--color-warning);
   }
 
+  &--danger {
+    background: var(--color-danger-subtle);
+    color: var(--color-danger-text);
+  }
+
   // Barre repliée : petite pastille en coin.
   .nav--collapsed & {
     position: absolute;
@@ -100,7 +125,8 @@ defineProps<{
     text-align: center;
   }
 
-  .nav--collapsed &--warn {
+  .nav--collapsed &--warn,
+  .nav--collapsed &--danger {
     top: auto;
     bottom: 2px;
   }

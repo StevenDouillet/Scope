@@ -30,7 +30,7 @@ class DefaultUpcomingDeadlineService implements UpcomingDeadlineService {
     public List<UpcomingDeadline> upcoming(UUID ownerId, LocalDate today, int windowDays) {
         var until = today.plusDays(windowDays);
         var collator = Collator.getInstance(Locale.FRENCH);
-        return registry.all().stream()
+        return registry.enabledFor(ownerId).stream()
                 .flatMap(handler -> handler.findOpenWithDeadlineUntil(ownerId, until).stream())
                 .map(item -> toDeadline(item, today))
                 .sorted(Comparator.comparingLong(UpcomingDeadline::days)

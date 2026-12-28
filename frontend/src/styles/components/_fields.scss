@@ -1,0 +1,59 @@
+@use '../abstracts' as *;
+
+// Champ de formulaire : libellé au-dessus de la saisie.
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  min-width: 0;
+
+  > span:first-child {
+    font-size: $font-size-12;
+    color: var(--color-text-secondary);
+  }
+
+  > input,
+  > select,
+  > textarea {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+// Champs côte à côte, sur une colonne quand la place manque.
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: $space-12;
+  align-items: end;
+}
+
+// Case à cocher et son libellé sur une ligne.
+.check {
+  display: flex;
+  align-items: center;
+  gap: $space-10;
+  cursor: pointer;
+}
+
+// Groupe de champs titré.
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: $space-12;
+  min-width: 0;
+  margin: 0;
+  padding: $space-14 0 0;
+  border: 0;
+  border-top: $border-width solid var(--color-border);
+
+  > legend {
+    float: left; // garde la légende dans le flux, sous la bordure
+    padding: 0;
+    font-weight: $font-weight-strong;
+  }
+
+  > legend + * {
+    clear: both;
+  }
+}

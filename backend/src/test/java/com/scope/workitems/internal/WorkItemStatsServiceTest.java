@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import static com.scope.workitems.internal.FakeWorkItemHandler.ALL_ENABLED;
 import static com.scope.workitems.internal.FakeWorkItemHandler.withStatus;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,7 +22,7 @@ class WorkItemStatsServiceTest {
         @DisplayName("Compte par statut, zéros compris, et sépare les éléments ouverts")
         void shouldCountByStatus() {
             // Given
-            var service = new WorkItemStatsService(new WorkItemHandlerRegistry(List.of(
+            var service = new WorkItemStatsService(new WorkItemHandlerRegistry(ALL_ENABLED, List.of(
                     new FakeWorkItemHandler(WorkItemType.PROJECT,
                             List.of(withStatus(WorkItemType.PROJECT, "IDEA", false),
                                     withStatus(WorkItemType.PROJECT, "IDEA", false),

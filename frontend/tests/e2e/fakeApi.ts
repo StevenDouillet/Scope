@@ -166,6 +166,17 @@ export async function installFakeApi(page: Page): Promise<void> {
     };
   });
 
+  // Activation des modules, gardée en mémoire comme sur le compte.
+  const modules = ['WEATHER', 'TASKS', 'PROJECTS', 'JOB_SEARCH', 'GARAGE', 'SHORTCUTS'].map(
+    (id) => ({ id, enabled: true }),
+  );
+  await page.route('**/api/v1/modules**', (route) => {
+    const id = /\/modules\/([^/?]+)/.exec(route.request().url())?.[1];
+    const target = modules.find((candidate) => candidate.id === id);
+    if (target) target.enabled = (route.request().postDataJSON() as { enabled: boolean }).enabled;
+    return route.fulfill({ json: modules });
+  });
+
   let shortcuts = SAMPLE_SHORTCUTS.map((shortcut, index) => ({
     id: `shortcut-${String(index)}`,
     ...shortcut,

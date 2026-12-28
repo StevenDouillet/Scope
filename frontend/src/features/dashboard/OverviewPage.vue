@@ -7,6 +7,7 @@ import { useNow } from '@/composables/useNow';
 import JobEditDialog from '@/features/jobsearch/JobEditDialog.vue';
 import { useJobApplications } from '@/features/jobsearch/useJobApplications';
 import DeliveredStrip from '@/features/projects/DeliveredStrip.vue';
+import GarageSummaryCard from '@/features/garage/GarageSummaryCard.vue';
 import ProjectEditDialog from '@/features/projects/ProjectEditDialog.vue';
 import { useProjects, type ProjectChanges } from '@/features/projects/useProjects';
 import { useShortcuts } from '@/features/shortcuts/useShortcuts';
@@ -26,6 +27,7 @@ import {
   type WorkItemType,
 } from '@/services/api/workItemsApi';
 import { t } from '@/i18n';
+import { useModulesStore } from '@/stores/modules';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toast';
 import { isoWeek, localIsoDate, longDate } from '@/utils/date';
@@ -42,11 +44,13 @@ import TaskListCard from './TaskListCard.vue';
  * Vue d'ensemble (nouvel onglet) : le tableau de bord est composé ici en
  * appelant les endpoints de chaque module (pas d'agrégat serveur, pas de
  * cache) ; les actions passent par les mêmes composables que les pages.
+ * Un module désactivé dans les réglages n'y est ni chargé ni affiché.
  * Les « Deadlines du mois » viennent du serveur, qui filtre et trie.
  */
 const session = useSessionStore();
 const toast = useToastStore();
 const now = useNow();
+const modules = useModulesStore();
 const { place } = useWeather();
 const taskList = useTasks();
 const projectList = useProjects();
@@ -70,7 +74,11 @@ const loadError = computed(
 // Sans nom choisi dans les réglages, la formule s'affiche seule (« Bonjour »).
 const title = computed(() => [greeting(now.value), session.displayName].filter(Boolean).join(' '));
 const description = computed(() =>
-  [longDate(now.value), t('dashboard.weekNumber', { week: isoWeek(now.value) }), place.value?.name]
+  [
+    longDate(now.value),
+    t('dashboard.weekNumber', { week: isoWeek(now.value) }),
+    modules.isEnabled('WEATHER') && place.value?.name,
+  ]
     .filter(Boolean)
     .join(' · '),
 );
@@ -112,6 +120,16 @@ const taskCounts = computed(() => ({
   waiting: countOf('TASK', 'WAITING'),
 }));
 
+/** Les échéances ne concernent que ces modules ; la colonne de droite, que ceux-là. */
+const hasDeadlines = computed(
+  () =>
+    modules.isEnabled('TASKS') || modules.isEnabled('PROJECTS') || modules.isEnabled('JOB_SEARCH'),
+);
+const hasSide = computed(
+  () =>
+    modules.isEnabled('PROJECTS') || modules.isEnabled('JOB_SEARCH') || modules.isEnabled('GARAGE'),
+);
+
 const editing = ref<{ type: WorkItemType; id: string } | null>(null);
 const editedTask = computed(() =>
   editing.value?.type === 'TASK'
@@ -152,7 +170,12 @@ function toggleTag(key: string): void {
 }
 
 useFreshData(async () => {
-  await Promise.all([taskList.load(), projectList.load(), jobList.load(), shortcutList.load()]);
+  await Promise.all([
+    modules.isEnabled('TASKS') && taskList.load(),
+    modules.isEnabled('PROJECTS') && projectList.load(),
+    modules.isEnabled('JOB_SEARCH') && jobList.load(),
+    modules.isEnabled('SHORTCUTS') && shortcutList.load(),
+  ]);
   loaded.value = true;
 });
 </script>
@@ -164,15 +187,16 @@ useFreshData(async () => {
     {{ t('dashboard.loadError') }}
   </div>
   <template v-else-if="loaded">
-    <ShortcutStrip :shortcuts="shortcuts" />
+    <ShortcutStrip v-if="modules.isEnabled('SHORTCUTS')" :shortcuts="shortcuts" />
     <DeliveredStrip :projects="projects" />
     <SearchBar />
     <MetricsRow :now="now" :stats="stats" />
-    <DeadlinesCard :entries="deadlines" @open="open" />
+    <DeadlinesCard v-if="hasDeadlines" :entries="deadlines" @open="open" />
 
-    <div class="full"><WeatherCard /></div>
-    <div class="split">
+    <div v-if="modules.isEnabled('WEATHER')" class="full"><WeatherCard /></div>
+    <div class="split" :class="{ 'overview--single': !modules.isEnabled('TASKS') || !hasSide }">
       <TaskListCard
+        v-if="modules.isEnabled('TASKS')"
         :tasks="openTasks"
         :counts="taskCounts"
         :active-tag="activeTag"
@@ -185,9 +209,14 @@ useFreshData(async () => {
         @remove="taskList.remove"
         @toggle-tag="toggleTag"
       />
-      <div class="overview__stack">
-        <ActiveProjectsCard :projects="activeProjects" :idea-count="projectIdeas" />
-        <JobsSummaryCard :jobs="jobs" :now="now" />
+      <div v-if="hasSide" class="overview__stack">
+        <ActiveProjectsCard
+          v-if="modules.isEnabled('PROJECTS')"
+          :projects="activeProjects"
+          :idea-count="projectIdeas"
+        />
+        <JobsSummaryCard v-if="modules.isEnabled('JOB_SEARCH')" :jobs="jobs" :now="now" />
+        <GarageSummaryCard v-if="modules.isEnabled('GARAGE')" />
       </div>
     </div>
   </template>
@@ -224,5 +253,10 @@ useFreshData(async () => {
   flex-direction: column;
   gap: $space-16;
   min-width: 0;
+}
+
+// Une seule des deux colonnes : elle prend toute la largeur.
+.overview--single {
+  grid-template-columns: 1fr;
 }
 </style>

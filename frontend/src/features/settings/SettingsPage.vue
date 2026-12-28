@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppIcon from '@/components/ui/AppIcon.vue';
@@ -8,6 +8,7 @@ import { locale, t, type Locale } from '@/i18n';
 import { ApiError } from '@/services/api/apiError';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toast';
+import ModulesCard from './ModulesCard.vue';
 
 /** Longueur maximale du nom affiché (contrainte du backend). */
 const DISPLAY_NAME_MAX_LENGTH = 100;
@@ -26,70 +27,91 @@ const language = ref<Locale>(session.user?.language ?? locale.value);
 const saving = ref(false);
 const error = ref<string | null>(null);
 
-// Le profil peut arriver après l'ouverture de la page (restauration de session).
+/** Pause de frappe après laquelle le nom est enregistré. */
+const TYPING_PAUSE_MS = 800;
+let typing: ReturnType<typeof setTimeout> | undefined;
+
+// Le profil peut arriver après l'ouverture de la page (restauration de session). Ensuite, la
+// saisie fait foi : la réponse d'un enregistrement ne doit pas effacer des lettres tapées depuis.
 watch(
-  () => session.user,
-  (user) => {
-    if (!user) return;
-    displayName.value = user.displayName ?? '';
-    language.value = user.language;
+  () => session.user?.id,
+  () => {
+    displayName.value = session.displayName ?? '';
+    language.value = session.user?.language ?? locale.value;
   },
 );
 
-const dirty = computed(
-  () =>
-    displayName.value.trim() !== (session.displayName ?? '') ||
-    language.value !== (session.user?.language ?? locale.value),
-);
+const isDirty = (): boolean =>
+  displayName.value.trim() !== (session.displayName ?? '') ||
+  language.value !== (session.user?.language ?? locale.value);
 
+/**
+ * Enregistre les réglages s'ils ont changé. Un changement fait pendant un enregistrement est
+ * envoyé juste après, pour que la dernière valeur l'emporte toujours.
+ */
 async function save(): Promise<void> {
-  if (saving.value) return;
+  clearTimeout(typing);
+  if (saving.value || !session.user || !isDirty()) return;
   saving.value = true;
   error.value = null;
+  const sent = { displayName: displayName.value.trim(), language: language.value };
   try {
-    await session.updateSettings({
-      displayName: displayName.value.trim(),
-      language: language.value,
-    });
+    await session.updateSettings(sent);
     toast.notify(t('settings.saved'));
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : t('common.saveError');
+    // La langue affichée reste celle du compte ; le nom saisi est gardé pour réessayer.
+    language.value = session.user.language;
+    return;
   } finally {
     saving.value = false;
   }
+  if (displayName.value.trim() !== sent.displayName || language.value !== sent.language) {
+    await save();
+  }
 }
+
+function saveAfterPause(): void {
+  clearTimeout(typing);
+  typing = setTimeout(() => void save(), TYPING_PAUSE_MS);
+}
+
+watch(language, () => void save());
+onBeforeUnmount(() => void save());
 </script>
 
 <template>
   <PageHeader :title="t('nav.settings')" :description="t('settings.description')" />
 
-  <form class="settings" autocomplete="off" @submit.prevent="save">
-    <AppCard :title="t('settings.profile.title')" :subtitle="session.user?.email">
-      <label class="settings__field">
-        <span class="settings__label"
-          ><AppIcon name="user" :size="16" />{{ t('settings.profile.name') }}</span
-        >
-        <input
-          v-model="displayName"
-          :placeholder="t('settings.profile.placeholder')"
-          :maxlength="DISPLAY_NAME_MAX_LENGTH"
-        />
-      </label>
-    </AppCard>
+  <div class="settings">
+    <div class="settings__column">
+      <AppCard :title="t('settings.profile.title')" :subtitle="session.user?.email">
+        <label class="settings__field">
+          <span class="settings__label"
+            ><AppIcon name="user" :size="16" />{{ t('settings.profile.name') }}</span
+          >
+          <input
+            v-model="displayName"
+            autocomplete="off"
+            :placeholder="t('settings.profile.placeholder')"
+            :maxlength="DISPLAY_NAME_MAX_LENGTH"
+            @input="saveAfterPause"
+            @change="save"
+          />
+        </label>
+      </AppCard>
 
-    <AppCard :title="t('settings.language.title')" :subtitle="t('settings.language.subtitle')">
-      <div class="settings__language">
-        <SegmentedControl v-model="language" :options="LANGUAGES" />
-      </div>
-    </AppCard>
+      <AppCard :title="t('settings.language.title')" :subtitle="t('settings.language.subtitle')">
+        <div class="settings__language">
+          <SegmentedControl v-model="language" :options="LANGUAGES" />
+        </div>
+      </AppCard>
 
-    <p v-if="error" class="settings__error" role="alert">{{ error }}</p>
-    <div class="settings__actions">
-      <button type="submit" class="primary" :disabled="!dirty || saving">
-        {{ saving ? t('settings.saving') : t('common.save') }}
-      </button>
+      <p v-if="error" class="settings__error" role="alert">{{ error }}</p>
     </div>
-  </form>
+
+    <ModulesCard />
+  </div>
 </template>
 
 <style scoped lang="scss">
@@ -97,9 +119,20 @@ async function save(): Promise<void> {
 
 .settings {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: $space-16;
-  max-width: 640px;
   margin-top: $space-16;
+
+  // Écran étroit : les modules passent sous le profil et la langue.
+  @include below($breakpoint-tablet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings__column {
+  display: grid;
+  gap: $space-16;
 }
 
 .settings__field {
@@ -126,16 +159,5 @@ async function save(): Promise<void> {
   margin: 0;
   color: var(--color-danger-text);
   font-size: $font-size-13;
-}
-
-.settings__actions {
-  display: flex;
-  justify-content: flex-end;
-
-  button:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-    filter: none;
-  }
 }
 </style>

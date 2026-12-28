@@ -5,7 +5,7 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Options d'une requête vers l'API. */
 export interface RequestOptions {
-  /** Corps sérialisé en JSON. */
+  /** Corps sérialisé en JSON, ou formulaire (`FormData`) pour envoyer un fichier. */
   body?: unknown;
   /** Paramètres de requête ; les valeurs `undefined` sont ignorées. */
   query?: Record<string, string | number | boolean | undefined>;
@@ -84,14 +84,23 @@ export async function request<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
+  const response = await sendAuthorized(method, path, options);
+  if (response.status === 204 || response.status === 202) return undefined as T;
+  return (await response.json()) as T;
+}
+
+/** Envoie la requête, la rejoue une fois après un 401, et lève une {@link ApiError} en échec. */
+async function sendAuthorized(
+  method: HttpMethod,
+  path: string,
+  options: RequestOptions,
+): Promise<Response> {
   let response = await send(method, path, options);
   if (response.status === 401 && unauthorizedHandler && !isAuthPath(path)) {
     if (await unauthorizedHandler()) response = await send(method, path, options);
   }
-
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204 || response.status === 202) return undefined as T;
-  return (await response.json()) as T;
+  return response;
 }
 
 async function send(method: HttpMethod, path: string, options: RequestOptions): Promise<Response> {
@@ -100,13 +109,16 @@ async function send(method: HttpMethod, path: string, options: RequestOptions): 
   // refuser le renouvellement.
   const token = isAuthPath(path) ? null : accessTokenProvider();
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  if (options.body !== undefined) headers.set('Content-Type', 'application/json');
+  const { body } = options;
+  // Un formulaire fixe lui-même son type, avec le séparateur de ses parties.
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers.set('Content-Type', 'application/json');
 
   try {
     return await fetch(buildUrl(path, options.query), {
       method,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal: options.signal,
     });
   } catch (error) {
@@ -119,6 +131,9 @@ async function send(method: HttpMethod, path: string, options: RequestOptions): 
 export const http = {
   get: <T>(path: string, options?: Omit<RequestOptions, 'body'>) =>
     request<T>('GET', path, options),
+  /** Contenu binaire d'un fichier. */
+  getBlob: async (path: string, options: Omit<RequestOptions, 'body'> = {}) =>
+    (await sendAuthorized('GET', path, options)).blob(),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>('POST', path, { ...options, body }),
   put: <T>(path: string, body?: unknown, options?: RequestOptions) =>

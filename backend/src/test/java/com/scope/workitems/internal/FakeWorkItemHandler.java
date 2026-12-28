@@ -1,9 +1,12 @@
 package com.scope.workitems.internal;
 
+import com.scope.modules.AppModule;
+import com.scope.modules.ModuleActivation;
 import com.scope.workitems.WorkItemHandler;
 import com.scope.workitems.WorkItemSnapshot;
 import com.scope.workitems.WorkItemType;
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -11,6 +14,9 @@ import org.jspecify.annotations.Nullable;
 /** Handler en mémoire pour tester les services transverses sans base. */
 record FakeWorkItemHandler(WorkItemType type, List<WorkItemSnapshot> items, List<String> statuses)
         implements WorkItemHandler {
+
+    /** Utilisateur qui n'a désactivé aucun module. */
+    static final ModuleActivation ALL_ENABLED = ownerId -> EnumSet.allOf(AppModule.class);
 
     FakeWorkItemHandler(WorkItemType type, List<WorkItemSnapshot> items) {
         this(type, items, List.of("ANY"));

@@ -5,6 +5,8 @@ import { t } from '@/i18n';
 defineProps<{
   /** Titre affiché et nom accessible de la fenêtre. */
   title: string;
+  /** Fenêtre large, pour une fiche complète ou une photo. */
+  wide?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -28,7 +30,13 @@ function onBackdropClick(event: MouseEvent): void {
 <template>
   <Teleport to="body">
     <div class="overlay" @click="onBackdropClick">
-      <div class="modal" role="dialog" aria-modal="true" :aria-label="title">
+      <div
+        class="modal"
+        :class="{ 'modal--wide': wide }"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="title"
+      >
         <header class="modal__header">
           <h2>{{ title }}</h2>
           <button
@@ -69,6 +77,10 @@ function onBackdropClick(event: MouseEvent): void {
   border-radius: $radius-xl;
   padding: 22px;
   box-shadow: 0 20px 60px var(--modal-shadow-color);
+}
+
+.modal--wide {
+  width: min($modal-width-wide, 100%);
 }
 
 // Mobile : panneau qui monte du bas de l'écran, à portée de pouce.

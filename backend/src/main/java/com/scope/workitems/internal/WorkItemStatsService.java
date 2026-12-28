@@ -20,7 +20,7 @@ class WorkItemStatsService {
 
     /** Un décompte par type, dans l'ordre de {@link com.scope.workitems.WorkItemType}. */
     List<WorkItemStats> statsOf(UUID ownerId) {
-        return registry.all().stream()
+        return registry.enabledFor(ownerId).stream()
                 .sorted(Comparator.comparing(WorkItemHandler::getSupportedType))
                 .map(handler -> statsOf(handler, handler.findAll(ownerId)))
                 .toList();

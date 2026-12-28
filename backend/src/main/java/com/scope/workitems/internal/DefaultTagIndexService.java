@@ -44,9 +44,8 @@ class DefaultTagIndexService implements TagIndexService {
     }
 
     private List<String> taggedTitles(UUID ownerId) {
-        return TAGGED_TYPES.stream()
-                .sorted()
-                .map(registry::handlerFor)
+        return registry.enabledFor(ownerId).stream()
+                .filter(handler -> TAGGED_TYPES.contains(handler.getSupportedType()))
                 .flatMap(handler -> handler.findAll(ownerId).stream())
                 .map(WorkItemSnapshot::title)
                 .toList();

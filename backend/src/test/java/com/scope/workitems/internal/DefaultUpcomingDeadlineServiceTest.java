@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import static com.scope.workitems.internal.FakeWorkItemHandler.ALL_ENABLED;
 import static com.scope.workitems.internal.FakeWorkItemHandler.item;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -38,7 +39,7 @@ class DefaultUpcomingDeadlineServiceTest {
                     item(WorkItemType.JOB_APPLICATION, "Acme · Dev", "2026-12-16", false),
                     item(WorkItemType.JOB_APPLICATION, "Refus", "2026-12-16", true)));
             var service = new DefaultUpcomingDeadlineService(
-                    new WorkItemHandlerRegistry(List.of(tasks, projects, jobs)));
+                    new WorkItemHandlerRegistry(ALL_ENABLED, List.of(tasks, projects, jobs)));
 
             // When
             var deadlines = service.upcoming(UUID.randomUUID(), TODAY, 31);
@@ -61,7 +62,7 @@ class DefaultUpcomingDeadlineServiceTest {
                     item(WorkItemType.TASK, "Zèbre", "2026-12-14", false),
                     item(WorkItemType.TASK, "école", "2026-12-14", false),
                     item(WorkItemType.TASK, "Banque", "2026-12-14", false)));
-            var service = new DefaultUpcomingDeadlineService(new WorkItemHandlerRegistry(List.of(tasks,
+            var service = new DefaultUpcomingDeadlineService(new WorkItemHandlerRegistry(ALL_ENABLED, List.of(tasks,
                     new FakeWorkItemHandler(WorkItemType.PROJECT, List.of()),
                     new FakeWorkItemHandler(WorkItemType.JOB_APPLICATION, List.of()))));
 

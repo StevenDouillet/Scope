@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 import type { IconName } from '@/components/ui/icons';
 import type { MessageKey } from '@/i18n';
+import type { ModuleId } from '@/services/api/modulesApi';
 
 /** Métadonnées d'affichage d'une page dans le menu latéral. */
 export interface PageMeta {
@@ -14,6 +15,8 @@ export interface PageMeta {
 
 declare module 'vue-router' {
   interface RouteMeta {
+    /** Module de la page : désactivé, il la retire du menu et renvoie vers la vue d'ensemble. */
+    module?: ModuleId;
     /** Entrée du menu latéral ; absente pour les pages hors navigation. */
     page?: PageMeta;
     /** Page accessible sans être connecté (connexion, inscription, liens reçus par e-mail). */
@@ -72,37 +75,54 @@ export const routes: RouteRecordRaw[] = [
     path: '/weather',
     name: 'weather',
     component: () => import('@/features/weather/WeatherPage.vue'),
-    meta: { page: { label: 'nav.weather', icon: 'weather' } },
+    meta: { module: 'WEATHER', page: { label: 'nav.weather', icon: 'weather' } },
   },
   {
     path: '/tasks',
     name: 'tasks',
     component: () => import('@/features/tasks/TasksPage.vue'),
-    meta: { page: { label: 'nav.tasks', icon: 'tasks' } },
+    meta: { module: 'TASKS', page: { label: 'nav.tasks', icon: 'tasks' } },
   },
   {
     path: '/projects',
     name: 'projects',
     component: () => import('@/features/projects/ProjectsPage.vue'),
-    meta: { page: { label: 'nav.projects', icon: 'projects' } },
+    meta: { module: 'PROJECTS', page: { label: 'nav.projects', icon: 'projects' } },
   },
   {
     // Kanban d'un projet, ouvert depuis la page Projets.
     path: '/projects/:id',
     name: 'project',
     component: () => import('@/features/projects/ProjectPage.vue'),
+    meta: { module: 'PROJECTS' },
   },
   {
     path: '/job-search',
     name: 'job-search',
     component: () => import('@/features/jobsearch/JobSearchPage.vue'),
-    meta: { page: { label: 'nav.jobs', icon: 'jobs' } },
+    meta: { module: 'JOB_SEARCH', page: { label: 'nav.jobs', icon: 'jobs' } },
+  },
+  {
+    path: '/garage',
+    name: 'garage',
+    component: () => import('@/features/garage/GaragePage.vue'),
+    meta: {
+      module: 'GARAGE',
+      page: { label: 'nav.garage', shortLabel: 'nav.garageShort', icon: 'garage' },
+    },
+  },
+  {
+    // Fiche d'un véhicule, ouverte depuis la page Mon Garage.
+    path: '/garage/:id',
+    name: 'vehicle',
+    component: () => import('@/features/garage/VehiclePage.vue'),
+    meta: { module: 'GARAGE' },
   },
   {
     path: '/shortcuts',
     name: 'shortcuts',
     component: () => import('@/features/shortcuts/ShortcutsPage.vue'),
-    meta: { page: { label: 'nav.shortcuts', icon: 'shortcuts' } },
+    meta: { module: 'SHORTCUTS', page: { label: 'nav.shortcuts', icon: 'shortcuts' } },
   },
   {
     // Hors du menu « Espace » : lien dédié en bas de la barre latérale.
@@ -117,10 +137,12 @@ export const routes: RouteRecordRaw[] = [
 export interface NavigationItem extends PageMeta {
   name: string;
   path: string;
+  /** Module qui fournit la page ; absent, elle est toujours accessible. */
+  module?: ModuleId;
 }
 
 export const navigationItems: NavigationItem[] = routes.flatMap((route) =>
   route.meta?.page && typeof route.name === 'string'
-    ? [{ name: route.name, path: route.path, ...route.meta.page }]
+    ? [{ name: route.name, path: route.path, module: route.meta.module, ...route.meta.page }]
     : [],
 );

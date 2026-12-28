@@ -12,7 +12,6 @@ test.describe('réglages', () => {
     await page.goto('/#/settings');
 
     await page.getByPlaceholder('Facultatif').fill('');
-    await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(
       page.getByRole('status').filter({ hasText: 'Réglages enregistrés' }),
     ).toBeVisible();
@@ -26,7 +25,6 @@ test.describe('réglages', () => {
     await page.goto('/#/settings');
 
     await page.getByRole('tab', { name: 'English' }).click();
-    await page.getByRole('button', { name: 'Enregistrer' }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
     await expect(page.getByRole('link', { name: 'Tasks' })).toBeVisible();

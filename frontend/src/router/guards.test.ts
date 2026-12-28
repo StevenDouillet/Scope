@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { setPlatformForTesting } from '@/platform/platformAdapter';
 import { authApi } from '@/services/api/authApi';
+import { modulesApi } from '@/services/api/modulesApi';
 import { useSessionStore } from '@/stores/session';
 import { installAuthGuard, redirectTarget } from './guards';
 import { routes } from './routes';
@@ -40,6 +41,26 @@ describe('garde d’authentification', () => {
       await router.push(path);
       expect(router.currentRoute.value.name).toBe('login');
     }
+  });
+
+  it('renvoie vers la vue d’ensemble les pages d’un module désactivé', async () => {
+    vi.spyOn(modulesApi, 'list').mockResolvedValue([{ id: 'GARAGE', enabled: false }]);
+    const session = useSessionStore();
+    await session.initialize(null).catch(() => undefined);
+    session.status = 'authenticated';
+    session.user = {
+      id: 'u1',
+      email: 'a@example.com',
+      firstName: null,
+      displayName: null,
+      language: 'fr',
+    };
+    const router = createTestRouter();
+
+    await router.push('/garage/v1');
+    expect(router.currentRoute.value.name).toBe('overview');
+    await router.push('/settings');
+    expect(router.currentRoute.value.name).toBe('settings');
   });
 
   it('envoie vers /login en mémorisant la page demandée', async () => {

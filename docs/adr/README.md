@@ -12,6 +12,8 @@
 | [0008](0008-junit-jupiter-6.md) | JUnit Jupiter 6 (géré par Spring Boot 4) plutôt que JUnit 5 | Acceptée |
 | [0009](0009-interface-languages.md) | Interface en français et en anglais, module de traduction maison | Acceptée |
 | [0010](0010-email-password-accounts.md) | Comptes par e-mail et mot de passe, inscription ouverte | Acceptée |
+| [0011](0011-module-activation.md) | Activation des modules par l'utilisateur | Acceptée |
+| [0012](0012-files-in-postgresql.md) | Fichiers des utilisateurs dans PostgreSQL | Acceptée |
 
 Format : contexte, décision, conséquences. Une décision remplacée n'est pas supprimée : son statut passe à « Remplacée par NNNN ».
 

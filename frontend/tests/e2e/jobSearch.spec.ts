@@ -14,7 +14,7 @@ test.describe('page Recherche d’emploi', () => {
 
   test('affiche les indicateurs et le kanban', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText("Recherche d'emploi");
-    const stats = page.locator('.job-stats__card');
+    const stats = page.locator('.metrics__card');
     await expect(stats.nth(0)).toContainText('Candidatures envoyées4');
     await expect(stats.nth(3)).toContainText('À relancer1');
     await expect(column(page, 'Entretien')).toContainText('Doctolib');

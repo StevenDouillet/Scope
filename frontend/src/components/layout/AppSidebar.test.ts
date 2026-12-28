@@ -1,8 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { routes } from '@/router/routes';
+import { useCountersStore } from '@/stores/counters';
 import AppSidebar from './AppSidebar.vue';
 
 async function mountSidebar(path = '/') {
@@ -18,7 +20,7 @@ describe('barre latérale', () => {
     setActivePinia(createPinia());
   });
 
-  it('affiche le nom du produit et les six pages dans l’ordre', async () => {
+  it('affiche le nom du produit et les sept pages dans l’ordre', async () => {
     const wrapper = await mountSidebar();
 
     expect(wrapper.find('.sidebar__brand img').attributes('alt')).toBe('Scope');
@@ -28,6 +30,7 @@ describe('barre latérale', () => {
       'Tâches',
       'Projets',
       'Emploi',
+      'Mon Garage',
       'Raccourcis',
     ]);
   });
@@ -49,6 +52,32 @@ describe('barre latérale', () => {
     const wrapper = await mountSidebar('/tasks');
 
     expect(wrapper.find('.nav__item--active').text()).toContain('Tâches');
+  });
+
+  it('compte les alertes rouges du garage, ou les jaunes s’il n’y a pas de rouge', async () => {
+    const wrapper = await mountSidebar();
+    const garage = () => wrapper.find('a[href="/garage"]');
+    expect(garage().find('.nav__count').exists()).toBe(false);
+
+    useCountersStore().$patch({ garageOverdue: 1, garageDueSoon: 2 });
+    await nextTick();
+
+    expect(
+      garage()
+        .findAll('.nav__count')
+        .map((count) => count.text()),
+    ).toEqual(['1']);
+    expect(garage().find('.nav__count--danger').exists()).toBe(true);
+
+    useCountersStore().$patch({ garageOverdue: 0 });
+    await nextTick();
+
+    expect(
+      garage()
+        .findAll('.nav__count')
+        .map((count) => count.text()),
+    ).toEqual(['2']);
+    expect(garage().find('.nav__count--warn').exists()).toBe(true);
   });
 
   it('se replie au clic et garde les libellés en infobulle', async () => {

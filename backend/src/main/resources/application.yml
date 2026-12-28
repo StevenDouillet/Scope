@@ -21,6 +21,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Photos et documents (ADR 0012).
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
   # Envoi des e-mails du compte (ADR 0010), synchrone, par SMTP.
   mail:
     host: ${SMTP_HOST}
