@@ -20,7 +20,7 @@ describe('barre latérale', () => {
     setActivePinia(createPinia());
   });
 
-  it('affiche le nom du produit et les huit pages dans l’ordre', async () => {
+  it('affiche le nom du produit et les neuf pages dans l’ordre', async () => {
     const wrapper = await mountSidebar();
 
     expect(wrapper.find('.sidebar__brand img').attributes('alt')).toBe('Scope');
@@ -32,6 +32,7 @@ describe('barre latérale', () => {
       'Projets',
       'Emploi',
       'Mon Garage',
+      'Énergie',
       'Raccourcis',
     ]);
   });

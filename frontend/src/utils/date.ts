@@ -39,3 +39,16 @@ export const dayProgress = (date: Date): number =>
 /** Date locale `AAAA-MM-JJ` (et non UTC : autour de minuit, le jour doit être celui de l'utilisateur). */
 export const localIsoDate = (date: Date): string =>
   `${String(date.getFullYear())}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+
+/** Date locale à midi : aucun changement d'heure ne la fait changer de jour. */
+export const dateOf = (iso: string): Date => new Date(`${iso}T12:00:00`);
+
+export function addDays(iso: string, days: number): string {
+  const date = dateOf(iso);
+  date.setDate(date.getDate() + days);
+  return localIsoDate(date);
+}
+
+/** « Janvier 2027 ». */
+export const monthLabel = (month: string): string =>
+  capitalize(dateOf(month).toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' }));

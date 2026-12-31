@@ -174,6 +174,7 @@ export async function installFakeApi(page: Page): Promise<void> {
     'PROJECTS',
     'JOB_SEARCH',
     'GARAGE',
+    'ENERGY',
     'SHORTCUTS',
   ].map((id) => ({ id, enabled: true }));
   await page.route('**/api/v1/modules**', (route) => {

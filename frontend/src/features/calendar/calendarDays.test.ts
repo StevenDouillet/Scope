@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '@/services/api/calendarApi';
-import { addDays, dayLabel, eventsOn, monthGrid, monthStart, timeText } from './calendarDays';
+import { addDays } from '@/utils/date';
+import { dayLabel, eventsOn, monthGrid, monthStart, timeText } from './calendarDays';
 
 const event = (changes: Partial<CalendarEvent>): CalendarEvent => ({
   id: 'e1',

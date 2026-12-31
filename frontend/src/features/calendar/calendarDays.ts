@@ -1,15 +1,6 @@
 import { intlLocale, t } from '@/i18n';
 import type { CalendarColor, CalendarEvent } from '@/services/api/calendarApi';
-import { capitalize, localIsoDate } from '@/utils/date';
-
-/** Date locale à midi : aucun changement d'heure ne la fait changer de jour. */
-export const dateOf = (iso: string): Date => new Date(`${iso}T12:00:00`);
-
-export function addDays(iso: string, days: number): string {
-  const date = dateOf(iso);
-  date.setDate(date.getDate() + days);
-  return localIsoDate(date);
-}
+import { addDays, capitalize, dateOf, localIsoDate } from '@/utils/date';
 
 /** Premier jour du mois, décalé de `offset` mois. */
 export function monthStart(iso: string, offset = 0): string {
@@ -63,10 +54,6 @@ export function dayLabel(day: string, today: string): string {
     }),
   );
 }
-
-/** « Janvier 2027 ». */
-export const monthLabel = (month: string): string =>
-  capitalize(dateOf(month).toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' }));
 
 /** Teinte du thème pour la couleur d'un calendrier. */
 export const colorVariable = (color: CalendarColor | undefined): string =>

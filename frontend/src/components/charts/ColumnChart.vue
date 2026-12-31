@@ -21,6 +21,14 @@ function niceCeil(value: number): number {
 }
 
 const top = computed(() => niceCeil(Math.max(...props.columns.map((column) => column.value), 0)));
+/** Peu de libellés pour beaucoup de colonnes : ils peuvent déborder de la leur. */
+const sparse = computed(() => props.columns.some((column) => !column.label));
+/** Aux bords du graphique, l'infobulle s'aligne sur sa colonne pour rester dans la carte. */
+function edgeOf(index: number): string | undefined {
+  const count = props.columns.length;
+  if (index / count < 0.25) return 'chart__slot--first';
+  return (count - 1 - index) / count < 0.25 ? 'chart__slot--last' : undefined;
+}
 const heightOf = (value: number): string => `${String((value / top.value) * 100)}%`;
 </script>
 
@@ -33,9 +41,17 @@ const heightOf = (value: number): string => `${String((value / top.value) * 100)
         <small>{{ format(0) }}</small>
       </div>
       <div class="chart__columns">
-        <div v-for="column in columns" :key="column.key" class="chart__slot" tabindex="0">
+        <div
+          v-for="(column, index) in columns"
+          :key="column.key"
+          class="chart__slot"
+          :class="edgeOf(index)"
+          tabindex="0"
+        >
           <div class="chart__bar"><i :style="{ height: heightOf(column.value) }"></i></div>
-          <small class="chart__label">{{ column.label }}</small>
+          <small class="chart__label" :class="{ 'chart__label--sparse': sparse }">{{
+            column.label
+          }}</small>
           <div class="chart__tooltip">
             {{ column.title }}<b class="tabular">{{ format(column.value) }}</b>
           </div>
@@ -144,6 +160,13 @@ $label-height: 22px;
   text-align: center;
 }
 
+.chart__label--sparse {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+  white-space: nowrap;
+}
+
 .chart__tooltip {
   position: absolute;
   bottom: calc(100% - 60px);
@@ -165,13 +188,12 @@ $label-height: 22px;
     display: grid;
   }
 
-  // Aux bords, l'infobulle reste dans la carte.
-  .chart__slot:nth-child(-n + 2) & {
+  .chart__slot--first & {
     left: 0;
     transform: none;
   }
 
-  .chart__slot:nth-last-child(-n + 2) & {
+  .chart__slot--last & {
     left: auto;
     right: 0;
     transform: none;

@@ -8,6 +8,7 @@ import UpcomingEventsCard from '@/features/calendar/UpcomingEventsCard.vue';
 import JobEditDialog from '@/features/jobsearch/JobEditDialog.vue';
 import { useJobApplications } from '@/features/jobsearch/useJobApplications';
 import DeliveredStrip from '@/features/projects/DeliveredStrip.vue';
+import EnergySummaryCard from '@/features/energy/EnergySummaryCard.vue';
 import GarageSummaryCard from '@/features/garage/GarageSummaryCard.vue';
 import ProjectEditDialog from '@/features/projects/ProjectEditDialog.vue';
 import { useProjects, type ProjectChanges } from '@/features/projects/useProjects';
@@ -131,7 +132,8 @@ const hasSide = computed(
     modules.isEnabled('CALENDAR') ||
     modules.isEnabled('PROJECTS') ||
     modules.isEnabled('JOB_SEARCH') ||
-    modules.isEnabled('GARAGE'),
+    modules.isEnabled('GARAGE') ||
+    modules.isEnabled('ENERGY'),
 );
 
 const editing = ref<{ type: WorkItemType; id: string } | null>(null);
@@ -222,6 +224,7 @@ useFreshData(async () => {
         />
         <JobsSummaryCard v-if="modules.isEnabled('JOB_SEARCH')" :jobs="jobs" :now="now" />
         <GarageSummaryCard v-if="modules.isEnabled('GARAGE')" />
+        <EnergySummaryCard v-if="modules.isEnabled('ENERGY')" />
       </div>
     </div>
   </template>

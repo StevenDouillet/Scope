@@ -15,6 +15,7 @@
 | [0011](0011-module-activation.md) | Activation des modules par l'utilisateur | Acceptée |
 | [0012](0012-files-in-postgresql.md) | Fichiers des utilisateurs dans PostgreSQL | Acceptée |
 | [0013](0013-external-calendars.md) | Calendriers externes par lien iCal, en lecture seule | Acceptée |
+| [0014](0014-enedis-through-conso-api.md) | Consommation électrique par Conso API | Acceptée |
 
 Format : contexte, décision, conséquences. Une décision remplacée n'est pas supprimée : son statut passe à « Remplacée par NNNN ».
 

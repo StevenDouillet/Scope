@@ -128,10 +128,19 @@ export const routes: RouteRecordRaw[] = [
     meta: { module: 'GARAGE' },
   },
   {
+    path: '/energy',
+    name: 'energy',
+    component: () => import('@/features/energy/EnergyPage.vue'),
+    meta: { module: 'ENERGY', page: { label: 'nav.energy', icon: 'energy' } },
+  },
+  {
     path: '/shortcuts',
     name: 'shortcuts',
     component: () => import('@/features/shortcuts/ShortcutsPage.vue'),
-    meta: { module: 'SHORTCUTS', page: { label: 'nav.shortcuts', icon: 'shortcuts' } },
+    meta: {
+      module: 'SHORTCUTS',
+      page: { label: 'nav.shortcuts', shortLabel: 'nav.shortcutsShort', icon: 'shortcuts' },
+    },
   },
   {
     // Hors du menu « Espace » : lien dédié en bas de la barre latérale.

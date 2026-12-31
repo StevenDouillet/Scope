@@ -2,8 +2,8 @@
 import { computed } from 'vue';
 import { t } from '@/i18n';
 import type { CalendarEvent } from '@/services/api/calendarApi';
-import { shortDayName } from '@/utils/date';
-import { dateOf, dayLabel, eventsOn, eventTitle, startTime } from './calendarDays';
+import { dateOf, shortDayName } from '@/utils/date';
+import { dayLabel, eventsOn, eventTitle, startTime } from './calendarDays';
 
 /** Mois en grille. Sur téléphone, les événements deviennent des points et se lisent dessous. */
 const props = defineProps<{

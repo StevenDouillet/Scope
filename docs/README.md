@@ -1,6 +1,6 @@
 # Scope — documentation
 
-Scope est l'espace de travail personnel (tâches, projets, recherche d'emploi, météo, calendrier, raccourcis, garage).
+Scope est l'espace de travail personnel (tâches, projets, recherche d'emploi, météo, calendrier, raccourcis, garage, énergie).
 
 | Dossier | Contenu |
 |---|---|

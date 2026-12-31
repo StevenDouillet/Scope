@@ -23,5 +23,6 @@ export const MODULES: readonly ModuleDescriptor[] = [
   { id: 'PROJECTS', label: 'nav.projects', description: 'modules.projects', icon: 'projects' },
   { id: 'JOB_SEARCH', label: 'nav.jobs', description: 'modules.jobs', icon: 'jobs' },
   { id: 'GARAGE', label: 'nav.garage', description: 'modules.garage', icon: 'garage' },
+  { id: 'ENERGY', label: 'nav.energy', description: 'modules.energy', icon: 'energy' },
   { id: 'SHORTCUTS', label: 'nav.shortcuts', description: 'modules.shortcuts', icon: 'shortcuts' },
 ];

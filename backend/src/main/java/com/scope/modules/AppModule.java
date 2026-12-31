@@ -14,5 +14,6 @@ public enum AppModule {
     PROJECTS,
     JOB_SEARCH,
     GARAGE,
+    ENERGY,
     SHORTCUTS
 }

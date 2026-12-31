@@ -43,13 +43,14 @@ Nommage : produit **Scope**, packages `com.scope.*`, artefact `scope-backend`, p
 | Web | Spring MVC (pas de WebFlux), Bean Validation |
 | Persistance | PostgreSQL 18, Spring Data JPA, migrations Flyway, `ddl-auto=validate` |
 | Calendriers | biweekly (lecture iCalendar, répétitions et fuseaux), ADR 0013 |
+| Énergie | Conso API (données Enedis du compteur Linky), ADR 0014 |
 | Sécurité | Spring Security, OAuth2 Resource Server (JWT RS256) |
 | E-mail | Spring Mail en SMTP, envoi synchrone ; Mailpit en local |
 | Documentation API | springdoc-openapi |
 
 **Règles**
 
-- **Package by feature** : un sous-package de `com.scope` par module métier (`identity`, `tasks`, `projects`, `jobsearch`, `shortcuts`, `weather`, `calendar`, `garage`, `modules`, `files`, `workitems`, `system`, `shared`). L'implémentation reste dans `internal/`.
+- **Package by feature** : un sous-package de `com.scope` par module métier (`identity`, `tasks`, `projects`, `jobsearch`, `shortcuts`, `weather`, `calendar`, `garage`, `energy`, `modules`, `files`, `workitems`, `system`, `shared`). L'implémentation reste dans `internal/`.
 - Les modules ne communiquent que par **appels Java synchrones** vers leurs interfaces publiques. `ModularityTest` doit toujours passer.
 - Injection par constructeur. DTO en `record`. Une entité JPA n'est jamais exposée par l'API.
 - Le temps passe par `java.time` en UTC, avec une `Clock` injectable.
