@@ -15,7 +15,7 @@ import { formatDate, formatMoney } from '@/utils/format';
 import DueList from './DueList.vue';
 import { today, type GarageDialog } from './garageDialogs';
 import { kmText, maintenanceLabel } from './garageLabels';
-import { usePanelData } from './usePanelData';
+import { usePanelData } from '@/composables/usePanelData';
 
 /** Échéances et entretiens réalisés d'un véhicule. */
 const props = defineProps<{ vehicle: VehicleCard; revision: number }>();

@@ -1,7 +1,8 @@
 import { http } from './httpClient';
 
 /** Module que l'utilisateur peut masquer. */
-export type ModuleId = 'WEATHER' | 'TASKS' | 'PROJECTS' | 'JOB_SEARCH' | 'GARAGE' | 'SHORTCUTS';
+export type ModuleId =
+  'WEATHER' | 'CALENDAR' | 'TASKS' | 'PROJECTS' | 'JOB_SEARCH' | 'GARAGE' | 'SHORTCUTS';
 
 export interface ModuleState {
   id: ModuleId;

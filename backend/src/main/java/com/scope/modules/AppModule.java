@@ -9,6 +9,7 @@ package com.scope.modules;
  */
 public enum AppModule {
     WEATHER,
+    CALENDAR,
     TASKS,
     PROJECTS,
     JOB_SEARCH,

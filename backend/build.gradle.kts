@@ -38,6 +38,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation(libs.springdoc.webmvc.ui)
+    implementation(libs.biweekly) {
+        // Seulement utile au format jCal (JSON), que Scope ne lit pas.
+        exclude(group = "com.fasterxml.jackson.core")
+    }
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
 

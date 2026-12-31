@@ -9,7 +9,7 @@ import { useToastStore } from '@/stores/toast';
 import { formatDate } from '@/utils/format';
 import { today, type GarageDialog } from './garageDialogs';
 import { documentLabel, LEVEL_ICONS } from './garageLabels';
-import { usePanelData } from './usePanelData';
+import { usePanelData } from '@/composables/usePanelData';
 
 /** Liste des documents d'un véhicule : clic pour modifier, bouton pour télécharger. */
 const props = defineProps<{ vehicle: VehicleCard; revision: number }>();

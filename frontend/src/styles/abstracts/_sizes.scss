@@ -17,6 +17,15 @@ $kanban-column-max-height: max(360px, calc(100vh - #{$kanban-viewport-margin}));
 $icon-size-small: 12px;
 $status-dot-size: 8px;
 
+// Calendrier.
+$calendar-side-width: 320px;
+$calendar-day-min-height: 116px;
+$calendar-day-min-height-mobile: 52px;
+$calendar-number-size: 24px;
+$calendar-dot-size: 6px;
+$calendar-source-dot-size: 10px;
+$calendar-swatch-size: 24px;
+
 // Mobile (sous $breakpoint-mobile) : barre d'onglets en bas, barre de titre en haut.
 $tab-bar-height: 58px;
 $touch-target-size: 40px; // zone tactile minimale des petits boutons au doigt

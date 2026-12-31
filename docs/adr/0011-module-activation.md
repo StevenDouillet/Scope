@@ -3,7 +3,7 @@
 - Statut : acceptée (27/12/2026)
 
 ## Contexte
-Scope regroupe des modules indépendants (météo, tâches, projets, emploi, garage, raccourcis). Chacun doit pouvoir n'afficher que ceux qui lui servent, sans perdre ses données.
+Scope regroupe des modules indépendants (météo, calendrier, tâches, projets, emploi, garage, raccourcis). Chacun doit pouvoir n'afficher que ceux qui lui servent, sans perdre ses données.
 
 ## Décision
 - **Une préférence d'affichage, pas un droit d'accès** : désactiver un module masque ses pages, ses cartes, ses indicateurs, ses compteurs et ses raccourcis clavier. Les routes de l'API restent ouvertes à leur propriétaire et aucune donnée n'est modifiée.

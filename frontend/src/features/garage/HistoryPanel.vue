@@ -20,7 +20,7 @@ import {
   maintenanceLabel,
   kmText,
 } from './garageLabels';
-import { usePanelData } from './usePanelData';
+import { usePanelData } from '@/composables/usePanelData';
 
 /** Chronologie d'un véhicule ; chaque événement ouvre l'élément d'où il vient. */
 const props = defineProps<{

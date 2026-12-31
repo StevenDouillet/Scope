@@ -18,7 +18,7 @@ import { useToastStore } from '@/stores/toast';
 import { formatDate, formatMoney, formatRoundMoney } from '@/utils/format';
 import { dialogFor, today, type GarageDialog } from './garageDialogs';
 import { EXPENSE_CATEGORIES, expenseCategoryLabel, maintenanceLabel } from './garageLabels';
-import { usePanelData } from './usePanelData';
+import { usePanelData } from '@/composables/usePanelData';
 
 /** Dépenses et statistiques d'un véhicule. Tout est calculé par le serveur. */
 const props = defineProps<{

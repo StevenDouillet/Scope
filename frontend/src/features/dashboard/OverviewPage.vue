@@ -4,6 +4,7 @@ import PageHeader from '@/components/layout/PageHeader.vue';
 import PageSkeleton from '@/components/ui/PageSkeleton.vue';
 import { useFreshData } from '@/composables/useFreshData';
 import { useNow } from '@/composables/useNow';
+import UpcomingEventsCard from '@/features/calendar/UpcomingEventsCard.vue';
 import JobEditDialog from '@/features/jobsearch/JobEditDialog.vue';
 import { useJobApplications } from '@/features/jobsearch/useJobApplications';
 import DeliveredStrip from '@/features/projects/DeliveredStrip.vue';
@@ -127,7 +128,10 @@ const hasDeadlines = computed(
 );
 const hasSide = computed(
   () =>
-    modules.isEnabled('PROJECTS') || modules.isEnabled('JOB_SEARCH') || modules.isEnabled('GARAGE'),
+    modules.isEnabled('CALENDAR') ||
+    modules.isEnabled('PROJECTS') ||
+    modules.isEnabled('JOB_SEARCH') ||
+    modules.isEnabled('GARAGE'),
 );
 
 const editing = ref<{ type: WorkItemType; id: string } | null>(null);
@@ -210,6 +214,7 @@ useFreshData(async () => {
         @toggle-tag="toggleTag"
       />
       <div v-if="hasSide" class="overview__stack">
+        <UpcomingEventsCard v-if="modules.isEnabled('CALENDAR')" :now="now" />
         <ActiveProjectsCard
           v-if="modules.isEnabled('PROJECTS')"
           :projects="activeProjects"

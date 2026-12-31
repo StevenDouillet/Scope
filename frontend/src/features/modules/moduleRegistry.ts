@@ -18,6 +18,7 @@ export interface ModuleDescriptor {
  */
 export const MODULES: readonly ModuleDescriptor[] = [
   { id: 'WEATHER', label: 'nav.weather', description: 'modules.weather', icon: 'weather' },
+  { id: 'CALENDAR', label: 'nav.calendar', description: 'modules.calendar', icon: 'calendar' },
   { id: 'TASKS', label: 'nav.tasks', description: 'modules.tasks', icon: 'tasks' },
   { id: 'PROJECTS', label: 'nav.projects', description: 'modules.projects', icon: 'projects' },
   { id: 'JOB_SEARCH', label: 'nav.jobs', description: 'modules.jobs', icon: 'jobs' },

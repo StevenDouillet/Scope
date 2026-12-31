@@ -22,7 +22,7 @@ import {
   upgradeStatusLabel,
 } from './garageLabels';
 import UpgradeCard from './UpgradeCard.vue';
-import { usePanelData } from './usePanelData';
+import { usePanelData } from '@/composables/usePanelData';
 
 /** Améliorations d'un véhicule, en kanban ou en liste. */
 const props = defineProps<{

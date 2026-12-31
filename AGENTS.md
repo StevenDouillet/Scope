@@ -4,7 +4,7 @@ Ce fichier s'adresse à toute personne ou agent qui modifie le dépôt. Il résu
 
 ## Produit
 
-- **Scope** : espace de travail personnel (tâches, projets, recherche d'emploi, météo, raccourcis, garage).
+- **Scope** : espace de travail personnel (tâches, projets, recherche d'emploi, météo, calendrier, raccourcis, garage).
 - Le design et les parcours actuels font référence : tout changement visuel ou fonctionnel doit être validé.
 
 ## Structure

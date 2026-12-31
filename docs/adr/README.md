@@ -14,6 +14,7 @@
 | [0010](0010-email-password-accounts.md) | Comptes par e-mail et mot de passe, inscription ouverte | Acceptée |
 | [0011](0011-module-activation.md) | Activation des modules par l'utilisateur | Acceptée |
 | [0012](0012-files-in-postgresql.md) | Fichiers des utilisateurs dans PostgreSQL | Acceptée |
+| [0013](0013-external-calendars.md) | Calendriers externes par lien iCal, en lecture seule | Acceptée |
 
 Format : contexte, décision, conséquences. Une décision remplacée n'est pas supprimée : son statut passe à « Remplacée par NNNN ».
 

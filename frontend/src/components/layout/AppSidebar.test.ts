@@ -20,13 +20,14 @@ describe('barre latérale', () => {
     setActivePinia(createPinia());
   });
 
-  it('affiche le nom du produit et les sept pages dans l’ordre', async () => {
+  it('affiche le nom du produit et les huit pages dans l’ordre', async () => {
     const wrapper = await mountSidebar();
 
     expect(wrapper.find('.sidebar__brand img').attributes('alt')).toBe('Scope');
     expect(wrapper.findAll('.nav__label').map((label) => label.text())).toEqual([
       "Vue d'ensemble",
       'Météo',
+      'Calendrier',
       'Tâches',
       'Projets',
       'Emploi',
