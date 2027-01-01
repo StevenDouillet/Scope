@@ -43,14 +43,14 @@ const hue = computed(() => tagHue(props.tag.key));
   padding: $space-3 $space-8;
   border-radius: $radius-xs;
   border: $border-width solid transparent;
-  background: hsl(var(--tag-hue) 45% 22%);
-  color: hsl(var(--tag-hue) 85% 80%);
+  background: hsl(var(--tag-hue) var(--tag-tint));
+  color: hsl(var(--tag-hue) var(--tag-tint-text));
   line-height: 1.4;
   flex-shrink: 0;
 
   &:hover,
   &.chip--active {
-    border-color: hsl(var(--tag-hue) 85% 70%);
+    border-color: hsl(var(--tag-hue) var(--tag-tint-border));
   }
 }
 

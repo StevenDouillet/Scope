@@ -8,7 +8,10 @@ import { locale, t, type Locale } from '@/i18n';
 import { ApiError } from '@/services/api/apiError';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toast';
+import { theme, type Theme } from '@/theme';
 import ModulesCard from './ModulesCard.vue';
+import ThemeEditor from './ThemeEditor.vue';
+import ThemePicker from './ThemePicker.vue';
 
 /** Longueur maximale du nom affiché (contrainte du backend). */
 const DISPLAY_NAME_MAX_LENGTH = 100;
@@ -24,6 +27,9 @@ const toast = useToastStore();
 
 const displayName = ref(session.displayName ?? '');
 const language = ref<Locale>(session.user?.language ?? locale.value);
+const chosenTheme = ref<Theme>(session.user?.theme ?? theme.value);
+/** Éditeur de thème ouvert : le choix du thème est bloqué le temps des retouches. */
+const editingTheme = ref(false);
 const saving = ref(false);
 const error = ref<string | null>(null);
 
@@ -38,12 +44,14 @@ watch(
   () => {
     displayName.value = session.displayName ?? '';
     language.value = session.user?.language ?? locale.value;
+    chosenTheme.value = session.user?.theme ?? theme.value;
   },
 );
 
 const isDirty = (): boolean =>
   displayName.value.trim() !== (session.displayName ?? '') ||
-  language.value !== (session.user?.language ?? locale.value);
+  language.value !== (session.user?.language ?? locale.value) ||
+  chosenTheme.value !== (session.user?.theme ?? theme.value);
 
 /**
  * Enregistre les réglages s'ils ont changé. Un changement fait pendant un enregistrement est
@@ -54,19 +62,28 @@ async function save(): Promise<void> {
   if (saving.value || !session.user || !isDirty()) return;
   saving.value = true;
   error.value = null;
-  const sent = { displayName: displayName.value.trim(), language: language.value };
+  const sent = {
+    displayName: displayName.value.trim(),
+    language: language.value,
+    theme: chosenTheme.value,
+  };
   try {
     await session.updateSettings(sent);
     toast.notify(t('settings.saved'));
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : t('common.saveError');
-    // La langue affichée reste celle du compte ; le nom saisi est gardé pour réessayer.
+    // La langue et le thème affichés restent ceux du compte ; le nom saisi est gardé pour réessayer.
     language.value = session.user.language;
+    chosenTheme.value = session.user.theme;
     return;
   } finally {
     saving.value = false;
   }
-  if (displayName.value.trim() !== sent.displayName || language.value !== sent.language) {
+  if (
+    displayName.value.trim() !== sent.displayName ||
+    language.value !== sent.language ||
+    chosenTheme.value !== sent.theme
+  ) {
     await save();
   }
 }
@@ -76,7 +93,7 @@ function saveAfterPause(): void {
   typing = setTimeout(() => void save(), TYPING_PAUSE_MS);
 }
 
-watch(language, () => void save());
+watch([language, chosenTheme], () => void save());
 onBeforeUnmount(() => void save());
 </script>
 
@@ -99,6 +116,16 @@ onBeforeUnmount(() => void save());
             @change="save"
           />
         </label>
+      </AppCard>
+
+      <AppCard :title="t('settings.theme.title')" :subtitle="t('settings.theme.subtitle')">
+        <template v-if="session.user && !editingTheme" #actions>
+          <button type="button" @click="editingTheme = true">
+            {{ t('settings.theme.customize') }}
+          </button>
+        </template>
+        <ThemePicker v-model="chosenTheme" :disabled="editingTheme" />
+        <ThemeEditor v-if="editingTheme" :theme="chosenTheme" @close="editingTheme = false" />
       </AppCard>
 
       <AppCard :title="t('settings.language.title')" :subtitle="t('settings.language.subtitle')">

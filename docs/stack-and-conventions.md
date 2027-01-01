@@ -68,7 +68,7 @@ Nommage : produit **Scope**, packages `com.scope.*`, artefact `scope-backend`, p
 | Build | Vite 8 ; trois sorties : site web, PWA (même build web), extension Chrome MV3 |
 | Routage | Vue Router, historique par hash (imposé par l'extension) |
 | État global | Pinia, seulement pour l'état réellement global (mise en page, session) |
-| Styles | SCSS, tokens dans `src/styles/abstracts` et `src/styles/themes/_dark.scss` |
+| Styles | SCSS, tokens dans `src/styles/abstracts` et `src/styles/themes` |
 | Traduction | module maison `src/i18n`, clés vérifiées à la compilation |
 
 **Règles**

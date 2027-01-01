@@ -2,15 +2,22 @@ package com.scope.identity.internal.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * Utilisateur de Scope.
@@ -60,6 +67,16 @@ public class User {
     /** Langue de l'interface ({@link #SUPPORTED_LANGUAGES}). */
     @Column(name = "language", nullable = false)
     private String language = DEFAULT_LANGUAGE;
+
+    /** Thème de l'interface. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "theme", nullable = false)
+    private Theme theme = Theme.MIDNIGHT;
+
+    /** Retouches de l'utilisateur, par thème ; un thème absent garde son aspect d'origine. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "theme_styles", nullable = false)
+    private Map<Theme, ThemeStyle> themeStyles = Map.of();
 
     /** Hachage du mot de passe ; {@code null} si le compte n'en a pas. */
     @Column(name = "password_hash")
@@ -250,18 +267,42 @@ public class User {
      *
      * @param displayName nom du message d'accueil ; vide ou {@code null} pour n'en afficher aucun
      * @param language code de langue parmi {@link #SUPPORTED_LANGUAGES}
+     * @param theme thème de l'interface ; {@code null} pour garder l'actuel
      * @param now instant de la modification (UTC)
      * @throws IllegalArgumentException si la langue n'est pas proposée ou si le nom est trop long
      */
-    public void changeSettings(String displayName, String language, Instant now) {
+    public void changeSettings(String displayName, String language, Theme theme, Instant now) {
         requireSupportedLanguage(language);
         var name = displayName == null || displayName.isBlank() ? null : displayName.strip();
         if (name != null && name.length() > MAX_DISPLAY_NAME_LENGTH) {
             throw new IllegalArgumentException("Nom trop long");
         }
-        if (!Objects.equals(this.displayName, name) || !this.language.equals(language)) {
+        var newTheme = theme == null ? this.theme : theme;
+        if (!Objects.equals(this.displayName, name) || !this.language.equals(language) || this.theme != newTheme) {
             this.displayName = name;
             this.language = language;
+            this.theme = newTheme;
+            this.updatedAt = now;
+        }
+    }
+
+    /**
+     * Enregistre les retouches de l'utilisateur sur un thème, à la place des précédentes.
+     *
+     * @param theme thème retouché
+     * @param style retouches ; sans aucune, le thème retrouve son aspect d'origine
+     * @param now instant de la modification (UTC)
+     */
+    public void customizeTheme(Theme theme, ThemeStyle style, Instant now) {
+        var styles = new EnumMap<Theme, ThemeStyle>(Theme.class);
+        styles.putAll(themeStyles);
+        if (style.unchanged()) {
+            styles.remove(theme);
+        } else {
+            styles.put(theme, style);
+        }
+        if (!styles.equals(themeStyles)) {
+            this.themeStyles = styles;
             this.updatedAt = now;
         }
     }
@@ -278,6 +319,15 @@ public class User {
 
     public String getLanguage() {
         return language;
+    }
+
+    /** @return retouches par thème, en lecture seule */
+    public Map<Theme, ThemeStyle> getThemeStyles() {
+        return Collections.unmodifiableMap(themeStyles);
+    }
+
+    public Theme getTheme() {
+        return theme;
     }
 
     public UUID getId() {

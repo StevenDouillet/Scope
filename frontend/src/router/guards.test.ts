@@ -54,6 +54,8 @@ describe('garde d’authentification', () => {
       firstName: null,
       displayName: null,
       language: 'fr',
+      theme: 'MIDNIGHT',
+      themeStyles: {},
     };
     const router = createTestRouter();
 

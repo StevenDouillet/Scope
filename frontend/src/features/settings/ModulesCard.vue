@@ -87,6 +87,8 @@ function onToggle(module: ModuleDescriptor, enabled: boolean): void {
 }
 
 .modules__item {
+  @include tint-cycle;
+
   gap: $space-14;
 }
 
@@ -102,8 +104,8 @@ function onToggle(module: ModuleDescriptor, enabled: boolean): void {
 }
 
 .modules__icon--on {
-  background: var(--color-primary-subtle);
-  color: var(--color-primary-light);
+  background: var(--tint, var(--color-primary-subtle));
+  color: var(--tint-ink, var(--color-primary-light));
 }
 
 .modules__text {

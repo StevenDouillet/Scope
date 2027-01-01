@@ -81,6 +81,8 @@ function onRemove(event: MouseEvent): void {
 @use '@/styles/abstracts' as *;
 
 .tile {
+  @include tint-cycle;
+
   display: block;
   padding: $space-16;
   background: var(--input-background);
@@ -119,8 +121,8 @@ function onRemove(event: MouseEvent): void {
   place-items: center;
   width: 37px;
   height: 37px;
-  background: var(--avatar-background);
-  color: var(--avatar-text-color);
+  background: var(--tint, var(--avatar-background));
+  color: var(--tint-ink, var(--avatar-text-color));
   border-radius: $radius-column;
   font-weight: $font-weight-bold;
   margin-bottom: $space-13;

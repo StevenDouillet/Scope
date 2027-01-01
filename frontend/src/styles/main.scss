@@ -1,7 +1,9 @@
 // Feuille de style globale de Scope. Les composants importent les tokens
 // avec `@use '@/styles/abstracts' as *;` et n'utilisent que des variables CSS
 // du thème pour les couleurs.
-@use 'themes/dark';
+@use 'themes/midnight';
+@use 'themes/garden';
+@use 'base/fonts';
 @use 'base/reset';
 @use 'base/typography';
 @use 'base/forms';

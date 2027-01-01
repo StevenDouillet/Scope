@@ -1,0 +1,154 @@
+// Thème « Jardin pastel » : clair, tout en rondeur. Crème, sauge, abricot, beurre,
+// bleu d'eau et corail. Les textes gardent un contraste d'au moins 4,5:1 (testé).
+[data-theme='garden'] {
+  color-scheme: light;
+
+  // Formes
+  --font-family:
+    'Nunito Variable', ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-heading: 'Fredoka Variable', var(--font-family);
+  --heading-variation: 'wght' 500; // titres légers
+  --radius-xs: 8px;
+  --radius-field: 12px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-column: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --card-shadow: 0 4px 18px #8a6d4a14;
+  --wordmark-filter: brightness(0) sepia(1) opacity(0.78); // le nom du logo est une image blanche
+
+  // Décor de la page, et bande derrière l'heure du téléphone (écrite en blanc)
+  --page-decoration: url('@/assets/themes/garden-leaves.svg');
+  --status-bar-background: #a8573f;
+
+  // Fonds et surfaces
+  --color-background: #f8f1e7;
+  --sidebar-background: #fdf0ea;
+  --card-background: #fffdf9;
+  --input-background: #fdf8f0;
+  --input-placeholder: #a3937f;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23786853' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5'/%3E%3C/svg%3E");
+  --button-background: #f6ecdd;
+  --color-surface-raised: #fffaf2;
+
+  // Bordures
+  --color-border: #ebe0cf;
+  --color-border-strong: #e0d2bc;
+  --color-border-stronger: #ccb99d;
+
+  // Textes : brun chaud plutôt que noir
+  --color-text-primary: #463c32;
+  --color-text-secondary: #67594a;
+  --color-text-muted: #75644f;
+
+  // Étiquettes, menu, avatar
+  --tag-background: #f3e8d6;
+  --tag-text-color: #67594a;
+  --sidebar-active-item-background: #fbeebf;
+  --avatar-background: #fbdcc9;
+  --avatar-text-color: #994a2a;
+
+  // Accent sauge
+  --color-primary: #55754a;
+  --color-primary-light: #46653c;
+  --color-primary-ink: #fffdf9;
+  --color-primary-subtle: #e2edd8;
+  --color-primary-tag: #46653c;
+  --color-primary-border: #b7cda8;
+  --toast-background: #d6ece8;
+
+  // Graphique météo : point « maintenant »
+  --chart-marker-background: #fffdf9;
+
+  // Photos : voile sous un texte ou un bouton posé dessus
+  --photo-scrim: #fffdf9e0;
+
+  // Plaque d'immatriculation
+  --plate-background: #fff;
+  --plate-text-color: #2f2a25;
+  --plate-band: #2350b8;
+
+  // Graphiques : abricot
+  --chart-bar: #e3935a;
+
+  // Information : bleu d'eau
+  --color-info: #2f727a;
+  --color-info-subtle: #dbeeea;
+
+  // Avertissement : beurre
+  --color-warning: #8a5a0c;
+  --color-warning-subtle: #fbedc6;
+  --color-warning-border: #ecd48f;
+  --priority-border: #e8c25f; // tâches prioritaires
+
+  // Succès
+  --color-success: #4d8a5f;
+  --color-success-text: #346b48;
+  --color-success-subtle: #ddeedb;
+
+  // Danger : corail
+  --color-danger: #c4503f;
+  --color-danger-text: #a83e2f;
+  --color-danger-subtle: #fce3dc;
+  --color-danger-border: #f0bbad;
+  --color-on-danger: #fff;
+
+  // Refus (candidatures) : rose
+  --color-rejected: #a0455c;
+  --color-rejected-subtle: #fae2e5;
+
+  // Page de connexion
+  --login-glow-primary: #b9d6a6;
+  --login-glow-secondary: #f7c3a5;
+  --login-wave: #8fb47c;
+  --login-card-background: #fffdf9d9;
+  --login-card-border: #d9e4cc;
+
+  // Squelettes de chargement
+  --skeleton-background: #f1e7d8;
+  --skeleton-highlight: #faf3e8;
+
+  // Calendriers suivis
+  --calendar-violet: #9a83c9;
+  --calendar-blue: #5c9fb5;
+  --calendar-green: #6f9f62;
+  --calendar-yellow: #d9a93c;
+  --calendar-red: #d86f5c;
+  --calendar-pink: #dc89a4;
+
+  // Pastels donnés à tour de rôle (voir `tint-cycle`) : rose, beurre, eau, sauge, abricot.
+  --tint-1: #fbe0da;
+  --tint-1-ink: #97394c;
+  --tint-2: #fbeebf;
+  --tint-2-ink: #785208;
+  --tint-3: #d6ece8;
+  --tint-3-ink: #27646c;
+  --tint-4: #dfebd4;
+  --tint-4-ink: #46653c;
+  --tint-5: #fde4cf;
+  --tint-5-ink: #914524;
+
+  // Couleurs tirées d'une teinte : pastels, texte foncé
+  --tag-tint: 55% 90%;
+  --tag-tint-text: 45% 28%;
+  --tag-tint-border: 40% 62%;
+  --link-tint: 55% 92%;
+  --link-tint-border: 42% 82%;
+  --link-tint-text: 42% 28%;
+  --link-tint-hover: 40% 60%;
+  --link-tint-icon: 48% 84%;
+  --logo-tint-start: 60% 88%;
+  --logo-tint-end: 48% 76%;
+  --logo-tint-border: 40% 72%;
+  --logo-tint-text: 45% 26%;
+  --photo-tint-center: 50% 92%;
+  --photo-tint-middle: 45% 85%;
+  --photo-tint-edge: 40% 78%;
+  --photo-tint-drawing: 35% 40% / 65%;
+
+  // Kanban et modale
+  --kanban-drop-background: #fffaf2;
+  --modal-backdrop: #5a483566;
+  --modal-shadow-color: #7a5c3a33;
+}

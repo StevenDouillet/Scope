@@ -2,12 +2,15 @@ package com.scope.persistence;
 
 import com.scope.identity.internal.domain.EmailToken;
 import com.scope.identity.internal.domain.EmailTokenPurpose;
+import com.scope.identity.internal.domain.Theme;
+import com.scope.identity.internal.domain.ThemeStyle;
 import com.scope.identity.internal.domain.User;
 import com.scope.identity.internal.domain.SignInSettings;
 import com.scope.identity.internal.infrastructure.EmailTokenRepository;
 import com.scope.identity.internal.infrastructure.SignInSettingsRepository;
 import com.scope.identity.internal.infrastructure.UserRepository;
 import java.time.Instant;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -52,6 +55,25 @@ class EmailAccountPersistenceTest {
     @Nested
     @DisplayName("Utilisateurs")
     class Users {
+
+        @Test
+        @DisplayName("Relit les retouches d'un thème telles qu'enregistrées")
+        void shouldStoreThemeStyles() {
+            // Given
+            var style = new ThemeStyle(Map.of(ThemeStyle.Color.PRIMARY, "#a8573f"), ThemeStyle.Font.LORA, null,
+                    ThemeStyle.Corners.ROUND);
+            var user = users.saveAndFlush(User.registerWithPassword("a@example.com", "{bcrypt}hash", "fr", NOW));
+            user.customizeTheme(Theme.GARDEN, style, NOW);
+            entityManager.flush();
+            entityManager.clear();
+
+            // When
+            var found = users.findById(user.getId());
+
+            // Then
+            assertThat(found).hasValueSatisfying(stored ->
+                    assertThat(stored.getThemeStyles()).containsOnly(Map.entry(Theme.GARDEN, style)));
+        }
 
         @Test
         @DisplayName("Enregistre un compte sans Google et le retrouve par son adresse")

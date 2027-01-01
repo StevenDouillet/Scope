@@ -16,6 +16,7 @@
 | [0012](0012-files-in-postgresql.md) | Fichiers des utilisateurs dans PostgreSQL | Acceptée |
 | [0013](0013-external-calendars.md) | Calendriers externes par lien iCal, en lecture seule | Acceptée |
 | [0014](0014-enedis-through-conso-api.md) | Consommation électrique par Conso API | Acceptée |
+| [0015](0015-interface-themes.md) | Thèmes de l'interface, choisis par utilisateur | Acceptée |
 
 Format : contexte, décision, conséquences. Une décision remplacée n'est pas supprimée : son statut passe à « Remplacée par NNNN ».
 

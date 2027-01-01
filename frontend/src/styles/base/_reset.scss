@@ -6,7 +6,8 @@
 
 body {
   margin: 0;
-  background: var(--color-background);
+  background: var(--page-decoration) right bottom / min(420px, 70vw) no-repeat fixed
+    var(--color-background);
   color: var(--color-text-primary);
   font: #{$font-size-base}/#{$line-height-base} $font-family-base;
 }

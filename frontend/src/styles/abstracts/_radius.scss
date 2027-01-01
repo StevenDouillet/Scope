@@ -1,9 +1,9 @@
-// Rayons d'arrondi.
-$radius-xs: 5px; // étiquettes, badges, cases à cocher
-$radius-field: 7px; // champs
-$radius-sm: 8px; // boutons, éléments de menu
-$radius-md: 9px; // .box, barre de progression
-$radius-column: 10px; // colonnes kanban
-$radius-lg: 12px; // cartes
-$radius-xl: 14px; // modale
+// Rayons d'arrondi : chaque thème fixe les siens.
+$radius-xs: var(--radius-xs); // étiquettes, badges, cases à cocher
+$radius-field: var(--radius-field); // champs
+$radius-sm: var(--radius-sm); // boutons, éléments de menu
+$radius-md: var(--radius-md); // .box, barre de progression
+$radius-column: var(--radius-column); // colonnes kanban
+$radius-lg: var(--radius-lg); // cartes
+$radius-xl: var(--radius-xl); // modale
 $radius-round: 50%;

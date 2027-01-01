@@ -69,6 +69,8 @@ defineProps<{
 @use '@/styles/abstracts' as *;
 
 .nav__item {
+  @include tint-cycle;
+
   position: relative;
   display: flex;
   align-items: center;
@@ -84,8 +86,8 @@ defineProps<{
   }
 
   &--active {
-    background: var(--sidebar-active-item-background);
-    color: var(--color-primary-light);
+    background: var(--tint, var(--sidebar-active-item-background));
+    color: var(--tint-ink, var(--color-primary-light));
   }
 
   .nav--collapsed & {
@@ -133,6 +135,7 @@ defineProps<{
 }
 
 .nav__icon {
+  color: var(--tint-ink, currentColor);
   margin-right: $space-10;
   opacity: 0.85;
 
@@ -206,8 +209,8 @@ defineProps<{
 
   .nav__item--active,
   .nav--collapsed .nav__item--active {
-    background: none;
-    color: var(--color-primary-light);
+    background: var(--tint, none);
+    color: var(--tint-ink, var(--color-primary-light));
   }
 
   .nav__icon,

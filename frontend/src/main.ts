@@ -6,6 +6,7 @@ import App from './App.vue';
 import { router } from './router';
 import { useSessionStore } from './stores/session';
 import './styles/main.scss';
+import './theme';
 
 const app = createApp(App).use(createPinia());
 void useSessionStore().initialize(pendingRedirectFragment);

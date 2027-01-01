@@ -32,6 +32,7 @@ defineSlots<{
   background: var(--card-background);
   border: $border-width solid var(--color-border);
   border-radius: $radius-lg;
+  box-shadow: var(--card-shadow);
   padding: $space-18;
   min-width: 0;
 }

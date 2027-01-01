@@ -25,6 +25,7 @@ const style = computed(() => ({
 
 <style scoped lang="scss">
 .wordmark {
+  filter: var(--wordmark-filter);
   position: relative;
   width: auto;
   flex-shrink: 0;

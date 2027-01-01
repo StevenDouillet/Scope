@@ -15,6 +15,8 @@ import {
   type UserSettings,
 } from '@/services/api/authApi';
 import { setAccessTokenProvider, setUnauthorizedHandler } from '@/services/api/httpClient';
+import { setTheme, type Theme } from '@/theme';
+import type { ThemeStyle } from '@/theme/style';
 
 /** Clé de session navigateur gardant nonce et state pendant la redirection vers Google. */
 export const PENDING_SIGN_IN_KEY = 'scope.pending-sign-in';
@@ -57,7 +59,7 @@ const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
  *   regroupés en un seul appel, car un refresh token ne sert qu'une fois.
  *
  * Le profil (`user`) porte aussi les réglages de l'utilisateur (nom affiché,
- * langue) : la langue enregistrée est appliquée dès que le profil est connu.
+ * langue, thème) : langue et thème sont appliqués dès que le profil est connu.
  */
 export const useSessionStore = defineStore('session', () => {
   const status = ref<SessionStatus>('unknown');
@@ -85,6 +87,7 @@ export const useSessionStore = defineStore('session', () => {
   function applyProfile(profile: MeResponse): void {
     user.value = profile;
     setLocale(profile.language);
+    setTheme(profile.theme, profile.themeStyles);
   }
 
   setAccessTokenProvider(() => accessToken);
@@ -245,11 +248,16 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   /**
-   * Enregistre les réglages sur le compte puis les applique (langue comprise).
+   * Enregistre les réglages sur le compte puis les applique (langue et thème compris).
    * L'erreur éventuelle est propagée à la page Réglages.
    */
   async function updateSettings(settings: UserSettings): Promise<void> {
     applyProfile(await authApi.updateSettings(settings));
+  }
+
+  /** Enregistre les retouches d'un thème sur le compte, puis les applique. */
+  async function customizeTheme(theme: Theme, style: ThemeStyle): Promise<void> {
+    applyProfile(await authApi.customizeTheme(theme, style));
   }
 
   /** Révoque le refresh token côté serveur (au mieux) et oublie la session locale. */
@@ -274,6 +282,7 @@ export const useSessionStore = defineStore('session', () => {
     completeSignIn,
     refreshAccessToken,
     updateSettings,
+    customizeTheme,
     signOut,
   };
 });

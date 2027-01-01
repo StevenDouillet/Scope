@@ -1,5 +1,7 @@
 package com.scope.identity.internal.application;
 
+import com.scope.identity.internal.domain.Theme;
+import com.scope.identity.internal.domain.ThemeStyle;
 import com.scope.identity.internal.domain.User;
 import com.scope.identity.internal.infrastructure.GoogleIdTokenVerifier;
 import com.scope.identity.internal.infrastructure.RefreshTokenRepository;
@@ -144,23 +146,40 @@ public class AuthenticationService {
     }
 
     /**
-     * Enregistre le nom affiché et la langue de l'utilisateur.
+     * Enregistre le nom affiché, la langue et le thème de l'utilisateur.
      *
      * @param userId identifiant Scope, tiré du jeton
      * @param displayName nom du message d'accueil ; vide pour n'en afficher aucun
      * @param language « fr » ou « en »
+     * @param theme thème de l'interface ; {@code null} pour garder l'actuel
      * @return profil à jour
      * @throws UnknownUserException si l'utilisateur n'existe plus
      */
     @Transactional
-    public UserProfile updateSettings(UUID userId, String displayName, String language) {
+    public UserProfile updateSettings(UUID userId, String displayName, String language, Theme theme) {
         var user = users.findById(userId).orElseThrow(() -> new UnknownUserException());
-        user.changeSettings(displayName, language, clock.instant());
+        user.changeSettings(displayName, language, theme, clock.instant());
+        return toProfile(user);
+    }
+
+    /**
+     * Enregistre les retouches de l'utilisateur sur un thème. Elles ne changent que pour lui.
+     *
+     * @param userId identifiant Scope, tiré du jeton
+     * @param theme thème retouché
+     * @param style retouches, à la place des précédentes ; vides, le thème redevient d'origine
+     * @return profil à jour
+     * @throws UnknownUserException si l'utilisateur n'existe plus
+     */
+    @Transactional
+    public UserProfile customizeTheme(UUID userId, Theme theme, ThemeStyle style) {
+        var user = users.findById(userId).orElseThrow(() -> new UnknownUserException());
+        user.customizeTheme(theme, style, clock.instant());
         return toProfile(user);
     }
 
     private static UserProfile toProfile(User user) {
         return new UserProfile(user.getId(), user.getEmail(), user.getFirstName(),
-                user.getDisplayName(), user.getLanguage());
+                user.getDisplayName(), user.getLanguage(), user.getTheme(), user.getThemeStyles());
     }
 }

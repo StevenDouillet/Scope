@@ -1,4 +1,6 @@
 import type { Locale } from '@/i18n';
+import type { Theme, ThemeStyles } from '@/theme';
+import type { ThemeStyle } from '@/theme/style';
 import { http } from './httpClient';
 
 /** Jetons délivrés par le backend (connexion, liens reçus par e-mail, renouvellement). */
@@ -20,6 +22,10 @@ export interface MeResponse {
   displayName: string | null;
   /** Langue de l'interface enregistrée sur le compte. */
   language: Locale;
+  /** Thème de l'interface enregistré sur le compte. */
+  theme: Theme;
+  /** Retouches de l'utilisateur, par thème. */
+  themeStyles: ThemeStyles;
 }
 
 /** Réglages modifiables depuis la page Réglages (`PUT /me/settings`). */
@@ -27,6 +33,7 @@ export interface UserSettings {
   /** Vide pour n'afficher que la formule d'accueil. */
   displayName: string;
   language: Locale;
+  theme: Theme;
 }
 
 /**
@@ -87,4 +94,8 @@ export const authApi = {
 
   /** Enregistre nom affiché et langue ; renvoie le profil à jour. */
   updateSettings: (settings: UserSettings) => http.put<MeResponse>('/me/settings', settings),
+
+  /** Remplace les retouches d'un thème, pour cet utilisateur seul ; renvoie le profil à jour. */
+  customizeTheme: (theme: Theme, style: ThemeStyle) =>
+    http.put<MeResponse>(`/me/themes/${theme}`, style),
 };

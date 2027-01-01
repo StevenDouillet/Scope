@@ -2,6 +2,8 @@ package com.scope.identity.internal.api;
 
 import com.scope.identity.internal.application.TokenPair;
 import com.scope.identity.internal.application.UserProfile;
+import com.scope.identity.internal.domain.Theme;
+import com.scope.identity.internal.domain.ThemeStyle;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -9,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 /** Contrats JSON de l'authentification. */
@@ -86,11 +89,13 @@ final class AuthDtos {
             String email,
             @Schema(description = "Prénom fourni par Google, peut être absent") String firstName,
             @Schema(description = "Nom du message d'accueil choisi dans les réglages, peut être absent") String displayName,
-            @Schema(description = "Langue de l'interface", allowableValues = {"fr", "en"}) String language) {
+            @Schema(description = "Langue de l'interface", allowableValues = {"fr", "en"}) String language,
+            @Schema(description = "Thème de l'interface") Theme theme,
+            @Schema(description = "Retouches de l'utilisateur, par thème") Map<Theme, ThemeStyle> themeStyles) {
 
         static MeResponse from(UserProfile profile) {
             return new MeResponse(profile.id(), profile.email(), profile.firstName(),
-                    profile.displayName(), profile.language());
+                    profile.displayName(), profile.language(), profile.theme(), profile.themeStyles());
         }
     }
 
@@ -99,6 +104,20 @@ final class AuthDtos {
             @Schema(description = "Nom du message d'accueil ; vide pour n'afficher que « Bonjour »")
             @Size(max = 100) String displayName,
             @Schema(description = "Langue de l'interface", allowableValues = {"fr", "en"})
-            @NotNull @Pattern(regexp = "fr|en") String language) {
+            @NotNull @Pattern(regexp = "fr|en") String language,
+            @Schema(description = "Thème de l'interface ; absent, il ne change pas", nullable = true) Theme theme) {
+    }
+
+    @Schema(description = "Retouches d'un thème ; ce qui est absent garde l'aspect d'origine")
+    record CustomizeThemeRequest(
+            @Schema(description = "Couleurs choisies, au format #rrggbb")
+            Map<ThemeStyle.Color, @NotNull @Pattern(regexp = "#[0-9a-f]{6}") String> colors,
+            @Schema(description = "Police des titres", nullable = true) ThemeStyle.Font headingFont,
+            @Schema(description = "Police du texte", nullable = true) ThemeStyle.Font bodyFont,
+            @Schema(description = "Forme des angles", nullable = true) ThemeStyle.Corners corners) {
+
+        ThemeStyle toStyle() {
+            return new ThemeStyle(colors, headingFont, bodyFont, corners);
+        }
     }
 }

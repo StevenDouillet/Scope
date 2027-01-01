@@ -3,6 +3,7 @@ package com.scope.identity.internal.application;
 import com.scope.identity.NewUserInitializer;
 import com.scope.identity.internal.application.AccessTokenIssuer.IssuedToken;
 import com.scope.identity.internal.domain.RefreshToken;
+import com.scope.identity.internal.domain.Theme;
 import com.scope.identity.internal.domain.User;
 import com.scope.identity.internal.infrastructure.GoogleIdTokenVerifier;
 import com.scope.identity.internal.infrastructure.RefreshTokenRepository;
@@ -211,31 +212,33 @@ class AuthenticationServiceTest {
         private final User user = User.register("google-sub", "steven@example.com", "Steven", NOW);
 
         @Test
-        @DisplayName("Enregistre le nom (sans espaces autour) et la langue")
+        @DisplayName("Enregistre le nom (sans espaces autour), la langue et le thème")
         void shouldUpdateSettings() {
             // Given
             given(users.findById(user.getId())).willReturn(Optional.of(user));
 
             // When
-            var profile = service.updateSettings(user.getId(), "  Steve ", "en");
+            var profile = service.updateSettings(user.getId(), "  Steve ", "en", Theme.GARDEN);
 
             // Then
             assertThat(profile.displayName()).isEqualTo("Steve");
             assertThat(profile.language()).isEqualTo("en");
+            assertThat(profile.theme()).isEqualTo(Theme.GARDEN);
         }
 
         @Test
         @DisplayName("Un nom vide efface le nom affiché")
         void shouldClearBlankName() {
             // Given
-            user.changeSettings("Steve", "fr", NOW);
+            user.changeSettings("Steve", "fr", Theme.GARDEN, NOW);
             given(users.findById(user.getId())).willReturn(Optional.of(user));
 
             // When
-            var profile = service.updateSettings(user.getId(), "   ", "fr");
+            var profile = service.updateSettings(user.getId(), "   ", "fr", null);
 
             // Then
             assertThat(profile.displayName()).isNull();
+            assertThat(profile.theme()).as("thème gardé s'il est absent").isEqualTo(Theme.GARDEN);
         }
 
         @Test
@@ -243,6 +246,7 @@ class AuthenticationServiceTest {
         void shouldDefaultToNoNameAndFrench() {
             assertThat(user.getDisplayName()).isNull();
             assertThat(user.getLanguage()).isEqualTo("fr");
+            assertThat(user.getTheme()).isEqualTo(Theme.MIDNIGHT);
         }
 
         @Test
@@ -252,7 +256,7 @@ class AuthenticationServiceTest {
             given(users.findById(user.getId())).willReturn(Optional.of(user));
 
             // When / Then
-            assertThatThrownBy(() -> service.updateSettings(user.getId(), null, "de"))
+            assertThatThrownBy(() -> service.updateSettings(user.getId(), null, "de", null))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

@@ -26,15 +26,15 @@ defineProps<{ vehicleId: string; photoId: string | null; name: string }>();
   overflow: hidden;
   background: radial-gradient(
     ellipse 75% 60% at 50% 62%,
-    hsl(var(--hue) 42% 34%),
-    hsl(var(--hue) 40% 17%) 60%,
-    hsl(var(--hue) 42% 10%)
+    hsl(var(--hue) var(--photo-tint-center)),
+    hsl(var(--hue) var(--photo-tint-middle)) 60%,
+    hsl(var(--hue) var(--photo-tint-edge))
   );
 }
 
 .photo__placeholder {
   margin-bottom: 6%;
-  color: hsl(var(--hue) 65% 82% / 75%);
+  color: hsl(var(--hue) var(--photo-tint-drawing));
   stroke-width: 1;
 }
 

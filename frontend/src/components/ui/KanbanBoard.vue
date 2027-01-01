@@ -309,10 +309,12 @@ function onDragEnd(): void {
 }
 
 .column {
+  @include tint-cycle;
+
   display: flex;
   flex-direction: column;
   max-height: $kanban-column-max-height;
-  background: var(--sidebar-background);
+  background: var(--tint, var(--sidebar-background));
   border: $border-width solid var(--color-border);
   border-radius: $radius-lg;
   padding: $space-12;

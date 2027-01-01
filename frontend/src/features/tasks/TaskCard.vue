@@ -138,7 +138,7 @@ function commit(): void {
 
 .task--priority,
 .task--priority:hover {
-  border-color: var(--color-warning);
+  border-color: var(--priority-border);
 }
 
 .task__row {

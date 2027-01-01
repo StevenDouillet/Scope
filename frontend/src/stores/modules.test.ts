@@ -11,6 +11,8 @@ const user = (id: string): MeResponse => ({
   firstName: null,
   displayName: null,
   language: 'fr',
+  theme: 'MIDNIGHT',
+  themeStyles: {},
 });
 
 describe('modules activés', () => {

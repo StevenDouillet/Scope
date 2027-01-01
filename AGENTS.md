@@ -39,7 +39,7 @@ mobile/           réservé
 - Composition API, `<script setup lang="ts">`, TypeScript strict, pas de `any`.
 - Pinia seulement pour l'état réellement global (mise en page, session). Pas de copie des données serveur dans des stores.
 - Appels HTTP via `src/services/api/httpClient.ts` uniquement.
-- Styles en SCSS ; toute valeur visuelle récurrente passe par les tokens (`src/styles/abstracts`, `src/styles/themes/_dark.scss`). Pas de Tailwind, pas de bibliothèque UI.
+- Styles en SCSS ; toute valeur visuelle récurrente passe par les tokens (`src/styles/abstracts`, `src/styles/themes`). Pas de Tailwind, pas de bibliothèque UI.
 
 ## Interdits
 

@@ -6,23 +6,30 @@ import com.scope.identity.internal.application.InvalidRefreshTokenException;
 import com.scope.identity.internal.application.SignInOptions;
 import com.scope.identity.internal.application.TokenPair;
 import com.scope.identity.internal.application.UserProfile;
+import com.scope.identity.internal.domain.Theme;
+import com.scope.identity.internal.domain.ThemeStyle;
 import com.scope.identity.internal.security.SecurityTestConfiguration;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 @WebMvcTest({AuthController.class, MeController.class})
@@ -165,7 +172,7 @@ class AuthControllerTest {
             // Given
             var userId = UUID.randomUUID();
             given(authenticationService.profile(userId))
-                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven", null, "fr"));
+                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven", null, "fr", Theme.MIDNIGHT, Map.of()));
 
             // When
             var result = mvc.get().uri("/api/v1/me").with(jwt().jwt(j -> j.subject(userId.toString()))).exchange();
@@ -194,24 +201,40 @@ class AuthControllerTest {
     class Settings {
 
         @Test
-        @DisplayName("Enregistre le nom et la langue de l'utilisateur du jeton")
+        @DisplayName("Enregistre le nom, la langue et le thème de l'utilisateur du jeton")
         void shouldUpdateSettingsOfTokenSubject() {
             // Given
             var userId = UUID.randomUUID();
-            given(authenticationService.updateSettings(userId, "Steve", "en"))
-                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven", "Steve", "en"));
+            given(authenticationService.updateSettings(userId, "Steve", "en", Theme.GARDEN))
+                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven", "Steve", "en",
+                            Theme.GARDEN, Map.of()));
 
             // When
             var result = mvc.put().uri("/api/v1/me/settings")
                     .with(jwt().jwt(j -> j.subject(userId.toString())))
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"displayName\":\"Steve\",\"language\":\"en\"}")
+                    .content("{\"displayName\":\"Steve\",\"language\":\"en\",\"theme\":\"GARDEN\"}")
                     .exchange();
 
             // Then
             assertThat(result).hasStatusOk();
             assertThat(result).bodyJson().extractingPath("$.displayName").isEqualTo("Steve");
             assertThat(result).bodyJson().extractingPath("$.language").isEqualTo("en");
+            assertThat(result).bodyJson().extractingPath("$.theme").isEqualTo("GARDEN");
+        }
+
+        @Test
+        @DisplayName("Refuse un thème inconnu")
+        void shouldRejectUnknownTheme() {
+            // When
+            var result = mvc.put().uri("/api/v1/me/settings")
+                    .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString())))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"displayName\":\"\",\"language\":\"fr\",\"theme\":\"NEON\"}")
+                    .exchange();
+
+            // Then
+            assertThat(result).hasStatus(400);
         }
 
         @Test
@@ -244,5 +267,65 @@ class AuthControllerTest {
 
         // Then
         assertThat(result).hasStatus(500);
+    }
+
+    @Nested
+    @DisplayName("PUT /api/v1/me/themes/{theme}")
+    class CustomizeTheme {
+
+        private MvcTestResult customize(UUID userId, String theme, String body) {
+            return mvc.put().uri("/api/v1/me/themes/" + theme)
+                    .with(jwt().jwt(j -> j.subject(userId.toString())))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body)
+                    .exchange();
+        }
+
+        @Test
+        @DisplayName("Enregistre les retouches sur le compte du jeton")
+        void shouldCustomizeTheme() {
+            // Given
+            var userId = UUID.randomUUID();
+            var style = new ThemeStyle(Map.of(ThemeStyle.Color.PRIMARY, "#a8573f"), ThemeStyle.Font.LORA, null,
+                    ThemeStyle.Corners.ROUND);
+            given(authenticationService.customizeTheme(userId, Theme.GARDEN, style))
+                    .willReturn(new UserProfile(userId, "steven@example.com", "Steven", null, "fr", Theme.GARDEN,
+                            Map.of(Theme.GARDEN, style)));
+
+            // When
+            var result = customize(userId, "GARDEN", """
+                    {"colors": {"PRIMARY": "#a8573f"}, "headingFont": "LORA", "corners": "ROUND"}""");
+
+            // Then
+            assertThat(result).hasStatusOk();
+            assertThat(result).bodyJson().extractingPath("$.themeStyles.GARDEN.colors.PRIMARY").isEqualTo("#a8573f");
+            assertThat(result).bodyJson().extractingPath("$.themeStyles.GARDEN.headingFont").isEqualTo("LORA");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @DisplayName("Refuse une valeur hors des choix proposés")
+        @ValueSource(strings = {
+                "{\"colors\": {\"PRIMARY\": \"url(https://example.com)\"}}",
+                "{\"colors\": {\"PRIMARY\": null}}",
+                "{\"colors\": {\"UNKNOWN\": \"#a8573f\"}}",
+                "{\"headingFont\": \"COMIC\"}"})
+        void shouldRejectUnexpectedValues(String body) {
+            // When
+            var result = customize(UUID.randomUUID(), "GARDEN", body);
+
+            // Then
+            assertThat(result).hasStatus(400);
+            verifyNoInteractions(authenticationService);
+        }
+
+        @Test
+        @DisplayName("Refuse un thème inconnu")
+        void shouldRejectUnknownTheme() {
+            // When
+            var result = customize(UUID.randomUUID(), "NEON", "{}");
+
+            // Then
+            assertThat(result).hasStatus(400);
+        }
     }
 }

@@ -31,6 +31,24 @@ function installableApp(): Plugin {
 }
 
 /**
+ * Retarde le premier affichage jusqu'au script : le thème est choisi par lui, et la page
+ * s'ouvrirait sinon un instant dans l'autre thème.
+ */
+function themeBeforePaint(): Plugin {
+  return {
+    name: 'scope-theme-before-paint',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) =>
+        html.replace(
+          '<script type="module" crossorigin',
+          '<script type="module" blocking="render" crossorigin',
+        ),
+    },
+  };
+}
+
+/**
  * Deux cibles à partir du même code (ADR 0005) :
  * - `web` (et le serveur de dev) : site statique servi par Caddy ;
  * - `extension` : même bundle, chemins relatifs et manifest MV3 copié depuis `extension/`.
@@ -38,7 +56,7 @@ function installableApp(): Plugin {
 export default defineConfig(({ mode }) => {
   const isExtension = mode === 'extension';
   return {
-    plugins: isExtension ? [vue()] : [vue(), installableApp()],
+    plugins: [vue(), themeBeforePaint(), ...(isExtension ? [] : [installableApp()])],
     base: isExtension ? './' : '/',
     publicDir: isExtension ? 'extension' : 'public',
     resolve: {

@@ -49,6 +49,8 @@ describe('session', () => {
       firstName: 'Steven',
       displayName: null,
       language: 'fr',
+      theme: 'MIDNIGHT',
+      themeStyles: {},
     });
   });
 
@@ -66,6 +68,8 @@ describe('session', () => {
         firstName: 'Steven',
         displayName: null,
         language: 'en',
+        theme: 'MIDNIGHT',
+        themeStyles: {},
       });
       const session = useSessionStore();
 
@@ -83,12 +87,18 @@ describe('session', () => {
         firstName: 'Steven',
         displayName: 'Steve',
         language: 'en',
+        theme: 'MIDNIGHT',
+        themeStyles: {},
       });
       const session = useSessionStore();
 
-      await session.updateSettings({ displayName: 'Steve', language: 'en' });
+      await session.updateSettings({ displayName: 'Steve', language: 'en', theme: 'MIDNIGHT' });
 
-      expect(update).toHaveBeenCalledWith({ displayName: 'Steve', language: 'en' });
+      expect(update).toHaveBeenCalledWith({
+        displayName: 'Steve',
+        language: 'en',
+        theme: 'MIDNIGHT',
+      });
       expect(session.displayName).toBe('Steve');
       expect(locale.value).toBe('en');
       setLocale('fr');

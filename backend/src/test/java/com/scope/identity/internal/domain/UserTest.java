@@ -2,6 +2,7 @@ package com.scope.identity.internal.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -122,6 +123,43 @@ class UserTest {
             assertThat(user.isLockedAt(NOW)).isFalse();
             assertThat(user.getPasswordHash()).isEqualTo("{bcrypt}nouveau");
             assertThat(user.isEmailVerified()).isTrue();
+        }
+    }
+
+    @Nested
+    @DisplayName("Retouches d'un thème")
+    class CustomizeTheme {
+
+        private final ThemeStyle pink = new ThemeStyle(Map.of(ThemeStyle.Color.PRIMARY, "#a8573f"), null, null, null);
+        private final ThemeStyle round = new ThemeStyle(null, null, null, ThemeStyle.Corners.ROUND);
+
+        @Test
+        @DisplayName("Garde les retouches de chaque thème à part")
+        void shouldKeepStylesPerTheme() {
+            // Given
+            var user = User.register("google-sub", "steven@example.com", "Steven", Instant.EPOCH);
+
+            // When
+            user.customizeTheme(Theme.GARDEN, pink, Instant.EPOCH);
+            user.customizeTheme(Theme.MIDNIGHT, round, Instant.EPOCH);
+
+            // Then
+            assertThat(user.getThemeStyles())
+                    .containsOnly(Map.entry(Theme.GARDEN, pink), Map.entry(Theme.MIDNIGHT, round));
+        }
+
+        @Test
+        @DisplayName("Sans aucune retouche, le thème retrouve son aspect d'origine")
+        void shouldForgetEmptyStyle() {
+            // Given
+            var user = User.register("google-sub", "steven@example.com", "Steven", Instant.EPOCH);
+            user.customizeTheme(Theme.GARDEN, pink, Instant.EPOCH);
+
+            // When
+            user.customizeTheme(Theme.GARDEN, new ThemeStyle(null, null, null, null), Instant.EPOCH);
+
+            // Then
+            assertThat(user.getThemeStyles()).isEmpty();
         }
     }
 }

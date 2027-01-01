@@ -73,7 +73,7 @@ function submit(): void {
 
 .task-form__priority--on {
   background: var(--color-warning-subtle);
-  border-color: var(--color-warning);
+  border-color: var(--priority-border);
   color: var(--color-warning);
   font-weight: $font-weight-bold;
 }

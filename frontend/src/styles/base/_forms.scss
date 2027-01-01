@@ -45,9 +45,8 @@ textarea {
     border-color: var(--color-primary);
   }
 
-  // Même couleur que la bordure du champ.
   &::placeholder {
-    color: var(--color-border-strong);
+    color: var(--input-placeholder);
     opacity: 1;
   }
 }
@@ -64,7 +63,7 @@ select {
   cursor: pointer;
 }
 
-// Case à cocher sombre (la case native est blanche quand elle n'est pas cochée).
+// Case à cocher aux couleurs du thème.
 input[type='checkbox'] {
   appearance: none;
   display: inline-grid;
@@ -110,11 +109,6 @@ input[type='checkbox'] {
       transform: scale(1);
     }
   }
-}
-
-// Sélecteur de date natif en thème sombre.
-input[type='date'] {
-  color-scheme: dark;
 }
 
 // Mobile : 16 px minimum dans les champs, sinon iOS zoome la page à la saisie.

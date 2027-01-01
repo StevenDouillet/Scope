@@ -1,10 +1,33 @@
-// Thème « Forge » (unique thème de l'application).
-:root {
+// Thème « Nuit violette » : thème d'origine, et valeurs par défaut.
+// `data-theme` se pose sur la page, ou sur un élément pour en montrer l'aperçu.
+:root,
+[data-theme='midnight'] {
+  color-scheme: dark;
+
+  // Formes
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-heading: var(--font-family);
+  --heading-variation: normal;
+  --radius-xs: 5px;
+  --radius-field: 7px;
+  --radius-sm: 8px;
+  --radius-md: 9px;
+  --radius-column: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --card-shadow: none;
+  --wordmark-filter: none; // le nom du logo est une image blanche
+
+  // Décor de la page, et bande derrière l'heure du téléphone (application installée)
+  --page-decoration: none;
+  --status-bar-background: var(--sidebar-background);
+
   // Fonds et surfaces
   --color-background: #0b1019;
   --sidebar-background: #101722;
   --card-background: #121c2a;
   --input-background: #111b29;
+  --input-placeholder: #2b394c;
   // Flèche des listes déroulantes (couleur : --color-text-muted).
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%238493aa' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5'/%3E%3C/svg%3E");
   --button-background: #1a2535;
@@ -58,6 +81,7 @@
   --color-warning: #f4c27a;
   --color-warning-subtle: #3a2f1c;
   --color-warning-border: #5c4826;
+  --priority-border: #f4c27a; // tâches prioritaires
 
   // Succès
   --color-success: #6fd3a0;
@@ -93,6 +117,37 @@
   --calendar-yellow: #e8b04f;
   --calendar-red: #f0616f;
   --calendar-pink: #ef7fc0;
+
+  // Pastels donnés à tour de rôle (voir `tint-cycle`) : ce thème n'en a pas.
+  --tint-1: initial;
+  --tint-1-ink: initial;
+  --tint-2: initial;
+  --tint-2-ink: initial;
+  --tint-3: initial;
+  --tint-3-ink: initial;
+  --tint-4: initial;
+  --tint-4-ink: initial;
+  --tint-5: initial;
+  --tint-5-ink: initial;
+
+  // Couleurs tirées d'une teinte (étiquettes, raccourcis, projets, photos) : saturation
+  // et luminosité, à combiner ainsi : `hsl(var(--hue) var(--tag-tint))`.
+  --tag-tint: 45% 22%;
+  --tag-tint-text: 85% 80%;
+  --tag-tint-border: 85% 70%;
+  --link-tint: 40% 16%;
+  --link-tint-border: 45% 26%;
+  --link-tint-text: 80% 84%;
+  --link-tint-hover: 80% 65%;
+  --link-tint-icon: 40% 24%;
+  --logo-tint-start: 55% 42%;
+  --logo-tint-end: 55% 20%;
+  --logo-tint-border: 60% 45%;
+  --logo-tint-text: 90% 93%;
+  --photo-tint-center: 42% 34%;
+  --photo-tint-middle: 40% 17%;
+  --photo-tint-edge: 42% 10%;
+  --photo-tint-drawing: 65% 82% / 75%;
 
   // Kanban et modale
   --kanban-drop-background: #161a33;

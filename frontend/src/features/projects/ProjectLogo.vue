@@ -30,9 +30,13 @@ defineProps<{ project: Pick<Project, 'id' | 'title' | 'logo'> }>();
   width: $project-logo-size;
   height: $project-logo-size;
   border-radius: $radius-xl;
-  border: $border-width solid hsl(var(--hue) 60% 45%);
-  background: linear-gradient(145deg, hsl(var(--hue) 55% 42%), hsl(var(--hue) 55% 20%));
-  color: hsl(var(--hue) 90% 93%);
+  border: $border-width solid hsl(var(--hue) var(--logo-tint-border));
+  background: linear-gradient(
+    145deg,
+    hsl(var(--hue) var(--logo-tint-start)),
+    hsl(var(--hue) var(--logo-tint-end))
+  );
+  color: hsl(var(--hue) var(--logo-tint-text));
   font-size: $font-size-17;
   font-weight: $font-weight-heavy;
 }

@@ -5,6 +5,7 @@ import { setLocale } from '@/i18n';
 import { authApi, type MeResponse } from '@/services/api/authApi';
 import { useSessionStore } from '@/stores/session';
 import { useToastStore } from '@/stores/toast';
+import { setTheme } from '@/theme';
 import SettingsPage from './SettingsPage.vue';
 
 const profile = (changes: Partial<MeResponse> = {}): MeResponse => ({
@@ -13,6 +14,8 @@ const profile = (changes: Partial<MeResponse> = {}): MeResponse => ({
   firstName: 'Steven',
   displayName: null,
   language: 'fr',
+  theme: 'MIDNIGHT',
+  themeStyles: {},
   ...changes,
 });
 
@@ -55,7 +58,11 @@ describe('page Réglages', () => {
     await wrapper.find('input').trigger('change');
     await flushPromises();
 
-    expect(update).toHaveBeenCalledExactlyOnceWith({ displayName: 'Steve', language: 'fr' });
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      displayName: 'Steve',
+      language: 'fr',
+      theme: 'MIDNIGHT',
+    });
     expect(useToastStore().message).toBe('Réglages enregistrés');
   });
 
@@ -72,7 +79,11 @@ describe('page Réglages', () => {
     expect(update).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(800);
 
-    expect(update).toHaveBeenCalledExactlyOnceWith({ displayName: 'Steve', language: 'fr' });
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      displayName: 'Steve',
+      language: 'fr',
+      theme: 'MIDNIGHT',
+    });
     vi.useRealTimers();
   });
 
@@ -85,9 +96,31 @@ describe('page Réglages', () => {
     await wrapper.findAll('[role="tab"]')[1]?.trigger('click');
     await flushPromises();
 
-    expect(update).toHaveBeenCalledExactlyOnceWith({ displayName: '', language: 'en' });
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      displayName: '',
+      language: 'en',
+      theme: 'MIDNIGHT',
+    });
     expect(useToastStore().message).toBe('Settings saved');
     setLocale('fr');
+  });
+
+  it('enregistre le thème dès le clic et l’applique', async () => {
+    const update = vi
+      .spyOn(authApi, 'updateSettings')
+      .mockResolvedValue(profile({ theme: 'GARDEN' }));
+    const wrapper = mountWith(profile());
+
+    await wrapper.find('input[value="GARDEN"]').setValue(true);
+    await flushPromises();
+
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      displayName: '',
+      language: 'fr',
+      theme: 'GARDEN',
+    });
+    expect(document.documentElement.dataset.theme).toBe('garden');
+    setTheme('MIDNIGHT');
   });
 
   it('garde ce qui est tapé pendant un enregistrement et l’envoie ensuite', async () => {
@@ -106,7 +139,11 @@ describe('page Réglages', () => {
     await flushPromises();
 
     expect(input.element.value).toBe('Steven');
-    expect(update).toHaveBeenLastCalledWith({ displayName: 'Steven', language: 'fr' });
+    expect(update).toHaveBeenLastCalledWith({
+      displayName: 'Steven',
+      language: 'fr',
+      theme: 'MIDNIGHT',
+    });
   });
 
   it('affiche l’erreur si l’enregistrement échoue', async () => {

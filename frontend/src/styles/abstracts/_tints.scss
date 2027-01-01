@@ -1,0 +1,11 @@
+// Pastels du thème, donnés à tour de rôle aux éléments d'une liste : chacun reçoit
+// `--tint` (fond) et `--tint-ink` (texte ou icône). Un thème sans pastels les laisse
+// vides : toujours prévoir la couleur habituelle, `var(--tint, var(--card-background))`.
+@mixin tint-cycle {
+  @for $i from 1 through 5 {
+    &:nth-child(5n + #{$i}) {
+      --tint: var(--tint-#{$i});
+      --tint-ink: var(--tint-#{$i}-ink);
+    }
+  }
+}

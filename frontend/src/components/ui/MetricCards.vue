@@ -40,11 +40,18 @@ defineProps<{
 }
 
 .metrics__card {
-  background: var(--card-background);
+  @include tint-cycle;
+
+  background: var(--tint, var(--card-background));
   border: $border-width solid var(--color-border);
   border-radius: $radius-lg;
+  box-shadow: var(--card-shadow);
   padding: $space-18;
   min-width: 0;
+
+  .accent {
+    color: var(--tint-ink, var(--color-primary));
+  }
 
   // Nombre impair sur deux colonnes : la dernière carte occupe toute la ligne.
   @include below($breakpoint-tablet) {
@@ -55,6 +62,8 @@ defineProps<{
 }
 
 .metrics__value {
+  font-family: var(--font-family-heading);
+  font-variation-settings: var(--heading-variation);
   font-size: $font-size-32;
   font-weight: $font-weight-strong;
   margin: $space-10 0;

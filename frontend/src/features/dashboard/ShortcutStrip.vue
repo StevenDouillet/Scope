@@ -64,15 +64,15 @@ const titleOf = (shortcut: Shortcut): string => `${shortcut.name} · ${hostOf(sh
   font-size: $font-size-13;
   font-weight: $font-weight-semibold;
   text-decoration: none;
-  background: hsl(var(--hue) 40% 16%);
-  border: $border-width solid hsl(var(--hue) 45% 26%);
-  color: hsl(var(--hue) 80% 84%);
+  background: hsl(var(--hue) var(--link-tint));
+  border: $border-width solid hsl(var(--hue) var(--link-tint-border));
+  color: hsl(var(--hue) var(--link-tint-text));
   transition:
     border-color 0.15s,
     transform 0.15s;
 
   &:hover {
-    border-color: hsl(var(--hue) 80% 65%);
+    border-color: hsl(var(--hue) var(--link-tint-hover));
     transform: translateY(-1px);
   }
 }
@@ -83,7 +83,7 @@ const titleOf = (shortcut: Shortcut): string => `${shortcut.name} · ${hostOf(sh
   width: 20px;
   height: 20px;
   border-radius: $radius-xs;
-  background: hsl(var(--hue) 40% 24%);
+  background: hsl(var(--hue) var(--link-tint-icon));
   font-size: $font-size-11;
   font-weight: $font-weight-heavy;
 

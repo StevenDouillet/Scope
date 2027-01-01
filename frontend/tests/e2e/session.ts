@@ -32,12 +32,24 @@ export async function signIn(page: Page): Promise<void> {
     firstName: 'Steven',
     displayName: 'Steven' as string | null,
     language: 'fr',
+    theme: 'MIDNIGHT',
+    themeStyles: {} as Record<string, unknown>,
   };
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: profile }));
   await page.route('**/api/v1/me/settings', async (route) => {
-    const body = route.request().postDataJSON() as { displayName: string; language: string };
+    const body = route.request().postDataJSON() as {
+      displayName: string;
+      language: string;
+      theme: string;
+    };
     profile.displayName = body.displayName.trim() || null;
     profile.language = body.language;
+    profile.theme = body.theme;
+    await route.fulfill({ json: profile });
+  });
+  await page.route('**/api/v1/me/themes/*', async (route) => {
+    const theme = new URL(route.request().url()).pathname.split('/').at(-1) ?? '';
+    profile.themeStyles[theme] = route.request().postDataJSON() as unknown;
     await route.fulfill({ json: profile });
   });
   await page.route('**/api/v1/auth/logout', (route) => route.fulfill({ status: 204 }));

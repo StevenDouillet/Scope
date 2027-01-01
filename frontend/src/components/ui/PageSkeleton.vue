@@ -143,10 +143,12 @@ const CARDS_PER_COLUMN = [3, 2, 1, 2, 1];
 }
 
 .page-skeleton__column {
+  @include tint-cycle;
+
   display: flex;
   flex-direction: column;
   gap: $space-10;
-  background: var(--sidebar-background);
+  background: var(--tint, var(--sidebar-background));
   border: $border-width solid var(--color-border);
   border-radius: $radius-lg;
   padding: $space-12;

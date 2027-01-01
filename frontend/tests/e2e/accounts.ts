@@ -74,6 +74,8 @@ export async function installAccountApi(page: Page): Promise<AccountRequests> {
         firstName: null,
         displayName: 'Steven',
         language: 'fr',
+        theme: 'MIDNIGHT',
+        themeStyles: {},
       },
     }),
   );

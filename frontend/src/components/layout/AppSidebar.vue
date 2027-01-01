@@ -115,6 +115,8 @@ const toggleLabel = computed(() => (collapsed.value ? t('nav.expand') : t('nav.c
       padding: calc(#{$space-8} + #{$safe-area-top}) $space-12 $space-8 $space-16;
       border-right: 0;
       border-bottom: $border-width solid var(--color-border);
+      background: linear-gradient(var(--status-bar-background), var(--status-bar-background)) top /
+        100% $safe-area-top no-repeat var(--sidebar-background);
       overflow: visible;
     }
   }
